@@ -1,0 +1,9 @@
+# Production Dependencies for Hostinger / Linux Server
+requests>=2.31.0
+feedparser>=6.0.10
+python-dotenv>=1.0.0
+google-genai>=0.1.0
+pillow>=10.0.0
+imageio>=2.33.0
+imageio-ffmpeg>=0.4.9
+opencv-python-headless>=4.8.0
