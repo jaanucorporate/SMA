@@ -57,7 +57,7 @@ class BufferPublisher:
                 BUFFER_GRAPHQL_ENDPOINT,
                 headers=self.headers,
                 json={"query": query},
-                timeout=10,
+                timeout=25,
             )
             if resp.status_code == 200:
                 data = resp.json()
@@ -107,7 +107,7 @@ class BufferPublisher:
                     BUFFER_GRAPHQL_ENDPOINT,
                     headers=self.headers,
                     json={"query": channels_query, "variables": {"input": {"organizationId": org_id}}},
-                    timeout=10,
+                    timeout=25,
                 )
                 if resp.status_code == 200:
                     data = resp.json()
@@ -245,6 +245,10 @@ class BufferPublisher:
             assets = []
             metadata: Dict[str, Any] = {}
 
+            # Facebook always requires a post type (even for text-only posts)
+            if service == "facebook":
+                metadata["facebook"] = {"type": "post"}
+
             if video_url:
                 assets.append({"video": {"url": video_url}})
                 if service == "instagram":
@@ -280,7 +284,7 @@ class BufferPublisher:
                     BUFFER_GRAPHQL_ENDPOINT,
                     headers=self.headers,
                     json={"query": create_post_mutation, "variables": {"input": input_payload}},
-                    timeout=15,
+                    timeout=25,
                 )
                 if resp.status_code == 200:
                     data = resp.json()
