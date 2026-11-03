@@ -30,10 +30,10 @@ jobs:
         run: |
           python main.py --publish --live
 
-      - name: Commit generated campaign logs
-        run: |
-          git config --global user.name "Autonomous Marketing Bot"
-          git config --global user.email "bot@developmentstudio.local"
-          git add output/
-          git commit -m "chore(marketing): archive campaign for $(date +'%Y-%m-%d')" || exit 0
-          git push
+      - name: Upload campaign output artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-campaign-output-${{ github.run_id }}
+          path: output/
+          retention-days: 30
