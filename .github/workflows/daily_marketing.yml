@@ -9,6 +9,8 @@ on:
 jobs:
   run-marketing-pipeline:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Required for git push to commit back to repository
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,10 +32,17 @@ jobs:
         run: |
           python main.py --publish --live
 
-      - name: Upload campaign output artifacts
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: daily-campaign-output-${{ github.run_id }}
-          path: output/
-          retention-days: 30
+      - name: Commit generated campaign logs
+        run: |
+          git config --global user.name "Autonomous Marketing Bot"
+          git config --global user.email "bot@developmentstudio.local"
+
+          git add -f output/
+
+          if git diff --cached --quiet -- output; then
+            echo "No new campaign output to archive."
+            exit 0
+          fi
+
+          git commit -m "chore(marketing): archive campaign for $(date +'%Y-%m-%d')"
+          git push
