@@ -30,19 +30,29 @@ jobs:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python main.py --publish --live
+          python main.py --publish --live --media pack
 
-      - name: Commit generated campaign logs
+      - name: Commit generated campaign logs and media
         run: |
           git config --global user.name "Autonomous Marketing Bot"
           git config --global user.email "bot@developmentstudio.local"
 
-          git add -f output/
+          git add -f media/ output/
 
-          if git diff --cached --quiet -- output; then
-            echo "No new campaign output to archive."
+          if git diff --cached --quiet; then
+            echo "No new campaign output or media to archive."
             exit 0
           fi
 
-          git commit -m "chore(marketing): archive campaign for $(date +'%Y-%m-%d')"
+          git commit -m "chore(marketing): archive campaign & media for $(date +'%Y-%m-%d')"
           git push
+
+      - name: Retain 30-Day Campaign Media in Cloud
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campaign-media-${{ github.run_id }}
+          path: |
+            media/
+            output/
+          retention-days: 30

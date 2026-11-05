@@ -3,14 +3,17 @@ Master Pipeline Runner: Autonomous Digital Marketing Engine for Software Studio.
 Chains:
   Stage 1: Indian Dev Trend Listener (Inc42, Medianama, YourStory, ET Tech)
   Stage 2: Anti-Cliché Multi-Pillar Hook & Copywriting Engine (SEO + Web Engine + UI/UX)
-  Stage 3: Canva Asset & Carousel Payload Generator
-  Stage 4: Social Media Publishing Bridge via Buffer (LinkedIn & X)
+  Stage 3: Canva Asset & Carousel Payload Generator + Local 30-Day Media Retention
+  Stage 4: Social Media Publishing Bridge via Buffer (LinkedIn, Instagram, Facebook, X)
+           with Platform-Tailored Media Sizing (Mandatory Media Policy)
 """
 
 import sys
 import argparse
 import json
+from pathlib import Path
 from datetime import datetime
+from typing import Optional, Dict, List
 
 # Force UTF-8 on Windows
 if hasattr(sys.stdout, "reconfigure"):
@@ -21,10 +24,19 @@ if hasattr(sys.stderr, "reconfigure"):
 from trend_listener import IndianDevTrendListener
 from hook_engine import HookEngine
 from canva_builder import CanvaCarouselBuilder
+from media_generator import ContentMediaGenerator
+from media_uploader import MediaUploader
 from social_publisher import BufferPublisher
 
 
-def run_pipeline(top_n_trends: int = 1, max_days: int = 4, auto_post: bool = False, as_draft: bool = True):
+def run_pipeline(
+    top_n_trends: int = 1,
+    max_days: int = 4,
+    auto_post: bool = False,
+    as_draft: bool = True,
+    media_mode: str = "pack",
+    require_media: bool = True,
+):
     print("\n" + "=" * 78)
     print(" AUTONOMOUS MARKETING ENGINE - INDIAN DEV STUDIO")
     print("=" * 78)
@@ -58,28 +70,82 @@ def run_pipeline(top_n_trends: int = 1, max_days: int = 4, auto_post: bool = Fal
         print(f"  {idx}. [{h['style']}]:\n     \"{h['hook']}\"")
 
     # -------------------------------------------------------------
-    # STAGE 3: CANVA CAROUSEL GENERATION
+    # STAGE 3: CANVA BLUEPRINT & MULTI-PLATFORM MEDIA GENERATION
     # -------------------------------------------------------------
-    print("\n[Stage 3] Preparing Canva 5-Slide Carousel Blueprint...")
+    print("\n[Stage 3] Preparing Canva Blueprint & Platform-Specific Media Assets...")
     builder = CanvaCarouselBuilder()
     canva_payload = builder.prepare_canva_presentation_payload(campaign.to_dict())
     bundle_path = builder.save_campaign_bundle(campaign.to_dict(), canva_payload)
-
     print(f"[+] Campaign bundle saved to: {bundle_path}")
 
+    # Enforce 30-day media retention: prune older assets locally & in cloud repo
+    media_gen = ContentMediaGenerator(media_root="media")
+    pruned_count = media_gen.prune_old_media(max_age_days=30)
+    if pruned_count > 0:
+        print(f"[+] 30-Day Retention Policy: Pruned {pruned_count} media file(s) older than 30 days.")
+
+    uploader = MediaUploader()
+    uploaded_pack: Optional[Dict[str, str]] = None
+    uploaded_image_urls: Optional[List[str]] = None
+    uploaded_video_url: Optional[str] = None
+
+    if media_mode == "pack":
+        print(f"\n[Media Generation] Rendering multi-aspect ratio platform pack (Portrait 4:5, Square 1:1, Landscape 16:9)...")
+        platform_pack = media_gen.generate_platform_pack(campaign.to_dict())
+        uploaded_pack = {}
+        for fmt, local_path in platform_pack.items():
+            print(f"[+] Generated {fmt} card: {local_path}")
+            if auto_post:
+                url = uploader.upload_file(local_path)
+                if url:
+                    uploaded_pack[fmt] = url
+                else:
+                    print(f"[-] Warning: Failed to upload {fmt} card to public stream host.")
+
+    elif media_mode == "carousel":
+        print(f"\n[Media Generation] Rendering 5-slide visual carousel deck (1080x1080)...")
+        slide_paths = media_gen.generate_carousel_deck(campaign.to_dict())
+        uploaded_image_urls = []
+        for s in slide_paths:
+            print(f"[+] Generated slide: {s}")
+            if auto_post:
+                url = uploader.upload_file(s)
+                if url:
+                    uploaded_image_urls.append(url)
+
+    elif media_mode == "video":
+        print(f"\n[Media Generation] Resolving video asset from output/...")
+        video_candidates = list(Path("output").glob("*.mp4"))
+        if video_candidates and auto_post:
+            target_video = str(video_candidates[0])
+            print(f"[+] Uploading video asset: {target_video}")
+            uploaded_video_url = uploader.upload_file(target_video)
+        else:
+            print("[-] No video asset found, generating platform card pack instead.")
+            platform_pack = media_gen.generate_platform_pack(campaign.to_dict())
+            uploaded_pack = {}
+            if auto_post:
+                for fmt, local_path in platform_pack.items():
+                    url = uploader.upload_file(local_path)
+                    if url:
+                        uploaded_pack[fmt] = url
+
     # -------------------------------------------------------------
-    # STAGE 4: BUFFER PUBLISHING BRIDGE (LINKEDIN & X)
+    # STAGE 4: BUFFER PUBLISHING BRIDGE (LINKEDIN, INSTAGRAM, FB, X)
     # -------------------------------------------------------------
     print("\n[Stage 4] Buffer Publishing Bridge...")
     publisher = BufferPublisher()
 
     if auto_post:
         mode_desc = "Draft Queue (for 1-click review)" if as_draft else "Active Scheduled Queue"
-        print(f"[+] Dispatching campaign to Buffer in {mode_desc}...")
+        print(f"[+] Dispatching campaign to Buffer in {mode_desc} (Mandatory Media Enforced)...")
         dispatch_results = publisher.publish_campaign(
             post_text=campaign.linkedin_post,
-            image_url=None,  # Or pass hosted Canva export URL
+            media_pack=uploaded_pack,
+            image_urls=uploaded_image_urls,
+            video_url=uploaded_video_url,
             as_draft=as_draft,
+            require_media=require_media,
         )
         print(f"[+] Dispatch Results:\n{json.dumps(dispatch_results, indent=2)}")
     else:
@@ -100,6 +166,13 @@ if __name__ == "__main__":
     parser.add_argument("--days", type=int, default=4, help="Max recency in days")
     parser.add_argument("--publish", action="store_true", help="Dispatch to Buffer publishing queue")
     parser.add_argument("--live", action="store_true", help="Publish directly to live queue instead of draft")
+    parser.add_argument(
+        "--media",
+        type=str,
+        default="pack",
+        choices=["pack", "carousel", "video"],
+        help="Media type: 'pack' (platform-tailored sizes), 'carousel' (5 slides), 'video'",
+    )
     args = parser.parse_args()
 
     run_pipeline(
@@ -107,4 +180,6 @@ if __name__ == "__main__":
         max_days=args.days,
         auto_post=args.publish,
         as_draft=not args.live,
+        media_mode=args.media,
+        require_media=True,
     )

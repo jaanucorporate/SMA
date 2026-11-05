@@ -136,22 +136,28 @@ class BufferPublisher:
         post_text: str,
         image_urls: Optional[List[str]] = None,
         image_url: Optional[str] = None,
+        media_pack: Optional[Dict[str, str]] = None,
         video_url: Optional[str] = None,
         document_url: Optional[str] = None,
         document_title: Optional[str] = None,
         as_draft: bool = False,
         target_service: Optional[str] = None,
+        require_media: bool = True,
     ) -> List[Dict[str, Any]]:
         """
         Schedules or drafts the post to all connected channels (or a specific service like 'linkedin').
-        - Supports: Text-only, Single Image, Multi-Image Carousel, Video / Reels, and LinkedIn PDF Documents.
+        - Supports platform-specific sizing via media_pack (e.g. portrait for Instagram/LinkedIn, landscape for Twitter).
+        - Supports: Single Image, Multi-Image Carousel, Video / Reels, and LinkedIn PDF Documents.
+        - require_media=True: Rejects text-only dispatches, enforcing visual media on all networks.
         - as_draft=True: Drops into Buffer's draft queue for human 1-click review.
         - as_draft=False: Adds directly to Buffer's active queue scheduled for optimal posting.
         """
         if not self.is_configured():
             print("[BufferPublisher] Running in Dry-Run / Test Mode (No token set).")
             print(f"[+] Post Preview ({len(post_text)} chars):\n{post_text[:200]}...")
-            if image_url or image_urls:
+            if media_pack:
+                print(f"[+] Attached Platform Media Pack: {media_pack}")
+            elif image_url or image_urls:
                 print(f"[+] Attached Graphic(s): {image_urls or [image_url]}")
             if video_url:
                 print(f"[+] Attached Video: {video_url}")
@@ -167,13 +173,6 @@ class BufferPublisher:
                 "status": "pending_channel_connection",
                 "message": "Buffer account authenticated, but no social channels (e.g. LinkedIn) are connected yet. Visit https://publish.buffer.com/channels to link one."
             }]
-
-        # Consolidate media URLs
-        urls = []
-        if image_urls:
-            urls.extend(image_urls)
-        elif image_url:
-            urls.append(image_url)
 
         results = []
 
@@ -215,8 +214,33 @@ class BufferPublisher:
             if target_service and service != target_service.lower():
                 continue
 
+            # Resolve platform-tailored media URL
+            channel_urls = []
+            if image_urls:
+                channel_urls.extend(image_urls)
+            elif media_pack:
+                if service in ["twitter", "x"]:
+                    selected = media_pack.get("landscape") or media_pack.get("square")
+                elif service in ["instagram", "linkedin", "facebook"]:
+                    selected = media_pack.get("portrait") or media_pack.get("square")
+                else:
+                    selected = media_pack.get("square") or media_pack.get("portrait")
+                if selected:
+                    channel_urls.append(selected)
+            elif image_url:
+                channel_urls.append(image_url)
+
+            # Enforce mandatory media rule
+            if require_media and not channel_urls and not video_url and not document_url:
+                results.append({
+                    "channel": f"{ch['service']} ({ch['channel_name']})",
+                    "status": "rejected",
+                    "error": "Mandatory media policy: text-only posts are disallowed. Attach an image or video.",
+                })
+                continue
+
             # Instagram requires at least one image or video
-            if service == "instagram" and not urls and not video_url:
+            if service == "instagram" and not channel_urls and not video_url:
                 results.append({
                     "channel": f"{ch['service']} ({ch['channel_name']})",
                     "status": "skipped",
@@ -245,7 +269,7 @@ class BufferPublisher:
             assets = []
             metadata: Dict[str, Any] = {}
 
-            # Facebook always requires a post type (even for text-only posts)
+            # Facebook always requires a post type
             if service == "facebook":
                 metadata["facebook"] = {"type": "post"}
 
@@ -260,15 +284,15 @@ class BufferPublisher:
                     "document": {
                         "url": document_url,
                         "title": document_title or "Technical Architecture Memo",
-                        "thumbnailUrl": urls[0] if urls else document_url,
+                        "thumbnailUrl": channel_urls[0] if channel_urls else document_url,
                     }
                 })
-            elif urls:
-                for u in urls:
+            elif channel_urls:
+                for u in channel_urls:
                     assets.append({"image": {"url": u}})
                 if service == "instagram":
                     metadata["instagram"] = {
-                        "type": "carousel" if len(urls) > 1 else "post",
+                        "type": "carousel" if len(channel_urls) > 1 else "post",
                         "shouldShareToFeed": True,
                     }
                 elif service == "facebook":
