@@ -3,6 +3,7 @@ Master Pipeline Runner: Autonomous Digital Marketing Engine for Software Studio.
 Chains:
   Stage 1: Indian Dev Trend Listener (Inc42, Medianama, YourStory, ET Tech)
   Stage 2: Anti-Cliché Multi-Pillar Hook & Copywriting Engine (SEO + Web Engine + UI/UX)
+           + Instagram-Agent-Skill Hook Scoring, Anti-AI Humanization & Caption Linting
   Stage 3: Canva Asset & Carousel Payload Generator + Local 30-Day Media Retention
   Stage 4: Social Media Publishing Bridge via Buffer (LinkedIn, Instagram, Facebook, X)
            with Platform-Tailored Media Sizing (Mandatory Media Policy)
@@ -27,6 +28,7 @@ from canva_builder import CanvaCarouselBuilder
 from media_generator import ContentMediaGenerator
 from media_uploader import MediaUploader
 from social_publisher import BufferPublisher
+from instagram_engine import get_instagram_optimizer
 
 
 def run_pipeline(
@@ -39,6 +41,7 @@ def run_pipeline(
 ):
     print("\n" + "=" * 78)
     print(" AUTONOMOUS MARKETING ENGINE - INDIAN DEV STUDIO")
+    print(" (Powered by Instagram-Agent-Skill & Buffer GraphQL Engine)")
     print("=" * 78)
 
     # -------------------------------------------------------------
@@ -65,9 +68,30 @@ def run_pipeline(
     campaign = engine.generate_campaign(top_trend.to_dict())
 
     print(f"[+] Active Capabilities: {campaign.capabilities.summary()}")
-    print("\n[Generated Hook Angles]:")
-    for idx, h in enumerate(campaign.hooks, 1):
-        print(f"  {idx}. [{h['style']}]:\n     \"{h['hook']}\"")
+
+    print("\n[Instagram-Agent-Skill Scored Hooks & Formula Classification]:")
+    for idx, sh in enumerate(campaign.scored_hooks, 1):
+        print(f"  {idx}. [{sh['verdict']} - {sh['overall_score']}/100] Formula: {sh['formula']}")
+        print(f"     Hook: \"{sh['hook']}\"")
+        if sh.get("on_screen_suggestion"):
+            print(f"     On-Screen Text: \"{sh['on_screen_suggestion']}\"")
+
+    print("\n[Anti-AI Humanizer Audit]:")
+    h_rep = campaign.humanize_report
+    li_rep = h_rep.get("linkedin", {})
+    ig_rep = h_rep.get("instagram", {})
+    cleaned_count = (
+        len(li_rep.get("lexical", [])) + len(li_rep.get("invisible", [])) + len(li_rep.get("typographic", [])) +
+        len(ig_rep.get("lexical", [])) + len(ig_rep.get("invisible", [])) + len(ig_rep.get("typographic", []))
+    )
+    print(f"  [+] Purged {cleaned_count} machine artifacts (LLM buzzwords, em-dashes, invisible Unicode characters).")
+
+    # Lint Instagram Caption Fold
+    opt = get_instagram_optimizer()
+    ig_lint = opt.lint_caption(campaign.instagram_caption)
+    print(f"\n[Instagram Caption Feed-Fold Check ({ig_lint['verdict']})]:")
+    print(f"  [+] Visible before '... more': {repr(ig_lint['visible'][:90])}...")
+    print(f"  [+] Hashtag Count: {len(ig_lint['hashtags'])} (Cap: 5) | Single CTA Check: {ig_lint['asks']}")
 
     # -------------------------------------------------------------
     # STAGE 3: CANVA BLUEPRINT & MULTI-PLATFORM MEDIA GENERATION
@@ -141,6 +165,7 @@ def run_pipeline(
         print(f"[+] Dispatching campaign to Buffer in {mode_desc} (Mandatory Media Enforced)...")
         dispatch_results = publisher.publish_campaign(
             post_text=campaign.linkedin_post,
+            instagram_caption=campaign.instagram_caption,
             media_pack=uploaded_pack,
             image_urls=uploaded_image_urls,
             video_url=uploaded_video_url,
@@ -152,7 +177,13 @@ def run_pipeline(
         print("[i] Auto-publishing paused. Run with '--publish' to dispatch to Buffer.")
 
     print("\n" + "-" * 78)
-    print(" LINKEDIN POST READY TO PUBLISH")
+    print(" INSTAGRAM CAPTION (MOBILE-OPTIMIZED WITH 125-CHAR HOOK FOLD)")
+    print("-" * 78)
+    print(campaign.instagram_caption)
+    print("-" * 78)
+
+    print("\n" + "-" * 78)
+    print(" LINKEDIN POST (HUMANIZED / ANTI-AI EXECUTIVE STANDARD)")
     print("-" * 78)
     print(campaign.linkedin_post)
     print("-" * 78)

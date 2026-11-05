@@ -134,6 +134,7 @@ class BufferPublisher:
     def publish_campaign(
         self,
         post_text: str,
+        instagram_caption: Optional[str] = None,
         image_urls: Optional[List[str]] = None,
         image_url: Optional[str] = None,
         media_pack: Optional[Dict[str, str]] = None,
@@ -259,7 +260,7 @@ class BufferPublisher:
 
             input_payload: Dict[str, Any] = {
                 "channelId": ch["channel_id"],
-                "text": post_text,
+                "text": (instagram_caption if (service == "instagram" and instagram_caption) else post_text),
                 "schedulingType": "automatic",
                 "saveToDraft": as_draft,
                 "mode": "addToQueue",

@@ -6,6 +6,7 @@ venv/
 .venv/
 node_modules/
 scratch/
+vendor/
 assets/*.mp4
 assets/*.jpg
 assets/*.png

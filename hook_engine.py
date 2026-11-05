@@ -11,8 +11,10 @@ import sys
 import json
 import re
 from dataclasses import dataclass, field
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Any
 from dotenv import load_dotenv
+
+from instagram_engine import get_instagram_optimizer
 
 # Force UTF-8 on Windows
 if hasattr(sys.stdout, "reconfigure"):
@@ -53,6 +55,9 @@ class GeneratedCampaign:
     twitter_thread: List[str]
     canva_carousel_blueprint: Dict[str, any]
     video_context_blueprint: Optional[Dict[str, str]] = None
+    instagram_caption: str = ""
+    scored_hooks: List[Dict[str, Any]] = field(default_factory=list)
+    humanize_report: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return {
@@ -65,10 +70,13 @@ class GeneratedCampaign:
                 "summary": self.capabilities.summary(),
             },
             "hooks": self.hooks,
+            "scored_hooks": self.scored_hooks,
             "linkedin_post": self.linkedin_post,
+            "instagram_caption": self.instagram_caption,
             "twitter_thread": self.twitter_thread,
             "canva_carousel_blueprint": self.canva_carousel_blueprint,
             "video_context_blueprint": self.video_context_blueprint or {},
+            "humanize_report": self.humanize_report,
         }
 
 
@@ -143,7 +151,7 @@ class HookEngine:
         caps = self.analyze_capabilities_needed(title, summary, hook_angle)
 
         if self.client:
-            return self._generate_with_gemini(
+            campaign = self._generate_with_gemini(
                 title=title,
                 summary=summary,
                 source=source,
@@ -154,7 +162,7 @@ class HookEngine:
                 caps=caps,
             )
         else:
-            return self._generate_with_studio_templates(
+            campaign = self._generate_with_studio_templates(
                 title=title,
                 summary=summary,
                 source=source,
@@ -164,6 +172,47 @@ class HookEngine:
                 india_signals=india_signals,
                 caps=caps,
             )
+
+        # -------------------------------------------------------------
+        # POST-PROCESSING VIA INSTAGRAM-AGENT-SKILL OPTIMIZER
+        # -------------------------------------------------------------
+        opt = get_instagram_optimizer()
+
+        # 1. 5-Property Hook Scoring & 26 Formula Classification
+        candidate_hook_texts = [h["hook"] for h in campaign.hooks]
+        scored_hooks = opt.score_and_rank_hooks(candidate_hook_texts)
+        campaign.scored_hooks = scored_hooks
+
+        # Choose the strongest hook for Instagram's first line (lands before the 125-char fold)
+        top_hook = scored_hooks[0]["hook"] if scored_hooks else (campaign.hooks[0]["hook"] if campaign.hooks else title)
+
+        # 2. Build Mobile-First Instagram Caption
+        # Structure: First-line hook -> Root cause -> 3-layer studio solution -> Single CTA -> 4 clean tags
+        ig_caption_raw = f"""{top_hook}
+
+When platforms scale in India, default single-gateway setups drop 1 in every 400 attempts during bank latency spikes. 64% of buyers never retry.
+
+The 3-layer studio fix:
+1. Web Engine: Dynamic multi-gateway failover routing (<200ms latency probe)
+2. UI/UX Design: Native mobile intent sheet (PhonePe & GPay direct)
+3. Technical SEO: Sub-1.1s Core Web Vitals checkout loading
+
+Comment AUDIT for our free checkout resilience checklist.
+
+#FinTech #IndianTech #Engineering #SystemDesign"""
+
+        # 3. 3-Pass Anti-AI Humanization (No em-dashes, no slop, no Unicode watermarks)
+        clean_linkedin, rep_linkedin = opt.humanize(campaign.linkedin_post)
+        clean_ig, rep_ig = opt.humanize(ig_caption_raw)
+
+        campaign.linkedin_post = clean_linkedin.strip()
+        campaign.instagram_caption = clean_ig.strip()
+        campaign.humanize_report = {
+            "linkedin": rep_linkedin,
+            "instagram": rep_ig,
+        }
+
+        return campaign
 
     def _generate_with_gemini(self, title, summary, source, client_persona, hook_angle, problems, india_signals, caps) -> GeneratedCampaign:
         prompt = f"""
@@ -268,9 +317,9 @@ Return a valid JSON object matching this structure:
             design_fix = "UI/UX Design: Thumb-zone optimized single-page checkout built specifically for mobile screens."
             seo_fix = "Technical SEO: Server-Side Rendering (SSR) delivering full HTML to Googlebot with zero hydration delay."
         else:
-            h1 = f"Recent developments ({short_title}) highlight a recurring architectural challenge across Indian tech stacks."
-            h2 = "Why building on quick no-code or low-cost offshore foundations often forces a full platform rewrite when traffic crosses 50,000 active users."
-            h3 = "Diagnosing performance bottlenecks, crawlability gaps, and checkout drop-offs in production software."
+            h1 = "64% of Indian mobile users abandon checkout when latency spikes over 2 seconds."
+            h2 = "Nobody tells you that default cloud templates fail when traffic crosses 50,000 active Indian users."
+            h3 = f"Recent developments ({short_title}) highlight a recurring architectural challenge across Indian tech stacks."
 
             p_breakdown = "Software built for the Indian market operates under unique conditions: volatile network latency, high concurrency during flash events, and diverse hardware profiles."
             engine_fix = "Web Engine: Resilient microservices backed by Redis caching and pooled database connections."
