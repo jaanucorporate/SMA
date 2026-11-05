@@ -2,10 +2,11 @@
 Master Pipeline Runner: Autonomous Digital Marketing Engine for Software Studio.
 Chains:
   Stage 1: Indian Dev Trend Listener (Inc42, Medianama, YourStory, ET Tech)
+           + Guaranteed Daily Architecture Vault Fallback (Zero Skipped Days)
   Stage 2: Anti-Cliché Multi-Pillar Hook & Copywriting Engine (SEO + Web Engine + UI/UX)
            + Instagram-Agent-Skill Hook Scoring, Anti-AI Humanization & Caption Linting
   Stage 3: Canva Asset & Carousel Payload Generator + Local 30-Day Media Retention
-  Stage 4: Social Media Publishing Bridge via Buffer (LinkedIn, Instagram, Facebook, X)
+  Stage 4: Social Media Publishing Bridge via Buffer (All Connected Channels)
            with Platform-Tailored Media Sizing (Mandatory Media Policy)
 """
 
@@ -37,35 +38,49 @@ def run_pipeline(
     auto_post: bool = False,
     as_draft: bool = True,
     media_mode: str = "pack",
+    share_mode: str = "addToQueue",
     require_media: bool = True,
 ):
     print("\n" + "=" * 78)
     print(" AUTONOMOUS MARKETING ENGINE - INDIAN DEV STUDIO")
-    print(" (Powered by Instagram-Agent-Skill & Buffer GraphQL Engine)")
+    print(" (Powered by Instagram-Agent-Skill & Buffer Multi-Channel Dispatcher)")
     print("=" * 78)
 
     # -------------------------------------------------------------
-    # STAGE 1: TREND LISTENING
+    # STAGE 1: TREND LISTENING & GUARANTEED DAILY TOPIC RESOLUTION
     # -------------------------------------------------------------
     print(f"\n[Stage 1] Scanning Indian Tech Radar for problems (past {max_days} days)...")
     listener = IndianDevTrendListener(max_age_days=max_days)
     trends = listener.discover_trends(top_n=top_n_trends)
 
     if not trends:
-        print("[-] No high-priority problems detected in current scan window.")
-        return
+        print("[!] Notice: No acute news trends in recent window.")
+        print("[+] Activating Guaranteed Daily Problem Vault: UPI Multi-Gateway Failover & Mobile Latency")
+        trend_dossier = {
+            "title": "Technical UPI Payment Declines and Checkout Latency Spikes in India",
+            "summary": "Analysis of high-scale Indian payment routing: why standard checkouts timeout during bank latency spikes, and how multi-PSP dynamic routing recovers 64% of dropped buyers.",
+            "source": "Jaanucorp Engineering Radar",
+            "published": "Daily Studio Briefing",
+            "trend_score": 98.0,
+            "client_persona": "FinTech & E-Commerce Product Leaders",
+            "detected_problems": ["UPI timeout", "payment drop-off", "latency spikes"],
+            "detected_india_signals": ["Tier-2 4G latency", "UPI intent sheet"],
+            "hook_angle_hint": "Multi-Gateway Dynamic Routing & Failover",
+        }
+    else:
+        top_trend = trends[0]
+        trend_dossier = top_trend.to_dict()
 
-    top_trend = trends[0]
-    print(f"[+] Discovered Problem: {top_trend.title}")
-    print(f"    Source: {top_trend.source} ({top_trend.published})")
-    print(f"    Score:  {top_trend.trend_score}/100 | Target: {top_trend.client_persona}")
+    print(f"[+] Active Daily Problem: {trend_dossier['title']}")
+    print(f"    Source: {trend_dossier['source']} ({trend_dossier['published']})")
+    print(f"    Score:  {trend_dossier['trend_score']}/100 | Target: {trend_dossier['client_persona']}")
 
     # -------------------------------------------------------------
     # STAGE 2: HOOK GENERATION (ANTI-AI / EXECUTIVE STANDARD)
     # -------------------------------------------------------------
     print("\n[Stage 2] Generating Multi-Pillar Campaign (SEO + Web Engine + UI/UX Design)...")
     engine = HookEngine()
-    campaign = engine.generate_campaign(top_trend.to_dict())
+    campaign = engine.generate_campaign(trend_dossier)
 
     print(f"[+] Active Capabilities: {campaign.capabilities.summary()}")
 
@@ -155,21 +170,23 @@ def run_pipeline(
                         uploaded_pack[fmt] = url
 
     # -------------------------------------------------------------
-    # STAGE 4: BUFFER PUBLISHING BRIDGE (LINKEDIN, INSTAGRAM, FB, X)
+    # STAGE 4: BUFFER PUBLISHING BRIDGE (DISPATCH TO EVERY CHANNEL)
     # -------------------------------------------------------------
-    print("\n[Stage 4] Buffer Publishing Bridge...")
+    print("\n[Stage 4] Buffer Publishing Bridge (Dispatching to Every Connected Channel)...")
     publisher = BufferPublisher()
 
     if auto_post:
-        mode_desc = "Draft Queue (for 1-click review)" if as_draft else "Active Scheduled Queue"
-        print(f"[+] Dispatching campaign to Buffer in {mode_desc} (Mandatory Media Enforced)...")
+        mode_desc = f"{'Draft Queue' if as_draft else 'Active Scheduled Queue'} (Mode: {share_mode})"
+        print(f"[+] Dispatching campaign to Buffer in {mode_desc} across all networks...")
         dispatch_results = publisher.publish_campaign(
             post_text=campaign.linkedin_post,
             instagram_caption=campaign.instagram_caption,
+            twitter_text=campaign.twitter_thread[0] if campaign.twitter_thread else None,
             media_pack=uploaded_pack,
             image_urls=uploaded_image_urls,
             video_url=uploaded_video_url,
             as_draft=as_draft,
+            share_mode=share_mode,
             require_media=require_media,
         )
         print(f"[+] Dispatch Results:\n{json.dumps(dispatch_results, indent=2)}")
@@ -198,6 +215,18 @@ if __name__ == "__main__":
     parser.add_argument("--publish", action="store_true", help="Dispatch to Buffer publishing queue")
     parser.add_argument("--live", action="store_true", help="Publish directly to live queue instead of draft")
     parser.add_argument(
+        "--share-mode",
+        type=str,
+        default="addToQueue",
+        choices=["addToQueue", "shareNow", "shareNext"],
+        help="Buffer share mode: 'addToQueue' (default) or 'shareNow' (immediate live post)",
+    )
+    parser.add_argument(
+        "--share-now",
+        action="store_true",
+        help="Shortcut to immediately publish live to all channels right now",
+    )
+    parser.add_argument(
         "--media",
         type=str,
         default="pack",
@@ -206,11 +235,14 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
+    effective_share_mode = "shareNow" if args.share_now else args.share_mode
+
     run_pipeline(
         top_n_trends=1,
         max_days=args.days,
         auto_post=args.publish,
         as_draft=not args.live,
         media_mode=args.media,
+        share_mode=effective_share_mode,
         require_media=True,
     )

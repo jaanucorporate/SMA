@@ -5,6 +5,15 @@ on:
     # Runs Daily at 03:00 UTC (8:30 AM IST)
     - cron: '0 3 * * *'
   workflow_dispatch: # Allows manual 1-click trigger from GitHub Actions UI
+    inputs:
+      share_mode:
+        description: 'Buffer Share Mode (addToQueue for queue slot, shareNow for immediate broadcast)'
+        required: false
+        default: 'addToQueue'
+        type: choice
+        options:
+          - addToQueue
+          - shareNow
 
 jobs:
   run-marketing-pipeline:
@@ -30,7 +39,7 @@ jobs:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python main.py --publish --live --media pack
+          python main.py --publish --live --media pack --share-mode ${{ inputs.share_mode || 'addToQueue' }}
 
       - name: Commit generated campaign logs and media
         run: |

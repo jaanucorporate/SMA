@@ -135,6 +135,8 @@ class BufferPublisher:
         self,
         post_text: str,
         instagram_caption: Optional[str] = None,
+        twitter_text: Optional[str] = None,
+        share_mode: str = "addToQueue",
         image_urls: Optional[List[str]] = None,
         image_url: Optional[str] = None,
         media_pack: Optional[Dict[str, str]] = None,
@@ -260,10 +262,10 @@ class BufferPublisher:
 
             input_payload: Dict[str, Any] = {
                 "channelId": ch["channel_id"],
-                "text": (instagram_caption if (service == "instagram" and instagram_caption) else post_text),
+                "text": (instagram_caption if (service == "instagram" and instagram_caption) else (twitter_text or (post_text[:275] + "..." if len(post_text) > 280 else post_text) if service in ["twitter", "x"] else (post_text[:490] + "..." if (service == "threads" and len(post_text) > 500) else post_text))),
                 "schedulingType": "automatic",
                 "saveToDraft": as_draft,
-                "mode": "addToQueue",
+                "mode": share_mode,
             }
 
             # Attach media assets
