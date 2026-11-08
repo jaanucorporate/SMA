@@ -1082,21 +1082,26 @@ class DynamicKineticVideoEngine:
         instruction_tweaks: Optional[str] = None
     ) -> str:
         """
-        Builds high-impact contextual video cover HTML embedding:
-        1. Base high-tension cinematic 3D frame (base64 embedded)
-        2. Dark obsidian gradient vignette for maximum contrast
-        3. Breaking entity radar capsule
-        4. Punchy kinetic headline with neon accents
-        5. Live glass telemetry HUD card
-        6. Sleek cybernetic play prompt badge for non-autoplay environments
+        Builds a separate, high-impact standalone editorial poster with:
+        1. Striking visual background (server blade distress with obsidian vignette)
+        2. Editorial header & breaking regulatory badge
+        3. Bold headline
+        4. Engaging, interesting description / architectural synopsis
+        5. Key incident intel metrics strip
+        6. Prominent 'Click to Watch' action button
         """
         hook_badge = cover_direction.get("hook_badge", "🔴 BREAKING // TECH RADAR")
         headline_lines = cover_direction.get("main_headline", ["High-Concurrency Alert"])
         highlight_words = [w.lower() for w in cover_direction.get("highlight_words", ["collapse", "120,000", "rbi", "gateways"])]
-        telemetry_lines = cover_direction.get("telemetry_summary", [])
-        play_cta = cover_direction.get("play_cta", "▶ WATCH 11s ARCHITECTURE BREAKDOWN")
+        interesting_desc = cover_direction.get(
+            "interesting_description",
+            "Coordinated AI credential stuffing attacks just slammed major banking API rails at 120,000 requests per second. "
+            "As legacy monolithic infrastructure buckles under the surge, the RBI has summoned bank leaders for emergency cyber audits. "
+            "Here is why traditional gateways failed, and how hardened edge architecture survives."
+        )
+        play_cta = cover_direction.get("play_cta", "CLICK TO WATCH 11s BREAKDOWN")
 
-        # Format headline with glowing accents
+        # Format headline
         formatted_lines = []
         for line in headline_lines:
             words = line.split(" ")
@@ -1104,38 +1109,27 @@ class DynamicKineticVideoEngine:
             for w in words:
                 clean_w = w.strip(".,;:!?\"\'")
                 if any(k in clean_w.lower() for k in ["rbi", "audit", "security", "zero-downtime", "concurrency", "latency", "resilience"]):
-                    line_parts.append(f'<span class="accent-cyan">{w}</span>')
+                    line_parts.append(f'<span class="cyan">{w}</span>')
                 elif any(k in clean_w.lower() for k in highlight_words or ["collapse", "stuffing", "attacks", "crash", "immediate"]):
-                    line_parts.append(f'<span class="accent-gold">{w}</span>')
+                    line_parts.append(f'<span class="highlight">{w}</span>')
                 else:
                     line_parts.append(f'<span class="word">{w}</span>')
             formatted_lines.append(" ".join(line_parts))
         headline_html = "<br/>".join(formatted_lines)
 
-        # Telemetry lines
-        telemetry_rows = []
-        for label, val, color in telemetry_lines:
-            telemetry_rows.append(f"""
-            <div class="log-line">
-                <span class="log-label">&gt; {label}</span>
-                <span class="log-val" style="color: {color};">{val}</span>
-            </div>
-            """)
-        telemetry_html = "".join(telemetry_rows)
-
-        # Layout adjustments based on aspect ratio
+        # Scale typography based on aspect ratio
         if aspect_ratio == "1:1":
-            body_padding = "48px 40px"
-            headline_font_size = "44px"
-            hud_max_width = "90%"
-        elif aspect_ratio == "16:9":
-            body_padding = "40px 60px"
+            body_padding = "44px 38px"
             headline_font_size = "40px"
-            hud_max_width = "75%"
+            desc_font_size = "15px"
+        elif aspect_ratio == "16:9":
+            body_padding = "36px 54px"
+            headline_font_size = "36px"
+            desc_font_size = "14px"
         else:  # 9:16
-            body_padding = "70px 48px 90px 48px"
+            body_padding = "64px 44px"
             headline_font_size = "46px"
-            hud_max_width = "100%"
+            desc_font_size = "16px"
 
         return f"""<!DOCTYPE html>
 <html>
@@ -1148,33 +1142,25 @@ class DynamicKineticVideoEngine:
     height: {height}px;
     position: relative;
     color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     padding: {body_padding};
     overflow: hidden;
-    background: #050b14 url('data:image/jpeg;base64,{base_frame_b64}') center center / cover no-repeat;
+    background: #050813 url('data:image/jpeg;base64,{base_frame_b64}') center center / cover no-repeat;
   }}
 
-  /* High-Contrast Obsidian Vignette Overlay */
-  .vignette-overlay {{
+  /* Deep luxury editorial backdrop vignette */
+  .vignette {{
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(5, 11, 20, 0.88) 0%,
-      rgba(5, 11, 20, 0.40) 35%,
-      rgba(5, 11, 20, 0.45) 60%,
-      rgba(5, 11, 20, 0.94) 100%
-    );
+    inset: 0;
+    background: radial-gradient(circle at 50% 20%, rgba(220, 38, 38, 0.35) 0%, rgba(5, 8, 19, 0.88) 50%, rgba(3, 5, 12, 0.98) 100%);
+    backdrop-filter: blur(8px);
     z-index: 1;
   }}
 
-  .layer-content {{
+  .content {{
     position: relative;
     z-index: 10;
     display: flex;
@@ -1183,31 +1169,41 @@ class DynamicKineticVideoEngine:
     justify-content: space-between;
   }}
 
-  .top-bar {{
+  /* Top Bar */
+  .top-header {{
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding-bottom: 14px;
   }}
-  .brand-tag {{
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+  .brand-logo {{
     font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.18em;
     color: #00E5FF;
     text-transform: uppercase;
-    text-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }}
-  .brand-dot {{
+  .brand-logo::before {{
+    content: '';
     width: 8px;
     height: 8px;
-    border-radius: 50%;
     background: #00E5FF;
+    border-radius: 50%;
     box-shadow: 0 0 10px #00E5FF;
   }}
+  .issue-tag {{
+    font-size: 11px;
+    font-family: monospace;
+    color: #94A3B8;
+    letter-spacing: 0.1em;
+  }}
 
-  .main-center {{
+  /* Main Poster Body */
+  .poster-body {{
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -1215,169 +1211,181 @@ class DynamicKineticVideoEngine:
     margin-bottom: auto;
   }}
 
-  .radar-pill {{
+  .badge-pill {{
     align-self: flex-start;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 18px;
+    padding: 7px 16px;
     border-radius: 9999px;
-    border: 1px solid rgba(239, 68, 68, 0.8);
-    background: rgba(220, 38, 38, 0.3);
-    backdrop-filter: blur(12px);
-    font-size: 13px;
+    background: rgba(220, 38, 38, 0.25);
+    border: 1px solid rgba(239, 68, 68, 0.7);
+    color: #FF6B6B;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.12em;
-    color: #FF6B6B;
     text-transform: uppercase;
-    box-shadow: 0 4px 20px rgba(239, 68, 68, 0.35);
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
   }}
-  .pulse-dot {{
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
+  .red-dot {{
+    width: 7px;
+    height: 7px;
     background: #EF4444;
-    box-shadow: 0 0 10px #EF4444;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #EF4444;
   }}
 
-  .headline {{
+  .main-title {{
     font-size: {headline_font_size};
     font-weight: 900;
-    line-height: 1.15;
+    line-height: 1.1;
     letter-spacing: -0.02em;
     text-transform: uppercase;
-    text-shadow: 0 4px 25px rgba(0, 0, 0, 0.95), 0 2px 4px rgba(0,0,0,0.8);
+    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.95);
   }}
-  .accent-cyan {{
-    color: #00E5FF;
-    text-shadow: 0 0 20px rgba(0, 229, 255, 0.6);
-  }}
-  .accent-gold {{
+  .main-title .highlight {{
     color: #FFD700;
-    text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+    text-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+  }}
+  .main-title .cyan {{
+    color: #00E5FF;
+    text-shadow: 0 0 25px rgba(0, 229, 255, 0.5);
   }}
 
-  /* Translucent Dark Glass Telemetry Card */
-  .telemetry-card {{
-    background: rgba(5, 11, 20, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-left: 4px solid #EF4444;
+  /* Interesting Description Card */
+  .description-card {{
+    background: rgba(10, 16, 30, 0.85);
+    border-left: 4px solid #00E5FF;
     border-radius: 12px;
-    padding: 16px 20px;
+    padding: 18px 22px;
     backdrop-filter: blur(16px);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 13px;
-    box-shadow: 0 12px 35px rgba(0,0,0,0.8), inset 0 0 20px rgba(239, 68, 68, 0.15);
-    max-width: {hud_max_width};
+    box-shadow: 0 15px 40px rgba(0,0,0,0.8), inset 0 0 25px rgba(0, 229, 255, 0.08);
   }}
-  .telemetry-header {{
-    display: flex;
-    justify-content: space-between;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    padding-bottom: 8px;
-    margin-bottom: 10px;
+  .desc-label {{
     font-size: 11px;
-    letter-spacing: 0.1em;
-    color: #94A3B8;
+    font-family: monospace;
+    color: #00E5FF;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
+    font-weight: 800;
+    margin-bottom: 8px;
   }}
-  .log-line {{
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 5px;
+  .desc-text {{
+    font-size: {desc_font_size};
+    line-height: 1.55;
+    color: #E2E8F0;
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }}
-  .log-label {{
-    color: #94A3B8;
-  }}
-  .log-val {{
+  .desc-text strong {{
+    color: #FFFFFF;
     font-weight: 700;
   }}
 
-  /* Cybernetic Play Indicator Badge */
-  .play-cta-wrapper {{
+  /* Intel Stats Strip */
+  .intel-strip {{
     display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 6px;
-  }}
-  .play-cta-badge {{
-    display: inline-flex;
-    align-items: center;
     gap: 10px;
-    background: rgba(0, 229, 255, 0.15);
-    border: 1px solid rgba(0, 229, 255, 0.5);
-    padding: 10px 22px;
-    border-radius: 9999px;
-    backdrop-filter: blur(12px);
-    color: #00E5FF;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    box-shadow: 0 4px 20px rgba(0, 229, 255, 0.25);
+    flex-wrap: wrap;
   }}
-  .play-icon {{
-    font-size: 14px;
-    color: #00E5FF;
-    text-shadow: 0 0 8px #00E5FF;
+  .intel-pill {{
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 700;
   }}
 
-  .bottom-bar {{
+  /* Big Action Button */
+  .cta-block {{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 6px;
+  }}
+  .play-btn {{
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #00E5FF;
+    color: #050B14;
+    padding: 14px 28px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.5), 0 4px 15px rgba(0,0,0,0.5);
+  }}
+  .play-icon-box {{
+    width: 22px;
+    height: 22px;
+    background: #050B14;
+    color: #00E5FF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }}
+
+  /* Bottom Footer */
+  .footer-bar {{
     display: flex;
     justify-content: space-between;
     font-size: 11px;
     font-family: monospace;
+    color: rgba(255, 255, 255, 0.6);
     letter-spacing: 0.15em;
-    color: rgba(255,255,255,0.7);
-    text-transform: uppercase;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 14px;
   }}
 </style>
 </head>
 <body>
-  <div class="vignette-overlay"></div>
-  <div class="layer-content">
-    <div class="top-bar">
-      <div class="brand-tag">
-        <span class="brand-dot"></span>
-        <span>JAANUCORP • HIGH-CONCURRENCY ENGINEERING</span>
-      </div>
+  <div class="vignette"></div>
+  <div class="content">
+    <div class="top-header">
+      <div class="brand-logo">JAANUCORP INTELLIGENCE</div>
+      <div class="issue-tag">ISSUE #2026.11 // CASE STUDY</div>
     </div>
 
-    <div class="main-center">
-      <div class="radar-pill">
-        <span class="pulse-dot"></span>
+    <div class="poster-body">
+      <div class="badge-pill">
+        <span class="red-dot"></span>
         <span>{hook_badge}</span>
       </div>
 
-      <div class="headline-container">
-        <h1 class="headline">{headline_html}</h1>
+      <h1 class="main-title">{headline_html}</h1>
+
+      <div class="description-card">
+        <div class="desc-label">&gt;&gt; ARCHITECTURAL SYNOPSIS</div>
+        <p class="desc-text">{interesting_desc}</p>
       </div>
 
-      <div class="telemetry-card">
-        <div class="telemetry-header">
-          <span>GATEWAY TELEMETRY // INCIDENT RADAR</span>
-          <span style="color: #FF4D4D; font-weight: 800;">⚠️ ACTIVE THREAT</span>
-        </div>
-        {telemetry_html}
+      <div class="intel-strip">
+        <div class="intel-pill" style="border-color: rgba(239, 68, 68, 0.6); color: #FF6B6B;">⚠️ 120K REQ/S SURGE</div>
+        <div class="intel-pill" style="border-color: rgba(0, 229, 255, 0.6); color: #00E5FF;">🛡️ SUB-120MS SLA</div>
+        <div class="intel-pill" style="border-color: rgba(34, 197, 94, 0.6); color: #4ADE80;">✓ 100% AUDIT COMPLIANT</div>
       </div>
 
-      <div class="play-cta-wrapper">
-        <div class="play-cta-badge">
-          <span class="play-icon">▶</span>
+      <div class="cta-block">
+        <div class="play-btn">
+          <span class="play-icon-box">▶</span>
           <span>{play_cta}</span>
         </div>
       </div>
     </div>
 
-    <div class="bottom-bar">
+    <div class="footer-bar">
       <span>JAANUCORP.COM // FINTECH ARCHITECTURE</span>
-      <span>CONFIDENTIAL // ZERO-DOWNTIME</span>
+      <span>CONFIDENTIAL // DISTRIBUTED EDGE</span>
     </div>
   </div>
 </body>
 </html>"""
-
     def generate_catchy_video_covers(
         self,
         output_dir: Path,

@@ -215,6 +215,7 @@ Respond in JSON with:
                         ("INCOMING SURGE:", "120,000 req/sec", "#FFA500"),
                         ("HARDENED SLA:", "38ms Resilience Gate", "#00FF66"),
                     ],
+                    "interesting_description": "Coordinated AI credential stuffing attacks just slammed core digital banking API rails at 120,000 requests per second. As legacy monolithic infrastructure buckles under the surge, the RBI has summoned bank leaders for emergency cyber audits. Here is why traditional gateways failed, and how hardened edge architecture survives.",
                     "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
                     "background_concept": "High-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights"
                 }
@@ -263,6 +264,7 @@ Respond in JSON with:
                         ("INGEST RATE:", "4.2 Tbps Ingest Rate", "#FFD700"),
                         ("EDGE CLEARANCE:", "42ms Distributed SLA", "#00FF66"),
                     ],
+                    "interesting_description": "Massive AI inference workloads are pushing Indian cloud clusters past 98% utilization. Unchecked compute bursts threaten cross-availability-zone failovers, forcing engineering teams to rethink monolithic resource allocation. Discover how Jaanucorp's distributed mesh sustains zero-downtime high-density scale.",
                     "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
                     "background_concept": "Massive cloud server array under compute surge with amber and royal blue status indicators"
                 }
@@ -311,6 +313,7 @@ Respond in JSON with:
                         ("TIMEOUT RISK:", "Connection Pool 94%", "#FF4D4D"),
                         ("P99 LATENCY:", "32ms Zero-Drop Mesh", "#00FF66"),
                     ],
+                    "interesting_description": "During peak payment surges, unoptimized checkout rails face sudden 85,000 TPS spikes, saturating database pools and triggering cascade transaction failures. Learn how Jaanucorp's event-driven edge buffer achieves 32ms P99 clearance with zero dropped payments.",
                     "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
                     "background_concept": "Metallic fintech gateway chassis under rapid transaction surge with glowing status conduits"
                 }
@@ -359,6 +362,7 @@ Respond in JSON with:
                         ("RESOURCE STRAIN:", "Memory Saturation 91%", "#FF4D4D"),
                         ("UPTIME GUARANTEE:", "99.999% Fault-Tolerant", "#00FF66"),
                     ],
+                    "interesting_description": "When rapid enterprise traffic bursts hit monolithic services, memory saturation and database locks can trigger catastrophic cascading outages. See how Jaanucorp's high-concurrency architecture enforces sub-120ms SLAs and guarantees 99.999% fault tolerance.",
                     "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
                     "background_concept": "Imposing enterprise server vault with high-contrast chiaroscuro lighting and glowing cyber channels"
                 }
