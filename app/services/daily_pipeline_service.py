@@ -20,6 +20,7 @@ from app.core import config
 from app.services.buffer_service import buffer_service
 from app.services.ltx_video_service import ltx_video_service
 from agency_video_generator import agency_video_generator
+from dynamic_kinetic_video_engine import dynamic_kinetic_video_engine
 from media_uploader import MediaUploader
 from social_publisher import BufferPublisher
 from trend_listener import IndianDevTrendListener
@@ -213,18 +214,26 @@ class DailyPipelineService:
             "100% Security & Audit Compliance",
         ]
 
-        agency_video_generator.generate_agency_reel(
+        # Determine dynamic visual archetype based on news topic (No fixed styles)
+        text_lower = (news_title + " " + news_summary).lower()
+        if any(k in text_lower for k in ["audit", "cyber", "attack", "security", "rbi", "breach"]):
+            selected_archetype = "incident_investigation"
+        elif any(k in text_lower for k in ["cloud", "data centre", "infra", "server", "gpu", "ai"]):
+            selected_archetype = "cinematic_editorial"
+        else:
+            selected_archetype = "kinetic_subtitles"
+
+        print(f"[DailyPipeline] Generating Full-Bleed Kinetic Reel (Archetype: {selected_archetype}, ZERO SLIDES)...")
+        dynamic_kinetic_video_engine.generate_kinetic_reel(
             output_video_path=final_video_path,
-            hook_text=hook_headline,
-            features_head="Architectural Resilience & Audit Defense",
-            features_list=features_list,
-            diff_head="Vulnerable Legacy Systems Fail.",
-            diff_badge="Jaanucorp Hardens Infrastructure",
-            cta_head="Ready for an architecture that passes every audit?",
-            cta_button="Book Architecture Audit",
             ai_clip_path=ai_clip_path,
+            hook_headline=hook_headline,
+            news_title=news_title,
+            features_list=features_list,
+            archetype=selected_archetype,
+            duration=11.0,
         )
-        print(f"[DailyPipeline] Final video reel compiled: {final_video_path} ({final_video_path.stat().st_size} bytes)")
+        print(f"[DailyPipeline] Final kinetic video reel compiled: {final_video_path} ({final_video_path.stat().st_size} bytes)")
 
         # Step 6: Upload Final Video to Streaming CDN
         print("[DailyPipeline] Step 6: Uploading video to streaming CDN...")

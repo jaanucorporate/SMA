@@ -67,8 +67,8 @@
     }
   },
   "ai_clip_path": "D:\\Antigravity\\DM automation\\media\\2026-11\\ltx_ai_clip_20261108_141036.mp4",
-  "final_video_file": "D:\\Antigravity\\DM automation\\media\\2026-11\\daily_ai_reel_20261108_141054.mp4",
-  "video_url": "https://d.uguu.se/vnTaExpG.mp4",
+  "final_video_file": "media/2026-11/daily_kinetic_reel_20261108.mp4",
+  "video_url": "https://h.uguu.se/hmkxrefU.mp4",
   "channels": [
     "instagram",
     "facebook",
@@ -79,23 +79,25 @@
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af035ae9214322f683ff637",
+      "post_id": "6af03aa7229bf05daf9eeef3",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af035b0004e4879a7a5b3f2",
+      "post_id": "6af03aa9562f2e6de9a9abc9",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af035b19214322f683ff69b",
+      "post_id": "6af03aaa229bf05daf9eef76",
       "post_status": "scheduled"
     }
   ],
-  "status": "scheduled_for_today"
+  "status": "scheduled_for_today",
+  "visual_archetype": "incident_investigation",
+  "style": "zero_slides_kinetic"
 }
