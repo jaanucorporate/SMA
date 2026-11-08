@@ -22,16 +22,9 @@ jobs:
           python-version: '3.13'
           cache: 'pip'
 
-      - name: Install system dependencies (Chromium & FFmpeg)
+      - name: Verify system environment
         run: |
-          sudo apt-get update -y
-          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
-          if ! command -v google-chrome &> /dev/null; then
-            wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
-            sudo sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list'
-            sudo apt-get update -y
-            sudo apt-get install -y google-chrome-stable
-          fi
+          which google-chrome || true
           google-chrome --version || true
 
       - name: Install Python dependencies
@@ -53,14 +46,14 @@ jobs:
           git config --global user.name "Autonomous Studio Bot"
           git config --global user.email "bot@jaanucorp.com"
 
-          git add -f output/daily_run_state.json media/ output/
+          git add -f output/daily_run_state.json
 
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
 
-          git commit -m "chore(daily-reel): archive AI video & run state for $(date +'%Y-%m-%d') [skip ci]"
+          git commit -m "chore(daily-reel): archive AI video run state for $(date +'%Y-%m-%d') [skip ci]"
           git push
 
       - name: Retain 30-Day Campaign Media in Cloud Storage
