@@ -112,36 +112,39 @@ class DynamicKineticVideoEngine:
         # Style variants per archetype
         archetype_css = ""
         if archetype == "incident_investigation":
-            archetype_css = """
-            .kinetic-phrase {
+            dot_color = "#FF3B30" if phase_index < 2 else "#00E5FF"
+            bar_color = "#FF8080" if phase_index < 2 else "#00E5FF"
+            badge_text = category_tag if category_tag != "LIVE ARCHITECTURAL RADAR" else ("SYSTEM ALERT // INCIDENT RADAR" if phase_index < 2 else "ARCHITECTURE VERIFIED // RESILIENCE SHIELD")
+            archetype_css = f"""
+            .kinetic-phrase {{
                 font-family: 'SF Pro Display', -apple-system, sans-serif;
                 font-weight: 900;
                 letter-spacing: -0.02em;
                 text-transform: uppercase;
-            }
-            .telemetry-bar {
+            }}
+            .telemetry-bar {{
                 display: flex;
                 align-items: center;
                 gap: 8px;
                 font-family: monospace;
                 font-size: 13px;
-                color: #00E5FF;
+                color: {bar_color};
                 letter-spacing: 0.1em;
                 margin-bottom: 12px;
-            }
-            .telemetry-dot {
+            }}
+            .telemetry-dot {{
                 width: 8px;
                 height: 8px;
-                background: #FF3B30;
+                background: {dot_color};
                 border-radius: 50%;
-                box-shadow: 0 0 10px #FF3B30;
+                box-shadow: 0 0 12px {dot_color};
                 animation: pulse 1s infinite;
-            }
+            }}
             """
             tag_badge = f"""
             <div class="telemetry-bar">
                 <span class="telemetry-dot"></span>
-                <span>SYSTEM ALERT // INCIDENT RADAR</span>
+                <span>{badge_text}</span>
             </div>
             """
         elif archetype == "cinematic_editorial":
@@ -368,6 +371,173 @@ class DynamicKineticVideoEngine:
             ], check=True)
 
         return output_loop
+
+    def prepare_multi_shot_video_base(
+        self,
+        shot_threat: Path,
+        shot_resolution: Path,
+        target_duration: float = 11.0,
+        transition_offset: float = 4.5,
+        transition_duration: float = 0.5,
+        width: int = 720,
+        height: int = 1280
+    ) -> Path:
+        """
+        Combines Shot 1 (The Threat / Overload) and Shot 2 (The Hardened Architecture)
+        with a cinematic cross-dissolve transition at the narrative turning point.
+        """
+        output_base = self.output_dir / f"multi_shot_base_{shot_threat.stem}_{shot_resolution.stem}.mp4"
+        shot1_dur = transition_offset + transition_duration
+        shot2_dur = target_duration - transition_offset + transition_duration
+
+        filter_str = (
+            f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},setsar=1,"
+            f"loop=loop=4:size=60:start=0,trim=duration={shot1_dur},setpts=PTS-STARTPTS[s1];"
+            f"[1:v]scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},setsar=1,"
+            f"loop=loop=5:size=60:start=0,trim=duration={shot2_dur},setpts=PTS-STARTPTS[s2];"
+            f"[s1][s2]xfade=transition=fade:duration={transition_duration}:offset={transition_offset}[outv]"
+        )
+
+        cmd = [
+            self.ffmpeg_exe, "-y",
+            "-i", str(shot_threat),
+            "-i", str(shot_resolution),
+            "-filter_complex", filter_str,
+            "-map", "[outv]",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+            "-t", str(target_duration),
+            str(output_base)
+        ]
+        subprocess.run(cmd, check=True)
+        return output_base
+
+    def generate_multi_shot_narrative_reel(
+        self,
+        output_video_path: Path,
+        shot_threat: Path,
+        shot_resolution: Path,
+        hook_headline: str,
+        news_title: str,
+        features_list: List[str],
+        archetype: str = "incident_investigation",
+        duration: float = 11.0,
+    ) -> Path:
+        """
+        Composites an authentic 2-Shot Narrative Short-Form Video Reel:
+        - Shot 1 (0.0s - 4.5s): THE THREAT / ATTACK (Server overload, flashing alert blades)
+          Synchronized with Beat 1 (Hook) and Beat 2 (Threat Mandate).
+        - Transition (4.5s - 5.0s): Seamless film cross-dissolve.
+        - Shot 2 (5.0s - 11.0s): THE RESOLUTION / HARDENED INFRASTRUCTURE (Serene blue/gold corridor)
+          Synchronized with Beat 3 (Sub-120ms Concurrency) and Beat 4 (Scale Without The Crash).
+        - Stereo AAC Audio overlay.
+        """
+        output_video_path.parent.mkdir(parents=True, exist_ok=True)
+        print(f"\n[DynamicKineticEngine] Building Multi-Shot Narrative Reel ({archetype})...")
+        print(f"[DynamicKineticEngine] Shot 1 (Threat) -> Film XFade -> Shot 2 (Resolution)")
+
+        # Step 1: Prepare the 2-shot continuous video base
+        base_video = self.prepare_multi_shot_video_base(
+            shot_threat=shot_threat,
+            shot_resolution=shot_resolution,
+            target_duration=duration,
+            transition_offset=4.5,
+            transition_duration=0.5,
+            width=720,
+            height=1280
+        )
+        print(f"[DynamicKineticEngine] Multi-shot base prepared: {base_video.name}")
+
+        # Step 2: Define 4 synchronized narrative beats
+        phase1_lines = split_words_clean(hook_headline, max_chars_per_line=24)
+        clean_news = news_title[:50].rsplit(" ", 1)[0] if len(news_title) > 50 else news_title
+        phase2_lines = [
+            f"Mandate: {clean_news}...",
+            "Legacy gateways collapse under traffic surges."
+        ]
+        phase3_lines = [
+            features_list[1] if len(features_list) > 1 else "Sub-120ms Edge Concurrency",
+            features_list[2] if len(features_list) > 2 else "Zero-Downtime Resilience Gate"
+        ]
+        phase4_lines = [
+            "Scale Without The Crash.",
+            "Hardened Architecture by Jaanucorp."
+        ]
+
+        phases = [
+            {"lines": phase1_lines, "start": 0.0, "end": 2.5, "highlight": "security", "tag": "SYSTEM ALERT // INCIDENT RADAR"},
+            {"lines": phase2_lines, "start": 2.6, "end": 4.5, "highlight": "collapse", "tag": "MANDATE // RBI DIRECTIVE"},
+            {"lines": phase3_lines, "start": 5.0, "end": 8.0, "highlight": "zero-downtime", "tag": "ARCHITECTURE VERIFIED // RESILIENCE SHIELD"},
+            {"lines": phase4_lines, "start": 8.1, "end": 11.0, "highlight": "jaanucorp", "tag": "ENTERPRISE SCALE // JAANUCORP"},
+        ]
+
+        # Step 3: Render transparent overlays
+        overlay_pngs = []
+        for idx, p in enumerate(phases):
+            html = self.build_kinetic_overlay_html(
+                headline_lines=p["lines"],
+                highlight_word=p["highlight"],
+                category_tag=p["tag"],
+                archetype=archetype,
+                phase_index=idx
+            )
+            out_png = self.output_dir / f"multi_overlay_p{idx}_{output_video_path.stem}.png"
+            self.render_transparent_frame(html, out_png)
+            overlay_pngs.append((out_png, p["start"], p["end"]))
+
+        # Step 4: Composite onto base video
+        filter_inputs = "[0:v]"
+        filter_chains = []
+
+        for i, (png_path, t_start, t_end) in enumerate(overlay_pngs):
+            input_idx = i + 1
+            out_label = f"v{i+1}" if i < len(overlay_pngs) - 1 else "video_out"
+            t_fade_in = t_start
+            t_fade_out = max(t_start + 0.3, t_end - 0.25)
+
+            chain = (
+                f"[{input_idx}:v]format=rgba,fade=t=in:st={t_fade_in}:d=0.25:alpha=1,"
+                f"fade=t=out:st={t_fade_out}:d=0.25:alpha=1[ol{i}];"
+                f"{filter_inputs}[ol{i}]overlay=0:0:enable='between(t,{t_start},{t_end})'[{out_label}]"
+            )
+            filter_chains.append(chain)
+            filter_inputs = f"[{out_label}]"
+
+        full_filter_complex = ";".join(filter_chains)
+
+        cmd = [self.ffmpeg_exe, "-y", "-i", str(base_video)]
+        for png_path, _, _ in overlay_pngs:
+            cmd.extend(["-loop", "1", "-t", str(duration), "-i", str(png_path)])
+
+        has_audio = AUDIO_PATH.exists()
+        if has_audio:
+            cmd.extend(["-i", str(AUDIO_PATH)])
+
+        cmd.extend([
+            "-filter_complex", full_filter_complex,
+            "-map", "[video_out]",
+        ])
+
+        if has_audio:
+            cmd.extend([
+                "-map", f"{len(overlay_pngs) + 1}:a",
+                "-af", f"afade=t=out:st={duration - 1.0}:d=1.0,volume=0.9",
+                "-c:a", "aac",
+                "-b:a", "192k",
+            ])
+
+        cmd.extend([
+            "-c:v", "libx264",
+            "-preset", "fast",
+            "-crf", "18",
+            "-pix_fmt", "yuv420p",
+            "-t", str(duration),
+            "-movflags", "+faststart",
+            str(output_video_path)
+        ])
+
+        subprocess.run(cmd, check=True)
+        print(f"[DynamicKineticEngine] Successfully generated Multi-Shot Reel: {output_video_path} ({output_video_path.stat().st_size} bytes)")
+        return output_video_path
 
     def generate_kinetic_reel(
         self,

@@ -162,6 +162,56 @@ Respond in JSON with:
         }
 
 
+    def direct_multi_shot_narrative(self, news_title: str, summary: str) -> Dict[str, Any]:
+        """
+        Directs a 2-shot narrative arc for high-impact social reels:
+        - Shot 1 (The Threat / Overload Crisis): Physical manifestation of the problem (overloaded server blades, crimson alarm strobes, spike in traffic).
+        - Shot 2 (The Hardened Architecture Resolution): Transition into stabilized, serene, high-concurrency infrastructure in Jaanucorp colors.
+        """
+        text_lower = (news_title + " " + summary).lower()
+        if any(k in text_lower for k in ["security", "audit", "cyber", "rbi", "attack", "cert-in", "breach"]):
+            shot1 = {
+                "logline": "The Threat: Critical server cluster undergoing severe cyber load with flashing emergency indicators.",
+                "director_prompt": "Cinematic slow macro dolly push into high-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights reflecting on metallic server blades, dark obsidian data center atmosphere, deep shadows, 8k photorealistic motion",
+                "badge_tag": "SYSTEM ALERT // INCIDENT RADAR"
+            }
+            shot2 = {
+                "logline": "The Hardened Architecture: Serene, stabilized high-security server corridor with glowing royal blue conduits and golden data streams.",
+                "director_prompt": "Cinematic smooth forward camera tracking down dark obsidian high-tech server corridor with glowing royal blue fiber-optic channels and radiant golden data light streams flowing in pristine harmony, stabilized cyber infrastructure, 8k photorealistic motion",
+                "badge_tag": "ARCHITECTURE VERIFIED // RESILIENCE SHIELD"
+            }
+        elif any(k in text_lower for k in ["data centre", "datacenter", "cloud", "server", "infra", "gpu", "ai"]):
+            shot1 = {
+                "logline": "The Load Spike: Cavernous cloud compute cluster under massive concurrent burst with heat shimmer and amber warnings.",
+                "director_prompt": "Cinematic low-angle slow push into massive cloud server array under extreme compute surge, amber warning lights pulsing across aluminum heat sinks, atmospheric dark mist, 8k photorealistic motion",
+                "badge_tag": "TELEMETRY SPIKE // COMPUTE LOAD"
+            }
+            shot2 = {
+                "logline": "The Distributed Cloud: Infinite parallel server towers humming in serene royal blue and gold fiber-optic harmony.",
+                "director_prompt": "Slow steady tracking shot gliding forward through modern luxury cloud data center, endless parallel rows of server towers glowing with deep royal blue fiber channels and golden status indicators, pristine floor reflections, 8k photorealistic motion",
+                "badge_tag": "ZERO-DOWNTIME // CLOUD STABILITY"
+            }
+        else:
+            shot1 = {
+                "logline": "The Traffic Surge: High-concurrency transaction gateway under sudden traffic surge.",
+                "director_prompt": "Cinematic close-up macro glide past dark metallic gateway chassis under rapid traffic surge, pulsing warning amber strobes, dark luxury environment, deep shadows, 8k photorealistic motion",
+                "badge_tag": "SURGE ALERT // TRAFFIC LOAD"
+            }
+            shot2 = {
+                "logline": "The High-Concurrency Grid: Stabilized high-speed conduits routing requests without latency.",
+                "director_prompt": "Cinematic high-angle camera glide over dark luxury enterprise network corridor, glowing royal blue conduits and flowing golden data streams moving with zero friction, obsidian floor reflections, 8k photorealistic motion",
+                "badge_tag": "ENTERPRISE UPTIME // SUB-120MS"
+            }
+
+        shot1["director_prompt"] = self.clean_prompt(shot1["director_prompt"])
+        shot2["director_prompt"] = self.clean_prompt(shot2["director_prompt"])
+
+        return {
+            "narrative_theme": "Crisis to Resolution",
+            "shot_threat": shot1,
+            "shot_resolution": shot2,
+        }
+
     def refine_prompt_with_critique(
         self,
         original_prompt: str,

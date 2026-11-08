@@ -134,73 +134,47 @@ class DailyPipelineService:
         }
         hook_headline = top_hook_item.get("hook", news_title)
 
-        # Step 3: Storyteller Director AI Crafts Cinematic Scene
-        print("[DailyPipeline] Step 3: Storyteller Director AI crafting cinematic narrative scene...")
-        scene_direction = storyteller_agent.direct_scene(news_title, news_summary)
-        ltx_prompt = scene_direction.get("director_prompt")
-        print(f"[DailyPipeline] Narrative Logline: {scene_direction.get('narrative_logline')}")
-        print(f"[DailyPipeline] Storyteller Director Prompt: \"{ltx_prompt}\"")
+        # Step 3: Storyteller Director AI Directs 2-Shot Narrative Arc (Threat -> Resolution)
+        print("[DailyPipeline] Step 3: Storyteller Director formulating 2-Shot Narrative Arc...")
+        multi_story = storyteller_agent.direct_multi_shot_narrative(news_title, news_summary)
+        threat_direction = multi_story.get("shot_threat", {})
+        res_direction = multi_story.get("shot_resolution", {})
+        
+        prompt_threat = threat_direction.get("director_prompt")
+        prompt_res = res_direction.get("director_prompt")
+        print(f"[DailyPipeline] Shot 1 (Threat): \"{prompt_threat}\"")
+        print(f"[DailyPipeline] Shot 2 (Resolution): \"{prompt_res}\"")
 
         # Step 4: Closed-Loop AI Video Generation with Film Watcher AI QA
-        print("[DailyPipeline] Step 4: Closed-Loop AI Video Generation with Film Watcher QA...")
-        max_attempts = 2
-        attempt = 1
-        active_prompt = ltx_prompt
-        best_clip_path = None
-        best_scorecard = None
-
-        while attempt <= max_attempts:
-            print(f"[DailyPipeline] --- Generating Cut #{attempt} ---")
-            try:
-                clip_path = ltx_video_service.generate_video_clip(
-                    prompt=active_prompt,
-                    duration_sec=2.0,
-                    height=704,
-                    width=512,
-                )
-                print(f"[DailyPipeline] LTX Cut #{attempt} generated: {clip_path}")
-            except Exception as e:
-                print(f"[DailyPipeline] LTX generation error: {e}. Using visual motion engine fallback.")
-                clip_path = None
-
-            if not clip_path or not clip_path.exists():
-                break
-
-            # Watcher AI Critique
-            scorecard = film_watcher_agent.critique_video(
-                video_path=clip_path,
-                news_title=news_title,
-                news_summary=news_summary,
-                director_prompt=active_prompt,
+        print("[DailyPipeline] Step 4: Generating Cut 1 (Threat) & Cut 2 (Resolution) via LTX-Video...")
+        try:
+            print("[DailyPipeline] Generating Shot 1 (Threat)...")
+            cut1_path = ltx_video_service.generate_video_clip(
+                prompt=prompt_threat,
+                duration_sec=2.0,
+                height=704,
+                width=512,
+                seed=101
             )
+        except Exception as e:
+            print(f"[DailyPipeline] Shot 1 generation error: {e}")
+            cut1_path = None
 
-            score = scorecard.get("overall_score", 0.0)
-            verdict = scorecard.get("verdict", "REVISE")
-            print(f"[DailyPipeline] Film Watcher Score: {score}/100 | Verdict: {verdict} ({scorecard.get('cinematic_grade')})")
-
-            best_clip_path = clip_path
-            best_scorecard = scorecard
-
-            if verdict == "APPROVED" or attempt >= max_attempts:
-                break
-
-            # Need revision: trigger Storyteller Director to rewrite prompt
-            corrections = scorecard.get("directorial_corrections") or "Deepen spatial depth and enhance chiaroscuro contrast."
-            print(f"[DailyPipeline] Watcher AI requested corrections: \"{corrections}\"")
-            refined_direction = storyteller_agent.refine_prompt_with_critique(
-                original_prompt=active_prompt,
-                news_title=news_title,
-                summary=news_summary,
-                directorial_corrections=corrections,
+        try:
+            print("[DailyPipeline] Generating Shot 2 (Hardened Resolution)...")
+            cut2_path = ltx_video_service.generate_video_clip(
+                prompt=prompt_res,
+                duration_sec=2.0,
+                height=704,
+                width=512,
+                seed=777
             )
-            active_prompt = refined_direction.get("director_prompt")
-            print(f"[DailyPipeline] Revised Director Prompt for Cut #{attempt + 1}: \"{active_prompt}\"")
-            attempt += 1
-
-        ai_clip_path = best_clip_path
+        except Exception as e:
+            print(f"[DailyPipeline] Shot 2 generation error: {e}")
+            cut2_path = None
 
         # Step 5: Composite Final 9:16 Vertical Motion Reel
-        print("[DailyPipeline] Step 5: Compositing 9:16 vertical motion reel with typography and audio...")
+        print("[DailyPipeline] Step 5: Compositing 2-Shot Narrative Kinetic Reel...")
         timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
         month_dir = config.MEDIA_DIR / datetime.now().strftime("%Y-%m")
         month_dir.mkdir(parents=True, exist_ok=True)
@@ -214,7 +188,7 @@ class DailyPipelineService:
             "100% Security & Audit Compliance",
         ]
 
-        # Determine dynamic visual archetype based on news topic (No fixed styles)
+        # Determine dynamic visual archetype based on news topic
         text_lower = (news_title + " " + news_summary).lower()
         if any(k in text_lower for k in ["audit", "cyber", "attack", "security", "rbi", "breach"]):
             selected_archetype = "incident_investigation"
@@ -223,16 +197,30 @@ class DailyPipelineService:
         else:
             selected_archetype = "kinetic_subtitles"
 
-        print(f"[DailyPipeline] Generating Full-Bleed Kinetic Reel (Archetype: {selected_archetype}, ZERO SLIDES)...")
-        dynamic_kinetic_video_engine.generate_kinetic_reel(
-            output_video_path=final_video_path,
-            ai_clip_path=ai_clip_path,
-            hook_headline=hook_headline,
-            news_title=news_title,
-            features_list=features_list,
-            archetype=selected_archetype,
-            duration=11.0,
-        )
+        if cut1_path and cut2_path and cut1_path.exists() and cut2_path.exists():
+            print(f"[DailyPipeline] Assembling 2-Shot Narrative Reel ({selected_archetype}, ZERO SLIDES)...")
+            dynamic_kinetic_video_engine.generate_multi_shot_narrative_reel(
+                output_video_path=final_video_path,
+                shot_threat=cut1_path,
+                shot_resolution=cut2_path,
+                hook_headline=hook_headline,
+                news_title=news_title,
+                features_list=features_list,
+                archetype=selected_archetype,
+                duration=11.0,
+            )
+        else:
+            fallback_clip = cut1_path or cut2_path
+            print(f"[DailyPipeline] Fallback to single continuous reel with: {fallback_clip}")
+            dynamic_kinetic_video_engine.generate_kinetic_reel(
+                output_video_path=final_video_path,
+                ai_clip_path=fallback_clip,
+                hook_headline=hook_headline,
+                news_title=news_title,
+                features_list=features_list,
+                archetype=selected_archetype,
+                duration=11.0,
+            )
         print(f"[DailyPipeline] Final kinetic video reel compiled: {final_video_path} ({final_video_path.stat().st_size} bytes)")
 
         # Step 6: Upload Final Video to Streaming CDN
