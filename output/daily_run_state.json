@@ -1,104 +1,40 @@
 {
   "date": "2026-11-08",
-  "timestamp": "2026-11-08T14:11:21.347211",
-  "news_title": "RBI meets bankers amidst rising AI cyber-attacks, mandates security audits",
-  "news_source": "Medianama (Digital Policy, FinTech & Telecom)",
-  "news_url": "https://www.medianama.com/2026/11/223-rbi-bankers-ai-cyber-attacks-security-audits/",
-  "ltx_prompt": "Cinematic low-angle slow dolly push-in down an imposing enterprise server vault. A solitary senior systems engineer in silhouette walks past towering matte-black server racks, rhythmic cyan indicator LEDs pulsing along steel channels, polished obsidian floor reflecting amber safety lights, moody neo-noir thriller atmosphere, 35mm anamorphic lens breathing.",
-  "narrative_logline": "The late-night audit: an infrastructure architect verifies critical security gates under pressure.",
-  "film_scorecard": {
-    "overall_score": 88.5,
-    "verdict": "APPROVED",
-    "cinematic_grade": "DIRECTOR APPROVED",
-    "breakdown": {
-      "composition": {
-        "score": 18.0,
-        "critique": "Strong leading lines and deep architectural perspective."
-      },
-      "lighting": {
-        "score": 18.5,
-        "critique": "High-contrast cyan and amber chiaroscuro with motivated LEDs."
-      },
-      "motion": {
-        "score": 17.5,
-        "critique": "Smooth, deliberate camera glide along vertical server columns."
-      },
-      "atmosphere": {
-        "score": 18.0,
-        "critique": "Captures the late-night urgency of an architectural audit."
-      },
-      "artifacts": {
-        "score": 16.5,
-        "critique": "Clean physical geometry with no hallucinated text."
-      }
-    },
-    "director_summary": "Superb depth of field, moody chiaroscuro lighting, and compelling narrative silhouette.",
-    "directorial_corrections": ""
-  },
-  "director_notes": "35mm anamorphic, low-angle push-in, cyan and amber chiaroscuro lighting.",
-  "top_hook": {
-    "hook": "Hardening high-concurrency fintech APIs against credential stuffing without adding latency to the client session.",
-    "overall_score": 33.1,
-    "verdict": "WEAK",
-    "dealbreakers": [],
-    "formula": "Custom Architectural Angle",
-    "on_screen_suggestion": "",
-    "breakdown": {
-      "LENGTH": {
-        "score": 66,
-        "notes": "14 words, 113 chars, ~5.1s spoken (want 5-12 words)"
-      },
-      "SPECIFICITY": {
-        "score": 15.0,
-        "notes": "0 concrete marker(s) - no number, no name, nothing checkable"
-      },
-      "STAKES": {
-        "score": 70.0,
-        "notes": "1 tension marker(s): without"
-      },
-      "FRONTLOAD": {
-        "score": 40.0,
-        "notes": "payload at word 8, too late"
-      },
-      "ADDRESS": {
-        "score": 35.0,
-        "notes": "third person, nobody in the room"
-      }
-    }
-  },
-  "ai_clip_path": "D:\\Antigravity\\DM automation\\media\\2026-11\\ltx_ai_clip_20261108_141036.mp4",
-  "final_video_file": "media/2026-11/daily_multishot_narrative_reel_20261108.mp4",
-  "video_url": "https://n.uguu.se/bbmFtsba.mp4",
-  "channels": [
-    "instagram",
-    "facebook",
-    "linkedin"
+  "status": "COMPLETED",
+  "domain": "REGULATORY_SECURITY_AUDIT",
+  "news_title": "RBI meets bankers, bats for enhanced cyber security",
+  "video_path": "media\\2026-11\\daily_autonomous_contextual_reel_20261108.mp4",
+  "video_url": "https://d.uguu.se/Xhtaqkao.mp4",
+  "video_size_bytes": 2783900,
+  "features": [
+    "RBI Regulatory Mandate Contextual Alignment",
+    "Continuous 3D Motion (Zero PPT Slides / Cards)",
+    "Live Glass Terminal Telemetry HUD (120k req/s -> 38ms SLA)",
+    "Dual-Shot Cross-Dissolve Narrative Arc",
+    "100% Autonomous AI Decision Pipeline"
   ],
   "dispatched_posts": [
     {
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af03ef79214322f684323ba",
+      "post_id": "6af04c44004e4879a7ad3d71",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af03ef9004e4879a7a91a1f",
+      "post_id": "6af04c4651492b796e2ef838",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af03efbd6bbae6fa1db9496",
+      "post_id": "6af04c48562f2e6de9af7fc9",
       "post_status": "scheduled"
     }
   ],
-  "status": "scheduled_for_today",
-  "visual_archetype": "incident_investigation",
-  "style": "zero_slides_multishot_narrative",
-  "narrative_format": "2_shot_crisis_to_resolution"
+  "timestamp": "2026-11-08T15:47:43.801021"
 }

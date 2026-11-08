@@ -411,6 +411,364 @@ class DynamicKineticVideoEngine:
         subprocess.run(cmd, check=True)
         return output_base
 
+    def build_autonomous_contextual_overlay_html(
+        self,
+        editorial_badge: str,
+        headline_lines: List[str],
+        terminal_data: Optional[Dict[str, Any]] = None,
+        is_threat: bool = True
+    ) -> str:
+        """
+        Renders pure transparent HTML/CSS with:
+        1. Contextual breaking badge (e.g. RBI REGULATORY MANDATE • MUMBAI)
+        2. High-impact kinetic headline
+        3. Live floating dark-glass Terminal HUD with concrete operational telemetry
+        """
+        badge_border = "rgba(239, 68, 68, 0.7)" if is_threat else "rgba(0, 229, 255, 0.7)"
+        badge_bg = "rgba(220, 38, 38, 0.25)" if is_threat else "rgba(0, 229, 255, 0.2)"
+        badge_color = "#FF6B6B" if is_threat else "#00E5FF"
+        dot_color = "#EF4444" if is_threat else "#00E5FF"
+
+        # Format headline
+        formatted_lines = []
+        for line in headline_lines:
+            words = line.split(" ")
+            line_parts = []
+            for w in words:
+                clean_w = w.strip(".,;:!?\"\'")
+                if any(k in clean_w.lower() for k in ["rbi", "audit", "security", "zero-downtime", "concurrency", "latency", "ai", "edge"]):
+                    line_parts.append(f'<span class="accent-cyan">{w}</span>')
+                elif any(k in clean_w.lower() for k in ["collapse", "stuffing", "attacks", "crash", "immediate"]):
+                    line_parts.append(f'<span class="accent-gold">{w}</span>')
+                else:
+                    line_parts.append(f'<span class="word">{w}</span>')
+            formatted_lines.append(" ".join(line_parts))
+        headline_html = "<br/>".join(formatted_lines)
+
+        # Build Terminal HUD HTML if present
+        terminal_html = ""
+        if terminal_data:
+            hud_header = terminal_data.get("header", "GATEWAY TELEMETRY // INCIDENT RADAR")
+            hud_badge = terminal_data.get("badge", "⚠️ ACTIVE")
+            hud_badge_color = terminal_data.get("badge_color", "#FF4D4D")
+            hud_border_left = "#EF4444" if is_threat else "#00E5FF"
+            hud_box_shadow = "rgba(239, 68, 68, 0.1)" if is_threat else "rgba(0, 229, 255, 0.15)"
+
+            log_rows = []
+            for label, val, color in terminal_data.get("lines", []):
+                log_rows.append(f"""
+                <div class="log-line">
+                    <span class="log-label">&gt; {label}</span>
+                    <span class="log-val" style="color: {color};">{val}</span>
+                </div>
+                """)
+            logs_html = "".join(log_rows)
+
+            terminal_html = f"""
+            <div class="terminal-hud" style="border-left: 4px solid {hud_border_left}; box-shadow: 0 12px 35px rgba(0,0,0,0.7), inset 0 0 20px {hud_box_shadow};">
+                <div class="terminal-header">
+                    <span>{hud_header}</span>
+                    <span style="color: {hud_badge_color}; font-weight: 800;">{hud_badge}</span>
+                </div>
+                {logs_html}
+            </div>
+            """
+
+        font_size = "40px" if len(headline_lines) >= 3 else "46px"
+
+        return f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+  body {{
+    width: 720px;
+    height: 1280px;
+    background: transparent !important;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px 48px;
+    overflow: hidden;
+  }}
+  .top-bar {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }}
+  .brand-tag {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+  }}
+  .brand-dot {{
+    width: 8px;
+    height: 8px;
+    background: #FFD700;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #FFD700;
+  }}
+
+  .radar-pill {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: {badge_bg};
+    border: 1px solid {badge_border};
+    backdrop-filter: blur(16px);
+    padding: 6px 16px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: {badge_color};
+    text-transform: uppercase;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    margin-bottom: 20px;
+  }}
+  .pulse-dot {{
+    width: 8px;
+    height: 8px;
+    background: {dot_color};
+    border-radius: 50%;
+    box-shadow: 0 0 12px {dot_color};
+  }}
+
+  .headline-container {{
+    margin-bottom: 24px;
+  }}
+  .headline {{
+    font-size: {font_size};
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-shadow: 0 4px 25px rgba(0,0,0,0.95), 0 2px 8px rgba(0,0,0,0.8);
+  }}
+  .accent-cyan {{
+    color: #00E5FF;
+    text-shadow: 0 0 25px rgba(0,229,255,0.6);
+  }}
+  .accent-gold {{
+    color: #FFD700;
+    text-shadow: 0 0 25px rgba(255,215,0,0.6);
+  }}
+
+  .terminal-hud {{
+    background: rgba(10, 15, 28, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    padding: 18px 22px;
+    backdrop-filter: blur(20px);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.55;
+  }}
+  .terminal-header {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: #94A3B8;
+    text-transform: uppercase;
+  }}
+  .log-line {{
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }}
+  .log-label {{
+    color: #94A3B8;
+  }}
+  .log-val {{
+    font-weight: 700;
+  }}
+
+  .bottom-bar {{
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: monospace;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+  }}
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand-tag">
+      <span class="brand-dot"></span>
+      <span>JAANUCORP • HIGH-CONCURRENCY ENGINEERING</span>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="radar-pill">
+      <span class="pulse-dot"></span>
+      <span>{editorial_badge}</span>
+    </div>
+
+    <div class="headline-container">
+      <h1 class="headline">{headline_html}</h1>
+    </div>
+
+    {terminal_html}
+  </div>
+
+  <div class="bottom-bar">
+    <span>JAANUCORP.COM // FINTECH ARCHITECTURE</span>
+    <span>CONFIDENTIAL</span>
+  </div>
+</body>
+</html>"""
+
+    def generate_autonomous_contextual_reel(
+        self,
+        output_video_path: Path,
+        shot_threat: Path,
+        shot_resolution: Path,
+        story_package: Dict[str, Any],
+        duration: float = 11.0,
+    ) -> Path:
+        """
+        Assembles the complete Autonomous Contextual Video Reel:
+        - Shot 1 (0.0s - 4.5s): Physical threat / crisis video + Threat Terminal HUD
+        - Transition (4.5s - 5.0s): Seamless film cross-dissolve
+        - Shot 2 (5.0s - 11.0s): Hardened resolution video + Verified Compliance HUD
+        - Stereo AAC Audio overlay.
+        """
+        output_video_path.parent.mkdir(parents=True, exist_ok=True)
+        print(f"\n[DynamicKineticEngine] Building Autonomous Contextual Reel ({story_package.get('domain')})...")
+
+        # Step 1: Prepare multi-shot continuous video base
+        base_video = self.prepare_multi_shot_video_base(
+            shot_threat=shot_threat,
+            shot_resolution=shot_resolution,
+            target_duration=duration,
+            transition_offset=4.5,
+            transition_duration=0.5,
+            width=720,
+            height=1280
+        )
+
+        # Step 2: Define 4 synchronized phases
+        phases = [
+            {
+                "badge": story_package.get("editorial_badge_phase1", "BREAKING RADAR"),
+                "lines": story_package.get("phase1_headline", ["High-Concurrency Alert"]),
+                "terminal": story_package.get("terminal_threat"),
+                "is_threat": True,
+                "start": 0.0,
+                "end": 2.7
+            },
+            {
+                "badge": story_package.get("editorial_badge_phase2", "MANDATE // REGULATION"),
+                "lines": story_package.get("phase2_headline", ["Legacy Gateways Collapse"]),
+                "terminal": story_package.get("terminal_threat"),
+                "is_threat": True,
+                "start": 2.8,
+                "end": 4.6
+            },
+            {
+                "badge": story_package.get("editorial_badge_phase3", "ARCHITECTURE VERIFIED"),
+                "lines": story_package.get("phase3_headline", ["Sub-120ms Edge Concurrency"]),
+                "terminal": story_package.get("terminal_resolution"),
+                "is_threat": False,
+                "start": 5.0,
+                "end": 8.0
+            },
+            {
+                "badge": story_package.get("editorial_badge_phase4", "ENTERPRISE SCALE"),
+                "lines": story_package.get("phase4_headline", ["Scale Without The Crash"]),
+                "terminal": story_package.get("terminal_resolution"),
+                "is_threat": False,
+                "start": 8.1,
+                "end": 11.0
+            },
+        ]
+
+        # Step 3: Render transparent overlays
+        overlay_pngs = []
+        for idx, p in enumerate(phases):
+            html = self.build_autonomous_contextual_overlay_html(
+                editorial_badge=p["badge"],
+                headline_lines=p["lines"],
+                terminal_data=p["terminal"],
+                is_threat=p["is_threat"]
+            )
+            out_png = self.output_dir / f"auton_overlay_p{idx}_{output_video_path.stem}.png"
+            self.render_transparent_frame(html, out_png)
+            overlay_pngs.append((out_png, p["start"], p["end"]))
+
+        # Step 4: Composite onto base video with FFmpeg
+        filter_inputs = "[0:v]"
+        filter_chains = []
+
+        for i, (png_path, t_start, t_end) in enumerate(overlay_pngs):
+            input_idx = i + 1
+            out_label = f"v{i+1}" if i < len(overlay_pngs) - 1 else "video_out"
+            t_fade_in = t_start
+            t_fade_out = max(t_start + 0.3, t_end - 0.25)
+
+            chain = (
+                f"[{input_idx}:v]format=rgba,fade=t=in:st={t_fade_in}:d=0.25:alpha=1,"
+                f"fade=t=out:st={t_fade_out}:d=0.25:alpha=1[ol{i}];"
+                f"{filter_inputs}[ol{i}]overlay=0:0:enable='between(t,{t_start},{t_end})'[{out_label}]"
+            )
+            filter_chains.append(chain)
+            filter_inputs = f"[{out_label}]"
+
+        full_filter_complex = ";".join(filter_chains)
+
+        cmd = [self.ffmpeg_exe, "-y", "-i", str(base_video)]
+        for png_path, _, _ in overlay_pngs:
+            cmd.extend(["-loop", "1", "-t", str(duration), "-i", str(png_path)])
+
+        has_audio = AUDIO_PATH.exists()
+        if has_audio:
+            cmd.extend(["-i", str(AUDIO_PATH)])
+
+        cmd.extend([
+            "-filter_complex", full_filter_complex,
+            "-map", "[video_out]",
+        ])
+
+        if has_audio:
+            cmd.extend([
+                "-map", f"{len(overlay_pngs) + 1}:a",
+                "-af", f"afade=t=out:st={duration - 1.0}:d=1.0,volume=0.9",
+                "-c:a", "aac",
+                "-b:a", "192k",
+            ])
+
+        cmd.extend([
+            "-c:v", "libx264",
+            "-preset", "fast",
+            "-crf", "18",
+            "-pix_fmt", "yuv420p",
+            "-t", str(duration),
+            "-movflags", "+faststart",
+            str(output_video_path)
+        ])
+
+        subprocess.run(cmd, check=True)
+        print(f"[DynamicKineticEngine] Successfully generated Autonomous Contextual Reel: {output_video_path} ({output_video_path.stat().st_size} bytes)")
+        return output_video_path
+
     def generate_multi_shot_narrative_reel(
         self,
         output_video_path: Path,

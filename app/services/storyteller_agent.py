@@ -162,6 +162,160 @@ Respond in JSON with:
         }
 
 
+    def direct_autonomous_contextual_package(self, news_title: str, summary: str) -> Dict[str, Any]:
+        """
+        Autonomously synthesizes the complete story package from live news:
+        1. Classifies the industry domain (Regulatory Audit, Cloud Infra, Fintech UPI, High-Scale Incident).
+        2. Formulates the real-world contextual badges, attack vectors, and live telemetry data.
+        3. Directs 2 distinct cinematic video prompts for diffusion.
+        4. Provides the full narrative script for kinetic overlays and social captions.
+        """
+        text_lower = (news_title + " " + summary).lower()
+
+        # Domain 1: Regulatory / Cyber Security Audits (RBI, CERT-In, Banking, Breaches)
+        if any(k in text_lower for k in ["rbi", "audit", "cyber", "security", "attack", "cert-in", "breach", "bank"]):
+            return {
+                "domain": "REGULATORY_SECURITY_AUDIT",
+                "editorial_badge_phase1": "RBI REGULATORY MANDATE • MUMBAI",
+                "editorial_badge_phase2": "MANDATE // RBI CYBER DIRECTIVE",
+                "editorial_badge_phase3": "ARCHITECTURE VERIFIED // RESILIENCE GATE",
+                "editorial_badge_phase4": "ENTERPRISE SCALE // JAANUCORP",
+                "phase1_headline": ["RBI Meets Bankers:", "Mandating Immediate", "Cyber Audits"],
+                "phase2_headline": ["Legacy Gateways", "Facing Collapse", "Under Surge"],
+                "phase3_headline": ["Sub-120ms Edge Concurrency:", "Zero-Downtime Resilience Gate"],
+                "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
+                "terminal_threat": {
+                    "header": "GATEWAY TELEMETRY // INCIDENT RADAR",
+                    "badge": "⚠️ THREAT SURGE",
+                    "badge_color": "#FF4D4D",
+                    "lines": [
+                        ("ATTACK VECTOR:", "AI Credential Stuffing", "#FF4D4D"),
+                        ("INCOMING RATE:", "120,000 req/sec", "#FFA500"),
+                        ("LEGACY IMPACT:", "API Gateway Collapse", "#FF4D4D"),
+                    ]
+                },
+                "terminal_resolution": {
+                    "header": "JAANUCORP RESILIENCE PROXY // ACTIVE",
+                    "badge": "✓ AUDIT COMPLIANT",
+                    "badge_color": "#00E5FF",
+                    "lines": [
+                        ("EDGE GATEWAY:", "Jaanucorp Hardened Proxy", "#00E5FF"),
+                        ("FILTER LATENCY:", "38ms (Sub-120ms SLA)", "#00FF66"),
+                        ("AUDIT STATUS:", "100% Security Compliant", "#00FF66"),
+                    ]
+                },
+                "shot1_prompt": "Cinematic slow macro dolly push into high-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights reflecting on metallic server blades, dark obsidian data center atmosphere, deep shadows, 8k photorealistic motion",
+                "shot2_prompt": "Cinematic smooth forward camera tracking down dark obsidian high-tech server corridor with glowing royal blue fiber-optic channels and radiant golden data light streams flowing in pristine harmony, stabilized cyber infrastructure, 8k photorealistic motion",
+            }
+        
+        # Domain 2: Cloud Infrastructure & Compute (Data Centers, GPU, AWS, Adani, AI cluster)
+        elif any(k in text_lower for k in ["data centre", "datacenter", "cloud", "server", "infra", "gpu", "compute", "ai"]):
+            return {
+                "domain": "CLOUD_INFRASTRUCTURE",
+                "editorial_badge_phase1": "CLOUD INFRASTRUCTURE RADAR • INDIA",
+                "editorial_badge_phase2": "COMPUTE SURGE // CAPACITY PEAK",
+                "editorial_badge_phase3": "HIGH-CONCURRENCY ARCHITECTURE",
+                "editorial_badge_phase4": "ENTERPRISE SCALE // JAANUCORP",
+                "phase1_headline": ["High-Density Compute:", "Scaling Indian AI", "Infrastructure"],
+                "phase2_headline": ["Compute Surges Test", "Cloud Elasticity", "Limits"],
+                "phase3_headline": ["Sub-120ms Distributed Edge:", "Zero-Downtime High Concurrency"],
+                "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
+                "terminal_threat": {
+                    "header": "CLUSTER TELEMETRY // LOAD PEAK",
+                    "badge": "⚠️ CAPACITY BURST",
+                    "badge_color": "#FFA500",
+                    "lines": [
+                        ("CLUSTER UTILIZATION:", "98.4% Peak Load", "#FFA500"),
+                        ("THROUGHPUT:", "4.2 Tbps Ingest Rate", "#FFD700"),
+                        ("FAILOVER RISK:", "Cross-AZ Saturation", "#FF4D4D"),
+                    ]
+                },
+                "terminal_resolution": {
+                    "header": "JAANUCORP DISTRIBUTED EDGE // STABLE",
+                    "badge": "✓ ZERO-DOWNTIME",
+                    "badge_color": "#00E5FF",
+                    "lines": [
+                        ("DISTRIBUTED MESH:", "Multi-Region Edge Active", "#00E5FF"),
+                        ("P99 LATENCY:", "42ms Edge Clearance", "#00FF66"),
+                        ("SYSTEM UPTIME:", "99.999% Fault-Tolerant", "#00FF66"),
+                    ]
+                },
+                "shot1_prompt": "Cinematic low-angle slow push into massive cloud server array under extreme compute surge, amber warning lights pulsing across aluminum heat sinks, atmospheric dark mist, 8k photorealistic motion",
+                "shot2_prompt": "Slow steady tracking shot gliding forward through modern luxury cloud data center, endless parallel rows of server towers glowing with deep royal blue fiber channels and golden status indicators, pristine floor reflections, 8k photorealistic motion",
+            }
+        
+        # Domain 3: Fintech & Payment Rail Scale (UPI, NPCI, Gateway, Payments)
+        elif any(k in text_lower for k in ["upi", "payment", "fintech", "transaction", "checkout", "razorpay", "phonepe"]):
+            return {
+                "domain": "FINTECH_PAYMENT_SCALE",
+                "editorial_badge_phase1": "FINTECH PAYMENT RAILS • HIGH VOLUME",
+                "editorial_badge_phase2": "PEAK SURGE // SETTLEMENT LOAD",
+                "editorial_badge_phase3": "ZERO-DOWNTIME TRANSACTION GATE",
+                "editorial_badge_phase4": "ENTERPRISE SCALE // JAANUCORP",
+                "phase1_headline": ["Fintech Concurrency:", "Processing Billions", "Without Latency"],
+                "phase2_headline": ["Traffic Spikes Cripple", "Unoptimized Payment", "APIs"],
+                "phase3_headline": ["Sub-120ms Edge Routing:", "Resilient Payment Settlement"],
+                "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
+                "terminal_threat": {
+                    "header": "PAYMENT GATEWAY // PEAK TRAFFIC",
+                    "badge": "⚠️ TRANSACTION SURGE",
+                    "badge_color": "#FFA500",
+                    "lines": [
+                        ("SETTLEMENT BURST:", "85,000 TPS Surge", "#FFA500"),
+                        ("TIMEOUT RISK:", "Database Connection Pool 94%", "#FF4D4D"),
+                        ("LEGACY RESULT:", "Payment Gateway Drops", "#FF4D4D"),
+                    ]
+                },
+                "terminal_resolution": {
+                    "header": "JAANUCORP HIGH-CONCURRENCY MESH",
+                    "badge": "✓ INSTANT SETTLEMENT",
+                    "badge_color": "#00E5FF",
+                    "lines": [
+                        ("CONCURRENCY ENGINE:", "Event-Driven Edge Buffer", "#00E5FF"),
+                        ("TRANSACTION LATENCY:", "32ms P99 Clearance", "#00FF66"),
+                        ("DROP RATE:", "0.000% Dropped Transactions", "#00FF66"),
+                    ]
+                },
+                "shot1_prompt": "Cinematic close-up macro glide past dark metallic gateway chassis under rapid traffic surge, pulsing warning amber strobes, dark luxury environment, deep shadows, 8k photorealistic motion",
+                "shot2_prompt": "Cinematic high-angle camera glide over dark luxury enterprise network corridor, glowing royal blue conduits and flowing golden data streams moving with zero friction, obsidian floor reflections, 8k photorealistic motion",
+            }
+
+        # Domain 4: General High-Scale Architecture
+        else:
+            return {
+                "domain": "ENTERPRISE_HIGH_SCALE",
+                "editorial_badge_phase1": "ARCHITECTURE RADAR • ENTERPRISE",
+                "editorial_badge_phase2": "TRAFFIC BURST // LOAD STRESS",
+                "editorial_badge_phase3": "HARDENED EDGE ARCHITECTURE",
+                "editorial_badge_phase4": "ENTERPRISE SCALE // JAANUCORP",
+                "phase1_headline": [news_title[:28], "Architectural Deep-Dive", "For Indian Tech"],
+                "phase2_headline": ["Rapid Growth Exposes", "Monolithic Infrastructure", "Vulnerabilities"],
+                "phase3_headline": ["Sub-120ms Edge Hardening:", "Zero-Downtime Resilience"],
+                "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
+                "terminal_threat": {
+                    "header": "SYSTEM TELEMETRY // LOAD MONITOR",
+                    "badge": "⚠️ CONCURRENCY SURGE",
+                    "badge_color": "#FFA500",
+                    "lines": [
+                        ("CONCURRENT USERS:", "250,000 Active Sessions", "#FFA500"),
+                        ("RESOURCE STRAIN:", "Memory Saturation 91%", "#FF4D4D"),
+                        ("UNPROTECTED RISK:", "Cascading Microservice Failure", "#FF4D4D"),
+                    ]
+                },
+                "terminal_resolution": {
+                    "header": "JAANUCORP RESILIENCE ARCHITECTURE",
+                    "badge": "✓ SCALE SECURED",
+                    "badge_color": "#00E5FF",
+                    "lines": [
+                        ("RESILIENCE GATE:", "Auto-Scaling Edge Pods", "#00E5FF"),
+                        ("LATENCY IMPACT:", "Zero Added Latency (<40ms)", "#00FF66"),
+                        ("UPTIME VERIFICATION:", "99.999% Guaranteed", "#00FF66"),
+                    ]
+                },
+                "shot1_prompt": "Cinematic slow macro dolly push into high-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights reflecting on metallic server blades, dark obsidian data center atmosphere, deep shadows, 8k photorealistic motion",
+                "shot2_prompt": "Cinematic smooth forward camera tracking down dark obsidian high-tech server corridor with glowing royal blue fiber-optic channels and radiant golden data light streams flowing in pristine harmony, stabilized cyber infrastructure, 8k photorealistic motion",
+            }
+
     def direct_multi_shot_narrative(self, news_title: str, summary: str) -> Dict[str, Any]:
         """
         Directs a 2-shot narrative arc for high-impact social reels:

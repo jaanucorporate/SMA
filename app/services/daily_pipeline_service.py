@@ -134,14 +134,12 @@ class DailyPipelineService:
         }
         hook_headline = top_hook_item.get("hook", news_title)
 
-        # Step 3: Storyteller Director AI Directs 2-Shot Narrative Arc (Threat -> Resolution)
-        print("[DailyPipeline] Step 3: Storyteller Director formulating 2-Shot Narrative Arc...")
-        multi_story = storyteller_agent.direct_multi_shot_narrative(news_title, news_summary)
-        threat_direction = multi_story.get("shot_threat", {})
-        res_direction = multi_story.get("shot_resolution", {})
-        
-        prompt_threat = threat_direction.get("director_prompt")
-        prompt_res = res_direction.get("director_prompt")
+        # Step 3: Storyteller Director AI Directs Autonomous Contextual Package (Threat -> Resolution)
+        print("[DailyPipeline] Step 3: Storyteller Director formulating Autonomous Contextual Package...")
+        story_package = storyteller_agent.direct_autonomous_contextual_package(news_title, news_summary)
+        prompt_threat = story_package.get("shot1_prompt")
+        prompt_res = story_package.get("shot2_prompt")
+        print(f"[DailyPipeline] Domain: {story_package.get('domain')}")
         print(f"[DailyPipeline] Shot 1 (Threat): \"{prompt_threat}\"")
         print(f"[DailyPipeline] Shot 2 (Resolution): \"{prompt_res}\"")
 
@@ -198,15 +196,12 @@ class DailyPipelineService:
             selected_archetype = "kinetic_subtitles"
 
         if cut1_path and cut2_path and cut1_path.exists() and cut2_path.exists():
-            print(f"[DailyPipeline] Assembling 2-Shot Narrative Reel ({selected_archetype}, ZERO SLIDES)...")
-            dynamic_kinetic_video_engine.generate_multi_shot_narrative_reel(
+            print(f"[DailyPipeline] Assembling Autonomous Contextual Reel ({story_package.get('domain')})...")
+            dynamic_kinetic_video_engine.generate_autonomous_contextual_reel(
                 output_video_path=final_video_path,
                 shot_threat=cut1_path,
                 shot_resolution=cut2_path,
-                hook_headline=hook_headline,
-                news_title=news_title,
-                features_list=features_list,
-                archetype=selected_archetype,
+                story_package=story_package,
                 duration=11.0,
             )
         else:
