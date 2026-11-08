@@ -30,6 +30,8 @@ from media_generator import ContentMediaGenerator
 from media_uploader import MediaUploader
 from social_publisher import BufferPublisher
 from instagram_engine import get_instagram_optimizer
+from app.services.schedule_service import ScheduleService
+from app.services.video_service import VideoMemeService
 
 
 def run_pipeline(
@@ -128,7 +130,34 @@ def run_pipeline(
     uploaded_image_urls: Optional[List[str]] = None
     uploaded_video_url: Optional[str] = None
 
-    if media_mode == "pack":
+    # Determine effective media format (Auto Cadence Controller vs explicit flag)
+    effective_media_mode = media_mode
+    if media_mode == "auto":
+        schedule_svc = ScheduleService()
+        today_mode = schedule_svc.get_today_mode()
+        effective_media_mode = today_mode["format"]
+        print(f"\n[Posting Cadence] Mode: '{today_mode['cadence_mode']}' -> Today is {today_mode['day']} ({today_mode['format_label']})")
+        if effective_media_mode == "image":
+            effective_media_mode = "pack"
+
+    if effective_media_mode == "video":
+        print(f"\n[Media Generation] Compositing Funny Dev Meme Video Reel (H.264 + AAC Audio)...")
+        top_hook_text = (campaign.scored_hooks[0]["hook"] if campaign.scored_hooks else trend_dossier["title"])
+        meme_svc = VideoMemeService()
+        try:
+            rendered_video_path = meme_svc.generate_meme_reel(
+                headline_hook=top_hook_text,
+                subtitle=trend_dossier.get("summary", "")[:90] or "Engineering breakdown by Jaanucorp",
+            )
+            print(f"[+] Rendered Meme Reel: {rendered_video_path}")
+            if auto_post:
+                uploaded_video_url = uploader.upload_file(rendered_video_path)
+                print(f"[+] Uploaded video to stream host: {uploaded_video_url}")
+        except Exception as e:
+            print(f"[-] Video meme generation error: {e}. Falling back to Swiss card pack.")
+            effective_media_mode = "pack"
+
+    if effective_media_mode == "pack":
         print(f"\n[Media Generation] Rendering multi-aspect ratio platform pack (Portrait 4:5, Square 1:1, Landscape 16:9)...")
         platform_pack = media_gen.generate_platform_pack(campaign.to_dict())
         uploaded_pack = {}
@@ -141,7 +170,7 @@ def run_pipeline(
                 else:
                     print(f"[-] Warning: Failed to upload {fmt} card to public stream host.")
 
-    elif media_mode == "carousel":
+    elif effective_media_mode == "carousel":
         print(f"\n[Media Generation] Rendering 5-slide visual carousel deck (1080x1080)...")
         slide_paths = media_gen.generate_carousel_deck(campaign.to_dict())
         uploaded_image_urls = []
@@ -151,23 +180,6 @@ def run_pipeline(
                 url = uploader.upload_file(s)
                 if url:
                     uploaded_image_urls.append(url)
-
-    elif media_mode == "video":
-        print(f"\n[Media Generation] Resolving video asset from output/...")
-        video_candidates = list(Path("output").glob("*.mp4"))
-        if video_candidates and auto_post:
-            target_video = str(video_candidates[0])
-            print(f"[+] Uploading video asset: {target_video}")
-            uploaded_video_url = uploader.upload_file(target_video)
-        else:
-            print("[-] No video asset found, generating platform card pack instead.")
-            platform_pack = media_gen.generate_platform_pack(campaign.to_dict())
-            uploaded_pack = {}
-            if auto_post:
-                for fmt, local_path in platform_pack.items():
-                    url = uploader.upload_file(local_path)
-                    if url:
-                        uploaded_pack[fmt] = url
 
     # -------------------------------------------------------------
     # STAGE 4: BUFFER PUBLISHING BRIDGE (DISPATCH TO EVERY CHANNEL)
@@ -229,9 +241,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "--media",
         type=str,
-        default="pack",
-        choices=["pack", "carousel", "video"],
-        help="Media type: 'pack' (platform-tailored sizes), 'carousel' (5 slides), 'video'",
+        default="auto",
+        choices=["auto", "pack", "carousel", "video"],
+        help="Media type: 'auto' (intelligent video-heavy cadence), 'pack' (platform-tailored sizes), 'carousel' (5 slides), 'video' (funny dev meme reel)",
     )
     args = parser.parse_args()
 

@@ -1,0 +1,70 @@
+{
+  "date": "2026-11-08",
+  "timestamp": "2026-11-08T13:29:05.245159",
+  "news_title": "RBI meets bankers amidst rising AI cyber-attacks, mandates security audits",
+  "news_source": "Medianama (Digital Policy, FinTech & Telecom)",
+  "news_url": "https://www.medianama.com/2026/11/223-rbi-bankers-ai-cyber-attacks-security-audits/",
+  "ltx_prompt": "Cinematic slow 3D camera pan through a high-security cyber operations center with glowing royal blue and gold holographic firewalls, digital security shields, 4k photorealistic",
+  "top_hook": {
+    "hook": "Hardening high-concurrency fintech APIs against credential stuffing without adding latency to the client session.",
+    "overall_score": 33.1,
+    "verdict": "WEAK",
+    "dealbreakers": [],
+    "formula": "Custom Architectural Angle",
+    "on_screen_suggestion": "",
+    "breakdown": {
+      "LENGTH": {
+        "score": 66,
+        "notes": "14 words, 113 chars, ~5.1s spoken (want 5-12 words)"
+      },
+      "SPECIFICITY": {
+        "score": 15.0,
+        "notes": "0 concrete marker(s) - no number, no name, nothing checkable"
+      },
+      "STAKES": {
+        "score": 70.0,
+        "notes": "1 tension marker(s): without"
+      },
+      "FRONTLOAD": {
+        "score": 40.0,
+        "notes": "payload at word 8, too late"
+      },
+      "ADDRESS": {
+        "score": 35.0,
+        "notes": "third person, nobody in the room"
+      }
+    }
+  },
+  "ai_clip_path": "D:\\Antigravity\\DM automation\\media\\2026-11\\ltx_ai_clip_20261108_132826.mp4",
+  "final_video_file": "D:\\Antigravity\\DM automation\\media\\2026-11\\daily_ai_reel_20261108_132834.mp4",
+  "video_url": "https://n.uguu.se/bzztEaum.mp4",
+  "channels": [
+    "instagram",
+    "facebook",
+    "linkedin"
+  ],
+  "dispatched_posts": [
+    {
+      "channel": "instagram (jaanucorp)",
+      "status": "success",
+      "mode": "scheduled",
+      "post_id": "6af02bc6004e4879a7a2db0a",
+      "post_status": "scheduled"
+    },
+    {
+      "channel": "facebook (Jaanucorp Solutions)",
+      "status": "success",
+      "mode": "scheduled",
+      "post_id": "6af02bc7004e4879a7a2db5e",
+      "post_status": "scheduled"
+    },
+    {
+      "channel": "linkedin (Jaanucorp Solutions)",
+      "status": "success",
+      "mode": "scheduled",
+      "post_id": "6af02bc9d6bbae6fa1d57fdf",
+      "post_status": "scheduled"
+    }
+  ],
+  "status": "scheduled_for_today"
+}

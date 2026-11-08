@@ -1,4 +1,4 @@
-# Production Dependencies for Hostinger / Linux Server
+# Production Dependencies for GitHub Actions Cloud Runner & Hostinger/Linux Server
 requests>=2.31.0
 feedparser>=6.0.10
 python-dotenv>=1.0.0
@@ -7,3 +7,7 @@ pillow>=10.0.0
 imageio>=2.33.0
 imageio-ffmpeg>=0.4.9
 opencv-python-headless>=4.8.0
+gradio-client>=2.7.0
+fastapi>=0.110.0
+uvicorn>=0.30.0
+pydantic>=2.7.0

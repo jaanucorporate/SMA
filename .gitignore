@@ -10,3 +10,9 @@ vendor/
 assets/*.mp4
 assets/*.jpg
 assets/*.png
+output/temp_*
+output/test_*
+output/ltx_*
+output/*.png
+output/*.jpg
+output/*.html

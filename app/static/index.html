@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JaanuPulse | Autonomous Social Studio & Buffer 30-Day Vault</title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/static/css/buffer-ui.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <div class="flex flex-1 min-h-screen">
+    <!-- LEFT SIDEBAR: CHANNELS & CADENCE -->
+    <aside class="w-72 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0">
+      <div>
+        <!-- Brand Header -->
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <img src="/static/icon.png" class="w-9 h-9 rounded-xl shadow-lg border border-sky-500/30 object-cover" alt="JaanuPulse">
+            <div>
+              <h1 class="font-bold text-sm tracking-tight text-white flex items-center space-x-1">
+                <span>JaanuPulse</span>
+                <span class="text-[9px] bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 px-1 py-0.2 rounded font-mono">PRO</span>
+              </h1>
+              <p class="text-[11px] text-slate-400">Social AI Studio</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-950 text-emerald-400 border border-emerald-800">
+            ● Live
+          </span>
+        </div>
+
+        <!-- Channel Filter List -->
+        <div class="p-4">
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-2">
+            Social Channels
+          </div>
+          <div class="space-y-1" id="channelsList">
+            <button onclick="setChannelFilter('all')" class="channel-item active w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200" data-channel="all">
+              <div class="flex items-center space-x-2.5">
+                <i data-lucide="layers" class="w-4 h-4 text-slate-400"></i>
+                <span>All Connected</span>
+              </div>
+              <span id="allBadgeCount" class="text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300">3</span>
+            </button>
+
+            <button onclick="setChannelFilter('instagram')" class="channel-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200" data-channel="instagram">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-4 h-4 rounded-full bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 flex items-center justify-center text-[10px] text-white">IG</div>
+                <span>@jaanucorp</span>
+              </div>
+              <span class="text-[10px] font-semibold uppercase text-pink-400 bg-pink-950/40 px-1.5 py-0.5 rounded border border-pink-800/40">IG</span>
+            </button>
+
+            <button onclick="setChannelFilter('facebook')" class="channel-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200" data-channel="facebook">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center text-[10px] text-white font-bold">f</div>
+                <span class="truncate">Jaanucorp Solutions</span>
+              </div>
+              <span class="text-[10px] font-semibold uppercase text-blue-400 bg-blue-950/40 px-1.5 py-0.5 rounded border border-blue-800/40">FB</span>
+            </button>
+
+            <button onclick="setChannelFilter('linkedin')" class="channel-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200" data-channel="linkedin">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-4 h-4 rounded-full bg-sky-700 flex items-center justify-center text-[10px] text-white font-bold">in</div>
+                <span class="truncate">Jaanucorp Solutions</span>
+              </div>
+              <span class="text-[10px] font-semibold uppercase text-sky-400 bg-sky-950/40 px-1.5 py-0.5 rounded border border-sky-800/40">IN</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Video Cadence Controller Widget -->
+        <div class="p-4 border-t border-slate-800">
+          <div class="flex items-center justify-between mb-2 px-2">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Video Schedule</span>
+            <span id="cadenceBadge" class="text-[10px] bg-indigo-900/60 text-indigo-300 border border-indigo-700/50 px-1.5 py-0.5 rounded font-mono font-medium">Video-Heavy</span>
+          </div>
+
+          <div class="bg-slate-950/60 rounded-lg p-3 border border-slate-800/80 mb-3">
+            <div class="text-xs text-slate-400 mb-1">Today's Format:</div>
+            <div id="todayFormatLabel" class="text-sm font-semibold text-emerald-400 flex items-center space-x-1.5">
+              <span>🎬 Funny Video Meme Reel</span>
+            </div>
+            <div id="todayRatioLabel" class="text-[11px] text-slate-400 mt-1">
+              Mon/Wed/Fri/Sat Video • Tue/Thu/Sun Swiss Image
+            </div>
+          </div>
+
+          <label class="block text-xs text-slate-400 mb-1 px-1">Cadence Pattern</label>
+          <select id="cadenceSelector" onchange="changeCadenceMode(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+            <option value="video_heavy" selected>🎬 Video-Heavy (60% Video / 40% Image)</option>
+            <option value="alternating">🔄 Alternating (Even: Video, Odd: Image)</option>
+            <option value="video_only">⚡ Always Video (100% Reels)</option>
+            <option value="image_only">🖼️ Always Swiss Graphic (100% Images)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="p-4 border-t border-slate-800 bg-slate-900/40">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span class="flex items-center space-x-1">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>30-Day Vault</span>
+          </span>
+          <span class="text-slate-400 font-mono">127.0.0.1:8080</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP AREA -->
+    <main class="flex-1 flex flex-col min-w-0 bg-slate-950">
+      <!-- TOP NAVIGATION & ACTIONS -->
+      <header class="h-16 border-b border-slate-800 px-6 flex items-center justify-between bg-slate-900/60 backdrop-blur-sm sticky top-0 z-20">
+        <!-- Buffer-Style Tabs -->
+        <nav class="flex space-x-1 sm:space-x-3 overflow-x-auto">
+          <button onclick="switchTab('queue')" id="tab-queue" class="tab-button active flex items-center space-x-2 py-4 px-3 text-sm text-slate-300 hover:text-white shrink-0">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+            <span>Queue</span>
+            <span id="queueBadge" class="bg-blue-600/30 text-blue-400 border border-blue-500/30 text-xs px-2 py-0.2 rounded-full font-semibold">0</span>
+          </button>
+
+          <button onclick="switchTab('drafts')" id="tab-drafts" class="tab-button flex items-center space-x-2 py-4 px-3 text-sm text-slate-400 hover:text-white shrink-0">
+            <i data-lucide="file-edit" class="w-4 h-4"></i>
+            <span>Drafts</span>
+            <span id="draftsBadge" class="bg-slate-800 text-slate-400 text-xs px-2 py-0.2 rounded-full font-semibold">0</span>
+          </button>
+
+          <button onclick="switchTab('timeline')" id="tab-timeline" class="tab-button flex items-center space-x-2 py-4 px-3 text-sm text-slate-400 hover:text-white shrink-0">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            <span>Sent Timeline</span>
+            <span id="timelineBadge" class="bg-slate-800 text-slate-400 text-xs px-2 py-0.2 rounded-full font-semibold">0</span>
+          </button>
+
+          <button onclick="switchTab('vault')" id="tab-vault" class="tab-button flex items-center space-x-2 py-4 px-3 text-sm text-slate-400 hover:text-white shrink-0">
+            <i data-lucide="hard-drive" class="w-4 h-4"></i>
+            <span>30-Day Vault</span>
+            <span id="vaultBadge" class="bg-emerald-900/40 text-emerald-400 border border-emerald-700/40 text-xs px-2 py-0.2 rounded-full font-semibold">0</span>
+          </button>
+
+          <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-button flex items-center space-x-2 py-4 px-3 text-sm text-slate-400 hover:text-white shrink-0">
+            <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+            <span>Analytics</span>
+          </button>
+
+          <button onclick="switchTab('agents')" id="tab-agents" class="tab-button flex items-center space-x-2 py-4 px-3 text-sm text-slate-400 hover:text-white shrink-0">
+            <i data-lucide="bot" class="w-4 h-4 text-pink-400"></i>
+            <span>Instagram Agents</span>
+            <span class="text-[10px] bg-pink-950/60 text-pink-300 border border-pink-800/40 px-1.5 py-0.2 rounded font-mono font-medium">26 Formulas</span>
+          </button>
+        </nav>
+
+        <!-- Right Action Controls -->
+        <div class="flex items-center space-x-3 shrink-0">
+          <button onclick="openGenerateModal()" class="flex items-center space-x-2 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs shadow-lg shadow-blue-600/20 transition-all">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Generate Post</span>
+          </button>
+
+          <button onclick="refreshCurrentView()" title="Refresh Data" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors">
+            <i data-lucide="refresh-cw" class="w-4 h-4" id="refreshIcon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENT PANELS CONTAINER -->
+      <div class="flex-1 p-6 overflow-y-auto">
+
+        <!-- 1. QUEUE TAB -->
+        <section id="panel-queue" class="tab-panel">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+                <span>Buffer Publishing Queue</span>
+                <span id="queueChannelLabel" class="text-xs font-normal text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded">All Channels</span>
+              </h2>
+              <p class="text-xs text-slate-400">Scheduled posts awaiting automated publishing in Buffer across Instagram, Facebook, and LinkedIn.</p>
+            </div>
+            <div class="flex items-center space-x-3">
+              <button onclick="triggerDailyNewsPost()" id="btnDailyNewsPost" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold text-xs shadow-lg shadow-blue-900/30 flex items-center space-x-2 transition-all transform hover:scale-[1.02]">
+                <i data-lucide="zap" class="w-4 h-4 text-amber-300"></i>
+                <span>⚡ Generate Today's AI Video Post</span>
+              </button>
+              <div class="text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl flex items-center space-x-2">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-400"></i>
+                <span>1 Daily Post Cadence</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today's Daily News AI Video Status Banner -->
+          <div id="dailyNewsStatusBanner" class="mb-6 p-4 rounded-xl bg-slate-900/80 border border-blue-500/30 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
+                <i data-lucide="video" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-blue-400">Today's Daily Post</span>
+                  <span class="text-slate-500">•</span>
+                  <span id="dailyDateLabel" class="text-xs font-mono text-slate-300">Today</span>
+                  <span id="dailyStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-950/60 text-blue-400 border border-blue-800/40">● Ready</span>
+                </div>
+                <div id="dailyNewsTitle" class="text-sm font-semibold text-white mt-0.5 truncate max-w-xl">Live Indian Tech News Radar</div>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2 text-xs">
+              <span class="text-slate-400">Visual Engine:</span>
+              <span class="font-bold text-amber-400 flex items-center space-x-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>LTX-Video 3D AI Reel</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="queueContainer" class="space-y-6">
+            <!-- Dynamic Queue Cards Rendered Here -->
+          </div>
+        </section>
+
+        <!-- 2. DRAFTS TAB (Buffer-Style Rich Content Cards) -->
+        <section id="panel-drafts" class="tab-panel hidden">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-white">Campaign Drafts & Prepared Content</h2>
+              <p class="text-xs text-slate-400">Full post copy, Instagram agent evaluations, embedded video players, and Swiss graphics ready for publishing.</p>
+            </div>
+            <button onclick="openGenerateModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg flex items-center space-x-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>New Campaign</span>
+            </button>
+          </div>
+
+          <div id="draftsContainer" class="space-y-6">
+            <!-- Dynamic Draft Cards -->
+          </div>
+        </section>
+
+        <!-- 3. SENT TIMELINE TAB -->
+        <section id="panel-timeline" class="tab-panel hidden">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-white">Sent Post Timeline</h2>
+              <p class="text-xs text-slate-400">Published posts across Instagram, Facebook, and LinkedIn with live metrics.</p>
+            </div>
+          </div>
+
+          <div id="timelineContainer" class="space-y-6">
+            <!-- Dynamic Timeline Cards -->
+          </div>
+        </section>
+
+        <!-- 4. 30-DAY MEDIA VAULT TAB -->
+        <section id="panel-vault" class="tab-panel hidden">
+          <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+                <span>30-Day Multi-Media Retention Vault</span>
+                <span class="text-xs bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded-full font-medium">Auto-Prune Active</span>
+              </h2>
+              <p class="text-xs text-slate-400">All generated text briefs, Swiss cards, and funny video meme reels are stored here for 30 days before automated cleanup.</p>
+            </div>
+
+            <!-- Vault Filters & Actions -->
+            <div class="flex items-center space-x-2">
+              <button onclick="setVaultFilter('all')" class="vault-filter active px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-white" data-vault-type="all">All Files</button>
+              <button onclick="setVaultFilter('video')" class="vault-filter px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 border border-slate-800 text-slate-400 hover:text-white" data-vault-type="video">🎬 Videos</button>
+              <button onclick="setVaultFilter('image')" class="vault-filter px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 border border-slate-800 text-slate-400 hover:text-white" data-vault-type="image">🖼️ Images</button>
+              <button onclick="setVaultFilter('text')" class="vault-filter px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 border border-slate-800 text-slate-400 hover:text-white" data-vault-type="text">📄 Briefs</button>
+              <button onclick="triggerPrune()" title="Prune files older than 30 days" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-950/40 hover:bg-red-900/60 text-red-300 border border-red-800/50 flex items-center space-x-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Clean Expired</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Vault Summary Metric Counters -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+              <span class="text-xs text-slate-400">Total Storage</span>
+              <div id="vaultTotalSize" class="text-lg font-bold text-white mt-0.5">0.0 MB</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+              <span class="text-xs text-slate-400">Funny Video Reels</span>
+              <div id="vaultVideosCount" class="text-lg font-bold text-indigo-400 mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+              <span class="text-xs text-slate-400">Swiss Image Cards</span>
+              <div id="vaultImagesCount" class="text-lg font-bold text-amber-400 mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+              <span class="text-xs text-slate-400">Retention Limit</span>
+              <div class="text-lg font-bold text-emerald-400 mt-0.5">30 Days</div>
+            </div>
+          </div>
+
+          <!-- Vault Files Grid -->
+          <div id="vaultFilesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Dynamic Vault File Cards -->
+          </div>
+        </section>
+
+        <!-- 5. ANALYTICS TAB -->
+        <section id="panel-analytics" class="tab-panel hidden">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-white">Social Analytics & Studio Production KPIs</h2>
+              <p class="text-xs text-slate-400">Truthful performance tracking: Studio production volume, media storage, and Buffer social reach.</p>
+            </div>
+          </div>
+
+          <!-- Synchronized KPI Cards Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <span class="text-xs text-slate-400">Campaigns Created</span>
+              <div id="kpiCampaigns" class="text-xl font-bold text-white mt-1">0</div>
+              <span class="text-[10px] text-slate-400">Studio Vault</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <span class="text-xs text-slate-400">Media Assets</span>
+              <div id="kpiVaultAssets" class="text-xl font-bold text-indigo-400 mt-1">0</div>
+              <span class="text-[10px] text-slate-400">Videos & Cards</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <span class="text-xs text-slate-400">Storage Used</span>
+              <div id="kpiStorage" class="text-xl font-bold text-amber-400 mt-1">0 MB</div>
+              <span class="text-[10px] text-slate-400">30-Day Policy</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <span class="text-xs text-slate-400">Buffer Scheduled</span>
+              <div id="kpiQueueCount" class="text-xl font-bold text-blue-400 mt-1">0</div>
+              <span class="text-[10px] text-slate-400">In Publishing Slot</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <span class="text-xs text-slate-400">Buffer Sent</span>
+              <div id="kpiSentPosts" class="text-xl font-bold text-emerald-400 mt-1">0</div>
+              <span class="text-[10px] text-slate-400">Published Live</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <span class="text-xs text-slate-400">Social Reach</span>
+              <div id="kpiImpressions" class="text-xl font-bold text-sky-400 mt-1">0</div>
+              <span class="text-[10px] text-slate-400">Live Buffer Impressions</span>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+                  <i data-lucide="trending-up" class="w-4 h-4 text-blue-400"></i>
+                  <span id="chartTitle">Studio Production Velocity (Past 7 Days)</span>
+                </h3>
+                <span id="chartModeBadge" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">Studio Activity</span>
+              </div>
+              <div class="h-64">
+                <canvas id="timelineChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+              <h3 class="text-sm font-semibold text-slate-200 mb-4 flex items-center space-x-2">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-purple-400"></i>
+                <span>Cross-Channel Distribution</span>
+              </h3>
+              <div class="h-64 flex items-center justify-center">
+                <canvas id="channelChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. INSTAGRAM AGENTS TAB (Dedicated AI Agent Tools) -->
+        <section id="panel-agents" class="tab-panel hidden">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+                <span>Instagram Agent Skill Inspector</span>
+                <span class="text-xs bg-pink-950 text-pink-400 border border-pink-800 px-2 py-0.5 rounded-full font-medium">Integrated Engine</span>
+              </h2>
+              <p class="text-xs text-slate-400">Evaluate hooks against the 26 proven formulas, score ranking factors, and run the 3-pass Anti-AI humanizer filter.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Tool 1: Real-Time Hook Scorer -->
+            <div class="studio-card p-5">
+              <h3 class="text-sm font-bold text-white flex items-center space-x-2 mb-2">
+                <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+                <span>Real-Time Hook Ranker & Classifier</span>
+              </h3>
+              <p class="text-xs text-slate-400 mb-3">Scores your hook across 5 ranking factors: Length, Specificity, Stakes, Frontload, and Target Address.</p>
+
+              <div class="space-y-3">
+                <textarea id="agentHookInput" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 font-mono" placeholder="e.g. Nobody tells you that default cloud templates fail when traffic crosses 50,000 active Indian users."></textarea>
+                <div class="flex items-center justify-between">
+                  <button onclick="testScoreHook()" id="scoreHookBtn" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs flex items-center space-x-1.5">
+                    <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                    <span>Score & Classify Hook</span>
+                  </button>
+                  <span id="hookVerdictBadge" class="hidden text-xs px-2.5 py-0.5 rounded-full font-bold"></span>
+                </div>
+              </div>
+
+              <!-- Result Area -->
+              <div id="hookResultContainer" class="hidden mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+
+            <!-- Tool 2: Anti-AI Humanizer Tester -->
+            <div class="studio-card p-5">
+              <h3 class="text-sm font-bold text-white flex items-center space-x-2 mb-2">
+                <i data-lucide="shield" class="w-4 h-4 text-emerald-400"></i>
+                <span>Anti-AI Humanizer & Slop Cleaner</span>
+              </h3>
+              <p class="text-xs text-slate-400 mb-3">Strips 154 LLM buzzwords ("delve", "tapestry"), purges em-dashes, and strips invisible watermark characters.</p>
+
+              <div class="space-y-3">
+                <textarea id="agentHumanizeInput" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 font-mono" placeholder="Paste draft text to inspect for AI markers and buzzwords..."></textarea>
+                <button onclick="testHumanizeText()" id="humanizeBtn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs flex items-center space-x-1.5">
+                  <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                  <span>Run Anti-AI Audit</span>
+                </button>
+              </div>
+
+              <div id="humanizeResultContainer" class="hidden mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 26 Hook Formulas Grid -->
+          <div class="studio-card p-5">
+            <h3 class="text-sm font-bold text-white flex items-center space-x-2 mb-3">
+              <i data-lucide="book-open" class="w-4 h-4 text-pink-400"></i>
+              <span>26 Proven Instagram Viral Hook Formulas</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs" id="formulasGrid">
+              <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                <span class="font-bold text-pink-400 block mb-1">Nobody Tells You</span>
+                <p class="text-slate-400 text-[11px]">"Nobody tells you that default cloud setups drop 1 in every 400 attempts during Indian bank latency spikes."</p>
+              </div>
+              <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                <span class="font-bold text-pink-400 block mb-1">The Statistic</span>
+                <p class="text-slate-400 text-[11px]">"64% of Indian mobile buyers abandon checkout when latency spikes over 2 seconds."</p>
+              </div>
+              <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                <span class="font-bold text-pink-400 block mb-1">Curiosity Gap</span>
+                <p class="text-slate-400 text-[11px]">"The reason your UPI payment gateway times out is not what your PSP dashboard tells you."</p>
+              </div>
+              <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                <span class="font-bold text-pink-400 block mb-1">Before & After</span>
+                <p class="text-slate-400 text-[11px]">"From 45-second checkout timeouts to sub-80ms dynamic failover in 3 lines of config."</p>
+              </div>
+              <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                <span class="font-bold text-pink-400 block mb-1">Stop Doing This</span>
+                <p class="text-slate-400 text-[11px]">"Stop routing all your payment checkouts through a single bank gateway in India."</p>
+              </div>
+              <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800">
+                <span class="font-bold text-pink-400 block mb-1">The Hidden Bottleneck</span>
+                <p class="text-slate-400 text-[11px]">"The silent killer of flash sale revenues isn't server load, it's Tier-2 network drop-off."</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- VIDEO MODAL PLAYER -->
+  <div id="videoModal" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center p-4" onclick="if(event.target === this) closeVideoModal()">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <h4 id="videoModalTitle" class="text-sm font-semibold text-white truncate max-w-md">Video Reel</h4>
+        <button onclick="closeVideoModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="bg-black flex items-center justify-center max-h-[70vh]">
+        <video id="modalVideoElement" controls autoplay class="w-full max-h-[70vh] object-contain">
+          <source id="modalVideoSource" src="" type="video/mp4">
+          Your browser does not support HTML5 video playback.
+        </video>
+      </div>
+      <div class="p-3 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <span id="videoModalMeta">H.264 • AAC Stereo Audio</span>
+        <a id="videoModalDownload" href="#" download class="text-blue-400 hover:underline flex items-center space-x-1">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Download</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE / TEXT PREVIEW MODAL -->
+  <div id="previewModal" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center p-4" onclick="if(event.target === this) closePreviewModal()">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <h4 id="previewModalTitle" class="text-sm font-semibold text-white truncate max-w-md">Preview</h4>
+        <button onclick="closePreviewModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="previewModalBody" class="p-4 overflow-y-auto flex-1 flex items-center justify-center bg-slate-950 min-h-[350px]">
+        <!-- Image or Preformatted Text inserted dynamically -->
+      </div>
+      <div class="p-3 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-xs">
+        <a id="previewModalDownload" href="#" download class="text-blue-400 hover:underline flex items-center space-x-1">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Download High-Res Original</span>
+        </a>
+        <button onclick="closePreviewModal()" class="px-4 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs hover:bg-slate-700">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERATE CAMPAIGN MODAL (With Live Indian Tech News Radar) -->
+  <div id="generateModal" class="modal-overlay fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-xl w-full overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center space-x-2">
+          <div class="w-6 h-6 rounded-md bg-blue-600 flex items-center justify-center text-white">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-white">Generate Autonomous Post</h4>
+            <p class="text-[11px] text-slate-400">Powered by Live Tech News & Instagram Agent 26-Hook Scoring</p>
+          </div>
+        </div>
+        <button onclick="closeGenerateModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Section 1: Live Indian Tech Radar -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
+              <i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-400 animate-pulse"></i>
+              <span>Live Indian Tech News Radar</span>
+            </label>
+            <button onclick="loadLiveNewsList()" class="text-[11px] text-blue-400 hover:underline flex items-center space-x-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span>Scan Feeds</span>
+            </button>
+          </div>
+
+          <div id="newsSelectionList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+            <div class="text-center py-4 text-xs text-slate-500">Scanning Medianama, YourStory, Inc42, Livemint...</div>
+          </div>
+        </div>
+
+        <!-- Section 2: Format Selection -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Format & Cadence</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectGenerateFormat('auto')" id="genFmt-auto" class="gen-format-btn active p-2.5 rounded-lg border border-blue-500 bg-blue-950/40 text-blue-300 text-xs font-medium text-center">
+              Auto (Schedule)
+            </button>
+            <button type="button" onclick="selectGenerateFormat('video')" id="genFmt-video" class="gen-format-btn p-2.5 rounded-lg border border-slate-800 bg-slate-950 text-slate-400 text-xs font-medium text-center">
+              🎬 Video Meme
+            </button>
+            <button type="button" onclick="selectGenerateFormat('image')" id="genFmt-image" class="gen-format-btn p-2.5 rounded-lg border border-slate-800 bg-slate-950 text-slate-400 text-xs font-medium text-center">
+              🖼️ Swiss Card
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 3: Topic / Hook Override (Optional) -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Selected Topic / Problem</label>
+          <input type="text" id="genTopic" placeholder="Auto-selected from top news radar, or enter custom..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+          <input type="hidden" id="genSource" value="">
+          <input type="hidden" id="genUrl" value="">
+        </div>
+
+        <!-- Section 4: Instagram Agent Guarantee Info -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3 text-[11px] text-slate-400 space-y-1">
+          <div class="flex items-center space-x-1.5 text-slate-300 font-medium">
+            <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Instagram Agent Automated Pipeline</span>
+          </div>
+          <p>• Hook will be classified across 26 viral formulas and scored out of 100.</p>
+          <p>• Anti-AI Humanizer purges LLM buzzwords and watermarks.</p>
+          <p>• Caption feed-fold linting ensures hook fits in first 125 characters before "... more".</p>
+        </div>
+
+        <div id="genStatusAlert" class="hidden p-3 rounded-lg text-xs bg-blue-950/50 border border-blue-800 text-blue-300">
+          <span id="genStatusText">Generating...</span>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between shrink-0">
+        <span class="text-[11px] text-slate-400">Stored in 30-day retention vault</span>
+        <div class="flex items-center space-x-2">
+          <button onclick="closeGenerateModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs hover:bg-slate-700">Cancel</button>
+          <button onclick="executeGenerateCampaign()" id="genSubmitBtn" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs shadow-md flex items-center space-x-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Generate Post Now</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

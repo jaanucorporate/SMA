@@ -1,0 +1,252 @@
+"""
+Daily News-Driven AI Video Pipeline Service.
+Executes strict daily social automation for Jaanucorp Solutions:
+1. Scrapes today's live Indian tech news (Inc42, YourStory, Livemint, Medianama)
+2. Synthesizes a contextual 3D visual prompt from the news
+3. Generates open-source AI video background via LTX-Video
+4. Composites 9:16 vertical motion reel with kinetic copy and stereo AAC audio
+5. Purges stale bulk posts and schedules strictly 1 video post for today across IG, FB, and LinkedIn
+"""
+
+import os
+import sys
+import json
+import time
+from pathlib import Path
+from datetime import datetime
+from typing import Dict, Any, Optional, List
+
+from app.core import config
+from app.services.buffer_service import buffer_service
+from app.services.ltx_video_service import ltx_video_service
+from agency_video_generator import agency_video_generator
+from media_uploader import MediaUploader
+from social_publisher import BufferPublisher
+from trend_listener import IndianDevTrendListener
+from hook_engine import HookEngine
+
+# Force UTF-8 on Windows
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
+STATE_FILE = config.OUTPUT_DIR / "daily_run_state.json"
+
+
+def craft_ltx_prompt_for_news(news_title: str, summary: str) -> str:
+    """Synthesizes a cinematic 3D visual prompt for LTX-Video tailored to the news topic."""
+    text_lower = (news_title + " " + summary).lower()
+
+    if any(k in text_lower for k in ["security", "audit", "cyber", "rbi", "attack", "cert-in", "breach"]):
+        return "Cinematic slow 3D camera pan through a high-security cyber operations center with glowing royal blue and gold holographic firewalls, digital security shields, 4k photorealistic"
+    elif any(k in text_lower for k in ["data centre", "datacenter", "cloud", "server", "infra", "gpu", "ai"]):
+        return "Cinematic 3D camera glide down a futuristic data center aisle with glowing blue server racks and gold data streams, deep volumetric lighting, 8k photorealistic"
+    elif any(k in text_lower for k in ["upi", "payment", "fintech", "bank", "transaction", "checkout"]):
+        return "Cinematic 3D camera orbital movement around a glowing modern tablet showing digital transactions and golden particle trails, dark luxury navy background"
+    elif any(k in text_lower for k in ["ecommerce", "d2c", "lead", "revenue", "conversion"]):
+        return "Cinematic slow 3D camera glide around a glowing modern tablet displaying clean digital growth charts and luxury gold bokeh lighting, dark background, 8k photorealistic"
+    else:
+        return "Cinematic 3D camera pan across glowing royal blue cyber server room with holographic data visualization, high tech, luxury corporate, 4k photorealistic"
+
+
+class DailyPipelineService:
+    def __init__(self):
+        self.state_file = STATE_FILE
+        self.uploader = MediaUploader()
+        self.publisher = BufferPublisher()
+
+    def get_status(self) -> Dict[str, Any]:
+        """Returns the current day's execution status."""
+        today_str = datetime.now().strftime("%Y-%m-%d")
+        if self.state_file.exists():
+            try:
+                with open(self.state_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    if data.get("date") == today_str:
+                        return {"has_run_today": True, "details": data}
+                    return {"has_run_today": False, "last_run": data}
+            except Exception as e:
+                print(f"[DailyPipeline] Error reading state: {e}")
+        return {"has_run_today": False, "details": None}
+
+    def execute_daily_run(self, force: bool = False) -> Dict[str, Any]:
+        """
+        Executes today's single AI video generation and schedules 1 post to Buffer.
+        """
+        today_str = datetime.now().strftime("%Y-%m-%d")
+        status = self.get_status()
+        if not force and status.get("has_run_today"):
+            print(f"[DailyPipeline] Today ({today_str}) has already completed. Use force=True to re-run.")
+            return {"status": "skipped_already_run", "data": status.get("details")}
+
+        print(f"\n=======================================================")
+        print(f" [DailyPipeline] Starting Autonomous Daily Run for {today_str}")
+        print(f"=======================================================")
+
+        # Step 1: Scrape Today's Live Indian Tech News
+        print("[DailyPipeline] Step 1: Querying live Indian tech news radar...")
+        listener = IndianDevTrendListener(max_age_days=2)
+        trends = listener.discover_trends(top_n=3)
+
+        if trends:
+            top_trend = trends[0].to_dict()
+            news_title = top_trend.get("title", "Indian Tech Ecosystem Scale Briefing")
+            news_summary = top_trend.get("summary", "")
+            news_source = top_trend.get("source", "Indian Tech Radar")
+            news_url = top_trend.get("url", "https://jaanucorp.com")
+        else:
+            news_title = "High-Concurrency Cloud Architecture & Reliability Mandate"
+            news_summary = "Engineering analysis for Indian platforms facing traffic surges."
+            news_source = "Jaanucorp Architecture Radar"
+            news_url = "https://jaanucorp.com"
+            top_trend = {
+                "title": news_title,
+                "summary": news_summary,
+                "source": news_source,
+                "url": news_url,
+                "published": "Daily Studio Briefing",
+                "trend_score": 95.0,
+                "client_persona": "Technical Decision Makers & Founders",
+                "detected_problems": ["system downtime", "audit compliance", "latency spikes"],
+                "detected_solutions": ["zero-downtime architecture", "automated security audit"],
+                "detected_india_signals": ["Indian concurrency scale"],
+                "hook_angle_hint": "Technical Architecture & Audit Solution",
+            }
+
+        print(f"[DailyPipeline] Selected News Story: '{news_title}' ({news_source})")
+
+        # Step 2: Generate High-Conversion Copy & Scored Hooks
+        print("[DailyPipeline] Step 2: Scoring hooks and synthesizing copy via HookEngine...")
+        engine = HookEngine()
+        campaign = engine.generate_campaign(top_trend)
+
+        scored_hooks = campaign.scored_hooks
+        top_hook_item = scored_hooks[0] if scored_hooks else {
+            "hook": news_title,
+            "overall_score": 82.0,
+            "verdict": "STRONG",
+            "formula": "Nobody Tells You",
+            "on_screen_suggestion": news_title[:45]
+        }
+        hook_headline = top_hook_item.get("hook", news_title)
+
+        # Step 3: Synthesize Visual Prompt for LTX-Video
+        print("[DailyPipeline] Step 3: Crafting visual prompt for open-source LTX-Video...")
+        ltx_prompt = craft_ltx_prompt_for_news(news_title, news_summary)
+        print(f"[DailyPipeline] LTX Prompt: \"{ltx_prompt}\"")
+
+        # Step 4: Generate 3D Video Clip with Open-Source LTX-Video
+        print("[DailyPipeline] Step 4: Calling LTX-Video for AI video generation...")
+        try:
+            ai_clip_path = ltx_video_service.generate_video_clip(
+                prompt=ltx_prompt,
+                duration_sec=2.0,
+                height=704,
+                width=512,
+            )
+            print(f"[DailyPipeline] LTX-Video clip generated at: {ai_clip_path}")
+        except Exception as e:
+            print(f"[DailyPipeline] LTX generation error: {e}. Using visual motion engine fallback.")
+            ai_clip_path = None
+
+        # Step 5: Composite Final 9:16 Vertical Motion Reel
+        print("[DailyPipeline] Step 5: Compositing 9:16 vertical motion reel with typography and audio...")
+        timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+        month_dir = config.MEDIA_DIR / datetime.now().strftime("%Y-%m")
+        month_dir.mkdir(parents=True, exist_ok=True)
+        final_video_path = month_dir / f"daily_ai_reel_{timestamp_str}.mp4"
+
+        # Extract features from campaign
+        features_list = [
+            f"Audit Mandate: {news_title[:32]}...",
+            "Sub-120ms Edge Concurrency",
+            "Zero-Downtime Resilience Gate",
+            "100% Security & Audit Compliance",
+        ]
+
+        agency_video_generator.generate_agency_reel(
+            output_video_path=final_video_path,
+            hook_text=hook_headline,
+            features_head="Architectural Resilience & Audit Defense",
+            features_list=features_list,
+            diff_head="Vulnerable Legacy Systems Fail.",
+            diff_badge="Jaanucorp Hardens Infrastructure",
+            cta_head="Ready for an architecture that passes every audit?",
+            cta_button="Book Architecture Audit",
+            ai_clip_path=ai_clip_path,
+        )
+        print(f"[DailyPipeline] Final video reel compiled: {final_video_path} ({final_video_path.stat().st_size} bytes)")
+
+        # Step 6: Upload Final Video to Streaming CDN
+        print("[DailyPipeline] Step 6: Uploading video to streaming CDN...")
+        uploaded_video_url = self.uploader.upload_file(str(final_video_path))
+        print(f"[DailyPipeline] Streamable CDN URL: {uploaded_video_url}")
+
+        # Step 7: Purge Stale Scheduled Posts in Buffer Queue
+        print("[DailyPipeline] Step 7: Purging old multi-day posts in Buffer queue...")
+        deleted_count = 0
+        while True:
+            current_queue = buffer_service.get_queue()
+            if not current_queue:
+                break
+            batch_deleted = 0
+            for p in current_queue:
+                pid = p.get("id")
+                if pid:
+                    if buffer_service.delete_post(pid):
+                        deleted_count += 1
+                        batch_deleted += 1
+            if batch_deleted == 0:
+                break
+        print(f"[DailyPipeline] Purged {deleted_count} stale queue posts. Queue is now clean.")
+
+        # Step 8: Schedule Exactly 1 Video Post into Buffer for Today
+        print("[DailyPipeline] Step 8: Scheduling single daily video post to Buffer across IG, FB, and LI...")
+        dispatch_results = self.publisher.publish_campaign(
+            post_text=campaign.linkedin_post,
+            instagram_caption=campaign.instagram_caption,
+            video_url=uploaded_video_url,
+            share_mode="addToQueue",
+            as_draft=False,
+            require_media=True,
+        )
+
+        # Step 9: Save Daily State Record
+        state_data = {
+            "date": today_str,
+            "timestamp": datetime.now().isoformat(),
+            "news_title": news_title,
+            "news_source": news_source,
+            "news_url": news_url,
+            "ltx_prompt": ltx_prompt,
+            "top_hook": top_hook_item,
+            "ai_clip_path": str(ai_clip_path) if ai_clip_path else None,
+            "final_video_file": str(final_video_path),
+            "video_url": uploaded_video_url,
+            "channels": ["instagram", "facebook", "linkedin"],
+            "dispatched_posts": dispatch_results,
+            "status": "scheduled_for_today",
+        }
+
+        with open(self.state_file, "w", encoding="utf-8") as f:
+            json.dump(state_data, f, indent=2)
+
+        print(f"\n=======================================================")
+        print(f" [DailyPipeline] Completed Daily Run for {today_str}!")
+        print(f" News Story: {news_title}")
+        print(f" CDN Video: {uploaded_video_url}")
+        print(f" Channels Dispatched: {len(dispatch_results)}")
+        print(f"=======================================================\n")
+
+        return {
+            "status": "success",
+            "date": today_str,
+            "news_title": news_title,
+            "video_url": uploaded_video_url,
+            "dispatched_posts": dispatch_results,
+            "state": state_data,
+        }
+
+
+daily_pipeline_service = DailyPipelineService()
