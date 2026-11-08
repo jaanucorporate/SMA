@@ -724,8 +724,14 @@ class DynamicKineticVideoEngine:
             t_fade_in = t_start
             t_fade_out = max(t_start + 0.3, t_end - 0.25)
 
+            # Phase 0 (first frame) must have full opacity at t=0.0s so frame 0 and autoplay-disabled apps show the full catchy cover immediately
+            if i == 0:
+                fade_in_str = ""
+            else:
+                fade_in_str = f"fade=t=in:st={t_fade_in}:d=0.25:alpha=1,"
+
             chain = (
-                f"[{input_idx}:v]format=rgba,fade=t=in:st={t_fade_in}:d=0.25:alpha=1,"
+                f"[{input_idx}:v]format=rgba,{fade_in_str}"
                 f"fade=t=out:st={t_fade_out}:d=0.25:alpha=1[ol{i}];"
                 f"{filter_inputs}[ol{i}]overlay=0:0:enable='between(t,{t_start},{t_end})'[{out_label}]"
             )
