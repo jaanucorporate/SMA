@@ -33,7 +33,10 @@ class LtxVideoService:
             from gradio_client import Client
             hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGING_FACE_HUB_TOKEN")
             print(f"[LtxVideoService] Initializing Gradio Client for {self.space_id}...")
-            self._client = Client(self.space_id, hf_token=hf_token)
+            if hf_token:
+                self._client = Client(self.space_id, headers={"Authorization": f"Bearer {hf_token}"})
+            else:
+                self._client = Client(self.space_id)
         return self._client
 
     def generate_video_clip(
@@ -127,7 +130,8 @@ class LtxVideoService:
         if ref_video.exists():
             shutil.copy2(ref_video, dest_path)
             return dest_path
-        raise RuntimeError("No fallback video clip available.")
+        print("[LtxVideoService] No pre-rendered fallback clip found. Defaulting to agency motion engine.")
+        return None
 
 
 ltx_video_service = LtxVideoService()
