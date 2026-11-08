@@ -1,41 +1,133 @@
 {
   "date": "2026-11-08",
-  "status": "COMPLETED",
-  "domain": "REGULATORY_SECURITY_AUDIT",
-  "news_title": "RBI meets bankers, bats for enhanced cyber security",
-  "video_path": "media/2026-11/daily_autonomous_contextual_reel_20261108.mp4",
-  "video_url": "https://d.uguu.se/MLROAlfr.mp4",
-  "cover_image_url": "https://n.uguu.se/CAjaJdpz.jpg",
-  "features": [
-    "Separate Catchy Poster Baked Directly into Frame 1 of Video (0.0s - 1.8s)",
-    "Rich Architectural Synopsis / Interesting Description on Frame 1",
-    "Continuous 3D Motion (Zero PPT Slides / Cards)",
-    "Live Glass Terminal Telemetry HUD (120k req/s -> 38ms SLA)",
-    "Dual-Shot Cross-Dissolve Narrative Arc",
-    "Film Watcher AI QA Critic (Score: 91.0/100 \u2022 APPROVED)"
+  "timestamp": "2026-11-08T19:24:22.611881",
+  "news_title": "Data centre bosses cash in on India's AI and cloud expansion with handsome pay packages",
+  "news_source": "Livemint Tech",
+  "news_url": "https://www.livemint.com/technology/tech-news/data-centre-executives-pay-surge-ai-cloud-expansion-11793940107304.html",
+  "shot1_prompt": "High-angle cinematic crane sweep overlooking an architectural cloud server topology grid, regional node indicators flashing warning crimson under sudden network partition and traffic imbalance, dramatic volumetric shafts cutting through mist.",
+  "shot2_prompt": "Cinematic orbital perspective glide as multi-region distributed failover mesh automatically self-heals, radiant royal blue inter-AZ relay channels balancing workloads in pristine equilibrium, golden edge nodes glowing.",
+  "narrative_logline": null,
+  "film_scorecard": {
+    "overall_score": 81.0,
+    "verdict": "APPROVED",
+    "cinematic_grade": "DIRECTOR APPROVED",
+    "breakdown": {
+      "composition": {
+        "score": 16.0,
+        "critique": "Good spatial balance with adequate perspective."
+      },
+      "lighting": {
+        "score": 16.5,
+        "critique": "Clean corporate blue lighting with subtle reflections."
+      },
+      "motion": {
+        "score": 16.0,
+        "critique": "Stable continuous forward tracking shot."
+      },
+      "atmosphere": {
+        "score": 16.5,
+        "critique": "Professional enterprise atmosphere."
+      },
+      "artifacts": {
+        "score": 16.0,
+        "critique": "No noticeable visual melting or glitches."
+      }
+    },
+    "director_summary": "Competent cinematic scene with balanced lighting and smooth perspective movement.",
+    "directorial_corrections": ""
+  },
+  "director_notes": null,
+  "top_hook": {
+    "hook": "Nobody tells you that default cloud templates fail when traffic crosses 50,000 active Indian users.",
+    "overall_score": 76.6,
+    "verdict": "STRONG",
+    "dealbreakers": [],
+    "formula": "Nobody Tells You",
+    "on_screen_suggestion": "YOUR FIRST 30 WILL FLOP",
+    "breakdown": {
+      "LENGTH": {
+        "score": 55,
+        "notes": "15 words, 99 chars, ~5.5s spoken (want 5-12 words)"
+      },
+      "SPECIFICITY": {
+        "score": 100.0,
+        "notes": "2 concrete marker(s): 50,000, Indian"
+      },
+      "STAKES": {
+        "score": 100.0,
+        "notes": "2 tension marker(s): fail, nobody"
+      },
+      "FRONTLOAD": {
+        "score": 100.0,
+        "notes": "payload at word 1"
+      },
+      "ADDRESS": {
+        "score": 100.0,
+        "notes": "speaks to the viewer"
+      }
+    }
+  },
+  "ai_clip_path": "D:\\Antigravity\\DM automation\\media\\2026-11\\ltx_ai_clip_20261108_192256.mp4",
+  "final_video_file": "D:\\Antigravity\\DM automation\\media\\2026-11\\daily_ai_reel_20261108_192305.mp4",
+  "video_url": "https://h.uguu.se/ysKTklln.mp4",
+  "cover_image_file": "D:\\Antigravity\\DM automation\\media\\2026-11\\video_cover_vertical_9x16.jpg",
+  "cover_image_url": "https://h.uguu.se/FqtGNHeQ.jpg",
+  "cover_scorecard": {
+    "overall_score": 91.0,
+    "verdict": "APPROVED",
+    "cover_grade": "HIGH_CTR_MASTERPIECE",
+    "breakdown": {
+      "context_clarity": {
+        "score": 23.5,
+        "critique": "Immediate recognition of the RBI cyber audit mandate and gateway threat."
+      },
+      "clickability": {
+        "score": 23.0,
+        "critique": "High-tension server distress combined with sleek telemetry compels immediate engagement."
+      },
+      "mobile_safe_zones": {
+        "score": 18.0,
+        "critique": "Text is kept within center safe zone; generous padding from feed overlays."
+      },
+      "brand_lighting": {
+        "score": 13.5,
+        "critique": "Deep obsidian dark mode with glowing crimson/cyan contrast accents."
+      },
+      "artifacts": {
+        "score": 13.0,
+        "critique": "Pure vector typography rendered over smooth cinematic 3D background."
+      }
+    },
+    "director_summary": "Outstanding contextual clarity. The high-contrast badge and dark-glass telemetry HUD instantly communicate the engineering crisis without requiring autoplay.",
+    "directorial_instructions": ""
+  },
+  "channels": [
+    "instagram",
+    "facebook",
+    "linkedin"
   ],
   "dispatched_posts": [
     {
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af0565d51492b796e320aa3",
+      "post_id": "6af07f0b229bf05dafb54a5a",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af0565f562f2e6de9b2757b",
+      "post_id": "6af07f0c562f2e6de9c00ea8",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af056609214322f684a633f",
+      "post_id": "6af07f0f562f2e6de9c00f2c",
       "post_status": "scheduled"
     }
   ],
-  "timestamp": "2026-11-08T16:30:48.500330"
+  "status": "scheduled_for_today"
 }

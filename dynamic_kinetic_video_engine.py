@@ -772,7 +772,48 @@ class DynamicKineticVideoEngine:
         ])
 
         subprocess.run(cmd, check=True)
-        print(f"[DynamicKineticEngine] Successfully generated Autonomous Contextual Reel: {output_video_path} ({output_video_path.stat().st_size} bytes)")
+        print(f"[DynamicKineticEngine] Synthesized base kinetic reel: {output_video_path} ({output_video_path.stat().st_size} bytes)")
+
+        # Step 5: Bake Visual Hero Poster directly into Frame 0 (t=0.0s - 1.8s)
+        # Ensures that whether video is paused at 0:00 or autoplay is disabled,
+        # the user sees the striking contextual picture-first poster immediately!
+        try:
+            cover_res = self.generate_catchy_video_covers(
+                output_dir=self.output_dir,
+                base_video_path=output_video_path,
+                story_package=story_package,
+            )
+            vertical_poster = cover_res.get("primary_cover")
+            if vertical_poster and vertical_poster.exists():
+                print(f"[DynamicKineticEngine] Baking Visual Hero Poster into Frame 0 (0.0s - 1.8s) of {output_video_path.name}...")
+                temp_baked = self.output_dir / f"baked_{output_video_path.name}"
+                filter_bake = (
+                    f"[1:v]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1,"
+                    f"fade=t=out:st=1.5:d=0.3:alpha=1[poster];"
+                    f"[0:v][poster]overlay=0:0:enable='between(t,0,1.8)'[v]"
+                )
+                cmd_bake = [
+                    self.ffmpeg_exe, "-y",
+                    "-i", str(output_video_path),
+                    "-loop", "1", "-t", "1.8", "-i", str(vertical_poster),
+                    "-filter_complex", filter_bake,
+                    "-map", "[v]",
+                ]
+                if has_audio:
+                    cmd_bake.extend(["-map", "0:a", "-c:a", "copy"])
+                cmd_bake.extend([
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+                    "-movflags", "+faststart",
+                    str(temp_baked)
+                ])
+                res_bake = subprocess.run(cmd_bake, capture_output=True, text=True)
+                if res_bake.returncode == 0 and temp_baked.exists() and temp_baked.stat().st_size > 1000:
+                    import shutil
+                    shutil.move(str(temp_baked), str(output_video_path))
+                    print(f"[DynamicKineticEngine] Successfully baked Visual Hero Poster into Frame 0: {output_video_path} ({output_video_path.stat().st_size} bytes)")
+        except Exception as e:
+            print(f"[DynamicKineticEngine] Warning: Poster baking error: {e}")
+
         return output_video_path
 
     def generate_multi_shot_narrative_reel(
@@ -1082,310 +1123,179 @@ class DynamicKineticVideoEngine:
         instruction_tweaks: Optional[str] = None
     ) -> str:
         """
-        Builds a separate, high-impact standalone editorial poster with:
-        1. Striking visual background (server blade distress with obsidian vignette)
-        2. Editorial header & breaking regulatory badge
-        3. Bold headline
-        4. Engaging, interesting description / architectural synopsis
-        5. Key incident intel metrics strip
-        6. Prominent 'Click to Watch' action button
+        Builds a separate, high-impact standalone picture-first poster:
+        1. Striking visual hero artwork (unblurred, clear composition depicting the crisis context)
+        2. Top scrim: Editorial badge pill + bold headline with yellow/cyan highlights
+        3. Bottom scrim: Stat chips + prominent glowing CTA button
         """
         hook_badge = cover_direction.get("hook_badge", "🔴 BREAKING // TECH RADAR")
         headline_lines = cover_direction.get("main_headline", ["High-Concurrency Alert"])
-        highlight_words = [w.lower() for w in cover_direction.get("highlight_words", ["collapse", "120,000", "rbi", "gateways"])]
-        interesting_desc = cover_direction.get(
-            "interesting_description",
-            "Coordinated AI credential stuffing attacks just slammed major banking API rails at 120,000 requests per second. "
-            "As legacy monolithic infrastructure buckles under the surge, the RBI has summoned bank leaders for emergency cyber audits. "
-            "Here is why traditional gateways failed, and how hardened edge architecture survives."
-        )
-        play_cta = cover_direction.get("play_cta", "CLICK TO WATCH 11s BREAKDOWN")
+        highlight_words = [w.lower() for w in cover_direction.get("highlight_words", ["collapse", "120,000", "rbi", "gateways", "surge", "3nm", "fab"])]
+        play_cta = cover_direction.get("play_cta", "WATCH 11s ARCHITECTURAL BREAKDOWN")
 
-        # Format headline
         formatted_lines = []
         for line in headline_lines:
             words = line.split(" ")
             line_parts = []
             for w in words:
-                clean_w = w.strip(".,;:!?\"\'")
-                if any(k in clean_w.lower() for k in ["rbi", "audit", "security", "zero-downtime", "concurrency", "latency", "resilience"]):
-                    line_parts.append(f'<span class="cyan">{w}</span>')
-                elif any(k in clean_w.lower() for k in highlight_words or ["collapse", "stuffing", "attacks", "crash", "immediate"]):
-                    line_parts.append(f'<span class="highlight">{w}</span>')
+                clean_w = w.strip(".,;:!?\"'")
+                if any(k in clean_w.lower() for k in ["rbi", "audit", "security", "zero-downtime", "concurrency", "latency", "resilience", "3nm", "nvidia", "tata", "fab", "upi"]):
+                    line_parts.append(f'<span style="color:#00f2fe; text-shadow: 0 0 20px rgba(0,242,254,0.6);">{w}</span>')
+                elif any(k in clean_w.lower() for k in highlight_words or ["collapse", "stuffing", "attacks", "crash", "immediate", "surge", "crisis"]):
+                    line_parts.append(f'<span style="color:#facc15; text-shadow: 0 0 25px rgba(250,204,21,0.5);">{w}</span>')
                 else:
-                    line_parts.append(f'<span class="word">{w}</span>')
+                    line_parts.append(f'{w}')
             formatted_lines.append(" ".join(line_parts))
         headline_html = "<br/>".join(formatted_lines)
 
-        # Scale typography based on aspect ratio
+        telemetry_items = cover_direction.get("telemetry_summary") or [
+            ("⚡", "120K REQ/S SURGE"),
+            ("🛡️", "SUB-120MS EDGE"),
+            ("✓", "ZERO DOWNTIME"),
+        ]
+        chips_html = ""
+        for item in telemetry_items[:3]:
+            if isinstance(item, (tuple, list)):
+                label = f"{item[0]} {item[1]}" if len(item) == 2 else str(item[0])
+            else:
+                label = str(item)
+            chips_html += f'<div class="stat-chip">{label}</div>\n'
+
         if aspect_ratio == "1:1":
-            body_padding = "44px 38px"
-            headline_font_size = "40px"
-            desc_font_size = "15px"
+            top_padding = "36px 32px 24px"
+            bottom_padding = "24px 32px 36px"
+            headline_font_size = "34px"
+            cta_font_size = "14px"
         elif aspect_ratio == "16:9":
-            body_padding = "36px 54px"
-            headline_font_size = "36px"
-            desc_font_size = "14px"
-        else:  # 9:16
-            body_padding = "64px 44px"
-            headline_font_size = "46px"
-            desc_font_size = "16px"
+            top_padding = "28px 44px 20px"
+            bottom_padding = "20px 44px 28px"
+            headline_font_size = "32px"
+            cta_font_size = "13px"
+        else:
+            top_padding = "44px 36px 30px"
+            bottom_padding = "30px 36px 44px"
+            headline_font_size = "32px"
+            cta_font_size = "15px"
 
         return f"""<!DOCTYPE html>
 <html>
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <style>
-  * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-  body {{
+  * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }}
+  body, html {{ width: {width}px; height: {height}px; overflow: hidden; background: #000; }}
+  .container {{
+    position: relative;
     width: {width}px;
     height: {height}px;
-    position: relative;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background-image: url('data:image/jpeg;base64,{base_frame_b64}');
+    background-size: cover;
+    background-position: center 25%;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: {body_padding};
-    overflow: hidden;
-    background: #050813 url('data:image/jpeg;base64,{base_frame_b64}') center center / cover no-repeat;
   }}
-
-  /* Deep luxury editorial backdrop vignette */
-  .vignette {{
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 20%, rgba(220, 38, 38, 0.35) 0%, rgba(5, 8, 19, 0.88) 50%, rgba(3, 5, 12, 0.98) 100%);
-    backdrop-filter: blur(8px);
-    z-index: 1;
+  .top-scrim {{
+    padding: {top_padding};
+    background: linear-gradient(180deg, rgba(3, 7, 18, 0.94) 0%, rgba(3, 7, 18, 0.72) 55%, rgba(3, 7, 18, 0) 100%);
   }}
-
-  .content {{
-    position: relative;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    justify-content: space-between;
-  }}
-
-  /* Top Bar */
-  .top-header {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    padding-bottom: 14px;
-  }}
-  .brand-logo {{
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.18em;
-    color: #00E5FF;
-    text-transform: uppercase;
-    display: flex;
+  .badge {{
+    display: inline-flex;
     align-items: center;
     gap: 8px;
+    background: rgba(220, 38, 38, 0.35);
+    border: 1px solid rgba(239, 68, 68, 0.75);
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fecaca;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+    margin-bottom: 12px;
   }}
-  .brand-logo::before {{
-    content: '';
+  .badge-dot {{
     width: 8px;
     height: 8px;
-    background: #00E5FF;
+    background: #ef4444;
     border-radius: 50%;
-    box-shadow: 0 0 10px #00E5FF;
+    box-shadow: 0 0 10px #ef4444;
   }}
-  .issue-tag {{
-    font-size: 11px;
-    font-family: monospace;
-    color: #94A3B8;
-    letter-spacing: 0.1em;
-  }}
-
-  /* Main Poster Body */
-  .poster-body {{
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    margin-top: auto;
-    margin-bottom: auto;
-  }}
-
-  .badge-pill {{
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 16px;
-    border-radius: 9999px;
-    background: rgba(220, 38, 38, 0.25);
-    border: 1px solid rgba(239, 68, 68, 0.7);
-    color: #FF6B6B;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
-  }}
-  .red-dot {{
-    width: 7px;
-    height: 7px;
-    background: #EF4444;
-    border-radius: 50%;
-    box-shadow: 0 0 8px #EF4444;
-  }}
-
-  .main-title {{
+  .headline {{
     font-size: {headline_font_size};
     font-weight: 900;
-    line-height: 1.1;
+    line-height: 1.15;
+    color: #ffffff;
+    text-transform: uppercase;
     letter-spacing: -0.02em;
-    text-transform: uppercase;
-    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.95);
+    text-shadow: 0 2px 14px rgba(0,0,0,0.95);
   }}
-  .main-title .highlight {{
-    color: #FFD700;
-    text-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+  .bottom-scrim {{
+    padding: {bottom_padding};
+    background: linear-gradient(0deg, rgba(3, 7, 18, 0.96) 0%, rgba(3, 7, 18, 0.75) 60%, rgba(3, 7, 18, 0) 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }}
-  .main-title .cyan {{
-    color: #00E5FF;
-    text-shadow: 0 0 25px rgba(0, 229, 255, 0.5);
-  }}
-
-  /* Interesting Description Card */
-  .description-card {{
-    background: rgba(10, 16, 30, 0.85);
-    border-left: 4px solid #00E5FF;
-    border-radius: 12px;
-    padding: 18px 22px;
-    backdrop-filter: blur(16px);
-    box-shadow: 0 15px 40px rgba(0,0,0,0.8), inset 0 0 25px rgba(0, 229, 255, 0.08);
-  }}
-  .desc-label {{
-    font-size: 11px;
-    font-family: monospace;
-    color: #00E5FF;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    font-weight: 800;
-    margin-bottom: 8px;
-  }}
-  .desc-text {{
-    font-size: {desc_font_size};
-    line-height: 1.55;
-    color: #E2E8F0;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-  }}
-  .desc-text strong {{
-    color: #FFFFFF;
-    font-weight: 700;
-  }}
-
-  /* Intel Stats Strip */
-  .intel-strip {{
+  .stat-row {{
     display: flex;
     gap: 10px;
-    flex-wrap: wrap;
   }}
-  .intel-pill {{
-    background: rgba(15, 23, 42, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-family: monospace;
+  .stat-chip {{
+    flex: 1;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    padding: 9px 8px;
+    text-align: center;
     font-size: 12px;
     font-weight: 700;
+    color: #e2e8f0;
+    backdrop-filter: blur(10px);
   }}
-
-  /* Big Action Button */
-  .cta-block {{
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-top: 6px;
-  }}
-  .play-btn {{
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    background: #00E5FF;
-    color: #050B14;
-    padding: 14px 28px;
-    border-radius: 9999px;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    box-shadow: 0 0 30px rgba(0, 229, 255, 0.5), 0 4px 15px rgba(0,0,0,0.5);
-  }}
-  .play-icon-box {{
-    width: 22px;
-    height: 22px;
-    background: #050B14;
-    color: #00E5FF;
-    border-radius: 50%;
+  .play-cta {{
+    width: 100%;
+    background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+    border-radius: 12px;
+    padding: 15px 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    gap: 10px;
+    font-size: {cta_font_size};
+    font-weight: 800;
+    color: #031126;
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 25px rgba(0, 242, 254, 0.45);
+    text-transform: uppercase;
   }}
-
-  /* Bottom Footer */
-  .footer-bar {{
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    font-family: monospace;
-    color: rgba(255, 255, 255, 0.6);
-    letter-spacing: 0.15em;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    padding-top: 14px;
+  .play-icon {{
+    width: 18px;
+    height: 18px;
+    fill: #031126;
   }}
 </style>
 </head>
 <body>
-  <div class="vignette"></div>
-  <div class="content">
-    <div class="top-header">
-      <div class="brand-logo">JAANUCORP INTELLIGENCE</div>
-      <div class="issue-tag">ISSUE #2026.11 // CASE STUDY</div>
+<div class="container">
+  <div class="top-scrim">
+    <div class="badge"><div class="badge-dot"></div>{hook_badge}</div>
+    <div class="headline">{headline_html}</div>
+  </div>
+  <div class="bottom-scrim">
+    <div class="stat-row">
+      {chips_html}
     </div>
-
-    <div class="poster-body">
-      <div class="badge-pill">
-        <span class="red-dot"></span>
-        <span>{hook_badge}</span>
-      </div>
-
-      <h1 class="main-title">{headline_html}</h1>
-
-      <div class="description-card">
-        <div class="desc-label">&gt;&gt; ARCHITECTURAL SYNOPSIS</div>
-        <p class="desc-text">{interesting_desc}</p>
-      </div>
-
-      <div class="intel-strip">
-        <div class="intel-pill" style="border-color: rgba(239, 68, 68, 0.6); color: #FF6B6B;">⚠️ 120K REQ/S SURGE</div>
-        <div class="intel-pill" style="border-color: rgba(0, 229, 255, 0.6); color: #00E5FF;">🛡️ SUB-120MS SLA</div>
-        <div class="intel-pill" style="border-color: rgba(34, 197, 94, 0.6); color: #4ADE80;">✓ 100% AUDIT COMPLIANT</div>
-      </div>
-
-      <div class="cta-block">
-        <div class="play-btn">
-          <span class="play-icon-box">▶</span>
-          <span>{play_cta}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer-bar">
-      <span>JAANUCORP.COM // FINTECH ARCHITECTURE</span>
-      <span>CONFIDENTIAL // DISTRIBUTED EDGE</span>
+    <div class="play-cta">
+      <svg class="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      {play_cta}
     </div>
   </div>
+</div>
 </body>
 </html>"""
+
     def generate_catchy_video_covers(
         self,
         output_dir: Path,
@@ -1422,22 +1332,40 @@ class DynamicKineticVideoEngine:
                 "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
             }
 
-        # Step 1: Extract prime high-tension base frame from video at base_timestamp
-        base_frame_path = output_dir / "cover_base_frame.jpg"
-        print(f"[DynamicKineticEngine] Extracting high-tension base frame at t={base_timestamp}s from {base_video_path.name}...")
-        cmd = [
-            self.ffmpeg_exe, "-y",
-            "-ss", str(base_timestamp),
-            "-i", str(base_video_path),
-            "-vframes", "1",
-            "-q:v", "2",
-            str(base_frame_path)
-        ]
-        subprocess.run(cmd, check=True)
-        assert base_frame_path.exists(), "Failed to extract base frame from video"
+        # Step 1: Resolve high-impact Picture-First visual artwork from archetype library
+        archetype = story_package.get("archetype") or story_package.get("domain") or "CYBER_LOCKDOWN"
+        archetype_map = {
+            "CYBER_LOCKDOWN": Path("assets/archetypes/cyber_lockdown.jpg"),
+            "REGULATORY_SECURITY_AUDIT": Path("assets/archetypes/cyber_lockdown.jpg"),
+            "SILICON_HARDWARE": Path("assets/archetypes/silicon_hardware.jpg"),
+            "FINANCIAL_CONDUIT": Path("assets/archetypes/financial_conduit.jpg"),
+            "ORBITAL_MESH": Path("assets/archetypes/orbital_mesh.jpg"),
+            "FIBER_PHOTONIC": Path("assets/archetypes/fiber_photonic.jpg"),
+            "HIGH_SPEED_RACK_DOLLY": Path("assets/archetypes/high_speed_rack_dolly.jpg"),
+        }
+        hero_art_path = None
+        for key, p in archetype_map.items():
+            if key in str(archetype).upper() and p.exists():
+                hero_art_path = p
+                break
+        if not hero_art_path or not hero_art_path.exists():
+            hero_art_path = Path("assets/archetypes/cyber_lockdown.jpg")
 
-        # Encode base frame as base64 for reliable Chromium headless rendering
-        base_frame_b64 = base64.b64encode(base_frame_path.read_bytes()).decode("utf-8")
+        if hero_art_path.exists():
+            print(f"[DynamicKineticEngine] Selected Picture-First Artwork: {hero_art_path.name} for archetype: {archetype}")
+            base_frame_b64 = base64.b64encode(hero_art_path.read_bytes()).decode("utf-8")
+        else:
+            base_frame_path = output_dir / "cover_base_frame.jpg"
+            cmd = [
+                self.ffmpeg_exe, "-y",
+                "-ss", str(base_timestamp),
+                "-i", str(base_video_path),
+                "-vframes", "1",
+                "-q:v", "2",
+                str(base_frame_path)
+            ]
+            subprocess.run(cmd, check=True)
+            base_frame_b64 = base64.b64encode(base_frame_path.read_bytes()).decode("utf-8")
 
         # Step 2: Define aspect ratio formats
         formats = [

@@ -301,14 +301,15 @@ function renderBufferStyleCard(item, idx, mode) {
 
   const allMedia = [];
   if (videoFile) {
+    const posterUrl = item.cover_image_url || '/api/vault/file/output/visual_hero_poster_vertical.jpg';
     allMedia.push({
-      filename: 'video_cover_vertical_9x16.jpg',
-      path: 'media/2026-11/video_cover_vertical_9x16.jpg',
-      stream_url: 'https://d.uguu.se/LHOxrHWQ.jpg',
+      filename: 'visual_hero_poster_vertical.jpg',
+      path: 'output/visual_hero_poster_vertical.jpg',
+      stream_url: posterUrl,
       type: 'image',
       aspect_label: '🖼️ Visual Hero Poster (Frame 1)'
     });
-    videoFile.thumbnail_url = 'https://d.uguu.se/LHOxrHWQ.jpg';
+    videoFile.thumbnail_url = posterUrl;
     allMedia.push(videoFile);
   }
   allMedia.push(...imageFiles);
@@ -487,7 +488,7 @@ function renderBufferStyleCard(item, idx, mode) {
                   <div id="${cardId}_medview_${mIdx}" class="w-full ${mIdx === 0 ? 'block' : 'hidden'}">
                     ${m.type === 'video' ? `
                       <div class="w-full bg-black relative">
-                        <video controls preload="metadata" poster="${m.thumbnail_url || 'https://d.uguu.se/LHOxrHWQ.jpg'}" class="w-full max-h-[380px] object-contain bg-black">
+                        <video controls preload="metadata" poster="${m.thumbnail_url || '/api/vault/file/output/visual_hero_poster_vertical.jpg'}" class="w-full max-h-[380px] object-contain bg-black">
                           <source src="${m.stream_url}" type="video/mp4">
                           Your browser does not support HTML5 video playback.
                         </video>
