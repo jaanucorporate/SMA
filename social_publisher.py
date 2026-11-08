@@ -143,6 +143,7 @@ class BufferPublisher:
         video_url: Optional[str] = None,
         document_url: Optional[str] = None,
         document_title: Optional[str] = None,
+        thumbnail_url: Optional[str] = None,
         as_draft: bool = False,
         target_service: Optional[str] = None,
         require_media: bool = True,

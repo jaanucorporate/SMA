@@ -218,10 +218,27 @@ class DailyPipelineService:
             )
         print(f"[DailyPipeline] Final kinetic video reel compiled: {final_video_path} ({final_video_path.stat().st_size} bytes)")
 
-        # Step 6: Upload Final Video to Streaming CDN
-        print("[DailyPipeline] Step 6: Uploading video to streaming CDN...")
+        # Step 5b: Autonomous Contextual Cover & Thumbnail Generation with Film Watcher QA
+        print("[DailyPipeline] Step 5b: Generating Contextual Video Covers across 9:16, 1:1, and 16:9...")
+        cover_res = dynamic_kinetic_video_engine.generate_catchy_video_covers(
+            output_dir=month_dir,
+            base_video_path=final_video_path,
+            story_package=story_package,
+            watcher_agent=film_watcher_agent,
+            base_timestamp=1.5
+        )
+        primary_cover_path = cover_res.get("primary_cover")
+        cover_scorecard = cover_res.get("scorecard")
+
+        # Step 6: Upload Final Video and Primary Cover to Streaming CDN
+        print("[DailyPipeline] Step 6: Uploading video and contextual cover to streaming CDN...")
         uploaded_video_url = self.uploader.upload_file(str(final_video_path))
         print(f"[DailyPipeline] Streamable CDN URL: {uploaded_video_url}")
+
+        uploaded_cover_url = None
+        if primary_cover_path and primary_cover_path.exists():
+            uploaded_cover_url = self.uploader.upload_file(str(primary_cover_path))
+            print(f"[DailyPipeline] Cover CDN URL: {uploaded_cover_url}")
 
         # Step 7: Purge Stale Scheduled Posts in Buffer Queue
         print("[DailyPipeline] Step 7: Purging old multi-day posts in Buffer queue...")
@@ -247,6 +264,7 @@ class DailyPipelineService:
             post_text=campaign.linkedin_post,
             instagram_caption=campaign.instagram_caption,
             video_url=uploaded_video_url,
+            thumbnail_url=uploaded_cover_url,
             share_mode="addToQueue",
             as_draft=False,
             require_media=True,
@@ -267,6 +285,9 @@ class DailyPipelineService:
             "ai_clip_path": str(ai_clip_path) if ai_clip_path else None,
             "final_video_file": str(final_video_path),
             "video_url": uploaded_video_url,
+            "cover_image_file": str(primary_cover_path) if primary_cover_path else None,
+            "cover_image_url": uploaded_cover_url,
+            "cover_scorecard": cover_scorecard,
             "channels": ["instagram", "facebook", "linkedin"],
             "dispatched_posts": dispatch_results,
             "status": "scheduled_for_today",

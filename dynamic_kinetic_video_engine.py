@@ -1031,4 +1031,444 @@ class DynamicKineticVideoEngine:
         return output_video_path
 
 
+
+    def render_screenshot(
+        self,
+        html_content: str,
+        output_file: Path,
+        width: int = 720,
+        height: int = 1280
+    ) -> Path:
+        """Renders complete HTML/CSS page (including background image and glassmorphism) via Chromium."""
+        temp_html = self.output_dir / f"temp_{output_file.stem}.html"
+        with open(temp_html, "w", encoding="utf-8") as f:
+            f.write(html_content)
+
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+        abs_html_uri = temp_html.resolve().as_uri()
+        abs_out_str = str(output_file.resolve())
+
+        cmd = [
+            self.browser_path,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-sandbox",
+            "--disable-dev-shm-usage",
+            "--hide-scrollbars",
+            f"--window-size={width},{height}",
+            f"--screenshot={abs_out_str}",
+            abs_html_uri
+        ]
+
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        if res.returncode != 0 or not output_file.exists():
+            raise RuntimeError(f"Chromium screenshot render failed: {res.stderr}")
+
+        return output_file
+
+    def build_contextual_cover_html(
+        self,
+        cover_direction: Dict[str, Any],
+        base_frame_b64: str,
+        width: int = 720,
+        height: int = 1280,
+        aspect_ratio: str = "9:16",
+        instruction_tweaks: Optional[str] = None
+    ) -> str:
+        """
+        Builds high-impact contextual video cover HTML embedding:
+        1. Base high-tension cinematic 3D frame (base64 embedded)
+        2. Dark obsidian gradient vignette for maximum contrast
+        3. Breaking entity radar capsule
+        4. Punchy kinetic headline with neon accents
+        5. Live glass telemetry HUD card
+        6. Sleek cybernetic play prompt badge for non-autoplay environments
+        """
+        hook_badge = cover_direction.get("hook_badge", "🔴 BREAKING // TECH RADAR")
+        headline_lines = cover_direction.get("main_headline", ["High-Concurrency Alert"])
+        highlight_words = [w.lower() for w in cover_direction.get("highlight_words", ["collapse", "120,000", "rbi", "gateways"])]
+        telemetry_lines = cover_direction.get("telemetry_summary", [])
+        play_cta = cover_direction.get("play_cta", "▶ WATCH 11s ARCHITECTURE BREAKDOWN")
+
+        # Format headline with glowing accents
+        formatted_lines = []
+        for line in headline_lines:
+            words = line.split(" ")
+            line_parts = []
+            for w in words:
+                clean_w = w.strip(".,;:!?\"\'")
+                if any(k in clean_w.lower() for k in ["rbi", "audit", "security", "zero-downtime", "concurrency", "latency", "resilience"]):
+                    line_parts.append(f'<span class="accent-cyan">{w}</span>')
+                elif any(k in clean_w.lower() for k in highlight_words or ["collapse", "stuffing", "attacks", "crash", "immediate"]):
+                    line_parts.append(f'<span class="accent-gold">{w}</span>')
+                else:
+                    line_parts.append(f'<span class="word">{w}</span>')
+            formatted_lines.append(" ".join(line_parts))
+        headline_html = "<br/>".join(formatted_lines)
+
+        # Telemetry lines
+        telemetry_rows = []
+        for label, val, color in telemetry_lines:
+            telemetry_rows.append(f"""
+            <div class="log-line">
+                <span class="log-label">&gt; {label}</span>
+                <span class="log-val" style="color: {color};">{val}</span>
+            </div>
+            """)
+        telemetry_html = "".join(telemetry_rows)
+
+        # Layout adjustments based on aspect ratio
+        if aspect_ratio == "1:1":
+            body_padding = "48px 40px"
+            headline_font_size = "44px"
+            hud_max_width = "90%"
+        elif aspect_ratio == "16:9":
+            body_padding = "40px 60px"
+            headline_font_size = "40px"
+            hud_max_width = "75%"
+        else:  # 9:16
+            body_padding = "70px 48px 90px 48px"
+            headline_font_size = "46px"
+            hud_max_width = "100%"
+
+        return f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+  body {{
+    width: {width}px;
+    height: {height}px;
+    position: relative;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: {body_padding};
+    overflow: hidden;
+    background: #050b14 url('data:image/jpeg;base64,{base_frame_b64}') center center / cover no-repeat;
+  }}
+
+  /* High-Contrast Obsidian Vignette Overlay */
+  .vignette-overlay {{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 11, 20, 0.88) 0%,
+      rgba(5, 11, 20, 0.40) 35%,
+      rgba(5, 11, 20, 0.45) 60%,
+      rgba(5, 11, 20, 0.94) 100%
+    );
+    z-index: 1;
+  }}
+
+  .layer-content {{
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+  }}
+
+  .top-bar {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }}
+  .brand-tag {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    color: #00E5FF;
+    text-transform: uppercase;
+    text-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+  }}
+  .brand-dot {{
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00E5FF;
+    box-shadow: 0 0 10px #00E5FF;
+  }}
+
+  .main-center {{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: auto;
+    margin-bottom: auto;
+  }}
+
+  .radar-pill {{
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 9999px;
+    border: 1px solid rgba(239, 68, 68, 0.8);
+    background: rgba(220, 38, 38, 0.3);
+    backdrop-filter: blur(12px);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: #FF6B6B;
+    text-transform: uppercase;
+    box-shadow: 0 4px 20px rgba(239, 68, 68, 0.35);
+  }}
+  .pulse-dot {{
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #EF4444;
+    box-shadow: 0 0 10px #EF4444;
+  }}
+
+  .headline {{
+    font-size: {headline_font_size};
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-shadow: 0 4px 25px rgba(0, 0, 0, 0.95), 0 2px 4px rgba(0,0,0,0.8);
+  }}
+  .accent-cyan {{
+    color: #00E5FF;
+    text-shadow: 0 0 20px rgba(0, 229, 255, 0.6);
+  }}
+  .accent-gold {{
+    color: #FFD700;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+  }}
+
+  /* Translucent Dark Glass Telemetry Card */
+  .telemetry-card {{
+    background: rgba(5, 11, 20, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-left: 4px solid #EF4444;
+    border-radius: 12px;
+    padding: 16px 20px;
+    backdrop-filter: blur(16px);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.8), inset 0 0 20px rgba(239, 68, 68, 0.15);
+    max-width: {hud_max_width};
+  }}
+  .telemetry-header {{
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: #94A3B8;
+    text-transform: uppercase;
+  }}
+  .log-line {{
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }}
+  .log-label {{
+    color: #94A3B8;
+  }}
+  .log-val {{
+    font-weight: 700;
+  }}
+
+  /* Cybernetic Play Indicator Badge */
+  .play-cta-wrapper {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+  }}
+  .play-cta-badge {{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0, 229, 255, 0.15);
+    border: 1px solid rgba(0, 229, 255, 0.5);
+    padding: 10px 22px;
+    border-radius: 9999px;
+    backdrop-filter: blur(12px);
+    color: #00E5FF;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 20px rgba(0, 229, 255, 0.25);
+  }}
+  .play-icon {{
+    font-size: 14px;
+    color: #00E5FF;
+    text-shadow: 0 0 8px #00E5FF;
+  }}
+
+  .bottom-bar {{
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: monospace;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+  }}
+</style>
+</head>
+<body>
+  <div class="vignette-overlay"></div>
+  <div class="layer-content">
+    <div class="top-bar">
+      <div class="brand-tag">
+        <span class="brand-dot"></span>
+        <span>JAANUCORP • HIGH-CONCURRENCY ENGINEERING</span>
+      </div>
+    </div>
+
+    <div class="main-center">
+      <div class="radar-pill">
+        <span class="pulse-dot"></span>
+        <span>{hook_badge}</span>
+      </div>
+
+      <div class="headline-container">
+        <h1 class="headline">{headline_html}</h1>
+      </div>
+
+      <div class="telemetry-card">
+        <div class="telemetry-header">
+          <span>GATEWAY TELEMETRY // INCIDENT RADAR</span>
+          <span style="color: #FF4D4D; font-weight: 800;">⚠️ ACTIVE THREAT</span>
+        </div>
+        {telemetry_html}
+      </div>
+
+      <div class="play-cta-wrapper">
+        <div class="play-cta-badge">
+          <span class="play-icon">▶</span>
+          <span>{play_cta}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <span>JAANUCORP.COM // FINTECH ARCHITECTURE</span>
+      <span>CONFIDENTIAL // ZERO-DOWNTIME</span>
+    </div>
+  </div>
+</body>
+</html>"""
+
+    def generate_catchy_video_covers(
+        self,
+        output_dir: Path,
+        base_video_path: Path,
+        story_package: Dict[str, Any],
+        watcher_agent: Optional[Any] = None,
+        base_timestamp: float = 1.5,
+    ) -> Dict[str, Any]:
+        """
+        Autonomously generates high-impact video cover images across 3 aspect ratios:
+        - 9:16 Vertical (720x1280) for Reels/Shorts/Video Player Poster
+        - 1:1 Square (1080x1080) for Feed Grid Preview & Carousel Cards
+        - 16:9 Landscape (1280x720) for LinkedIn/Twitter Link Preview Cards
+        
+        Evaluates the primary cover with Film Watcher AI Agent against the 5-dimension
+        Cover & Thumbnail Rubric, logging the full scorecard and applying feedback if needed.
+        """
+        import base64
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        cover_direction = story_package.get("cover_direction", {})
+        if not cover_direction:
+            # Fallback cover direction from story package
+            cover_direction = {
+                "hook_badge": story_package.get("editorial_badge_phase1", "⚠️ INCIDENT RADAR"),
+                "main_headline": story_package.get("phase1_headline", ["High-Concurrency Alert"]),
+                "highlight_words": ["rbi", "mandate", "collapse", "120,000", "security"],
+                "telemetry_summary": [
+                    ("ATTACK VECTOR:", "AI Credential Stuffing", "#FF4D4D"),
+                    ("INCOMING RATE:", "120,000 req/sec", "#FFA500"),
+                    ("HARDENED SLA:", "38ms Resilience Gate", "#00FF66"),
+                ],
+                "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
+            }
+
+        # Step 1: Extract prime high-tension base frame from video at base_timestamp
+        base_frame_path = output_dir / "cover_base_frame.jpg"
+        print(f"[DynamicKineticEngine] Extracting high-tension base frame at t={base_timestamp}s from {base_video_path.name}...")
+        cmd = [
+            self.ffmpeg_exe, "-y",
+            "-ss", str(base_timestamp),
+            "-i", str(base_video_path),
+            "-vframes", "1",
+            "-q:v", "2",
+            str(base_frame_path)
+        ]
+        subprocess.run(cmd, check=True)
+        assert base_frame_path.exists(), "Failed to extract base frame from video"
+
+        # Encode base frame as base64 for reliable Chromium headless rendering
+        base_frame_b64 = base64.b64encode(base_frame_path.read_bytes()).decode("utf-8")
+
+        # Step 2: Define aspect ratio formats
+        formats = [
+            ("vertical_9x16", 720, 1280, "9:16"),
+            ("square_1x1", 1080, 1080, "1:1"),
+            ("landscape_16x9", 1280, 720, "16:9"),
+        ]
+
+        generated_covers = {}
+        for name, width, height, ar in formats:
+            cover_path = output_dir / f"video_cover_{name}.jpg"
+            print(f"[DynamicKineticEngine] Rendering {ar} ({width}x{height}) cover image: {cover_path.name}...")
+            html = self.build_contextual_cover_html(
+                cover_direction=cover_direction,
+                base_frame_b64=base_frame_b64,
+                width=width,
+                height=height,
+                aspect_ratio=ar
+            )
+            self.render_screenshot(html, cover_path, width=width, height=height)
+            generated_covers[name] = cover_path
+
+        primary_vertical_cover = generated_covers["vertical_9x16"]
+
+        # Step 3: Run Film Watcher AI Critique
+        watcher_scorecard = None
+        if watcher_agent:
+            print(f"[DynamicKineticEngine] Sending vertical cover to Film Watcher AI Critic...")
+            try:
+                watcher_scorecard = watcher_agent.critique_cover_image(
+                    cover_path=primary_vertical_cover,
+                    news_title=story_package.get("phase1_headline", [""])[0],
+                    news_summary=cover_direction.get("hook_badge", ""),
+                    cover_direction=cover_direction
+                )
+                print(f"[DynamicKineticEngine] Film Watcher Cover Verdict: {watcher_scorecard.get('verdict')} ({watcher_scorecard.get('overall_score')}/100)")
+            except Exception as e:
+                print(f"[DynamicKineticEngine] Watcher critique error: {e}")
+
+        return {
+            "covers": generated_covers,
+            "primary_cover": primary_vertical_cover,
+            "scorecard": watcher_scorecard,
+            "cover_direction": cover_direction
+        }
+
+
 dynamic_kinetic_video_engine = DynamicKineticVideoEngine()

@@ -206,6 +206,18 @@ Respond in JSON with:
                 },
                 "shot1_prompt": "Cinematic slow macro dolly push into high-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights reflecting on metallic server blades, dark obsidian data center atmosphere, deep shadows, 8k photorealistic motion",
                 "shot2_prompt": "Cinematic smooth forward camera tracking down dark obsidian high-tech server corridor with glowing royal blue fiber-optic channels and radiant golden data light streams flowing in pristine harmony, stabilized cyber infrastructure, 8k photorealistic motion",
+                "cover_direction": {
+                    "hook_badge": "🔴 RBI REGULATORY MANDATE • MUMBAI",
+                    "main_headline": ["LEGACY GATEWAYS", "COLLAPSE UNDER", "120,000 REQ/SEC"],
+                    "highlight_words": ["COLLAPSE", "120,000", "GATEWAYS"],
+                    "telemetry_summary": [
+                        ("ATTACK VECTOR:", "AI Credential Stuffing", "#FF4D4D"),
+                        ("INCOMING SURGE:", "120,000 req/sec", "#FFA500"),
+                        ("HARDENED SLA:", "38ms Resilience Gate", "#00FF66"),
+                    ],
+                    "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
+                    "background_concept": "High-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights"
+                }
             }
         
         # Domain 2: Cloud Infrastructure & Compute (Data Centers, GPU, AWS, Adani, AI cluster)
@@ -242,6 +254,18 @@ Respond in JSON with:
                 },
                 "shot1_prompt": "Cinematic low-angle slow push into massive cloud server array under extreme compute surge, amber warning lights pulsing across aluminum heat sinks, atmospheric dark mist, 8k photorealistic motion",
                 "shot2_prompt": "Slow steady tracking shot gliding forward through modern luxury cloud data center, endless parallel rows of server towers glowing with deep royal blue fiber channels and golden status indicators, pristine floor reflections, 8k photorealistic motion",
+                "cover_direction": {
+                    "hook_badge": "⚡ CLOUD INFRASTRUCTURE PEAK • INDIA",
+                    "main_headline": ["COMPUTE SURGE TESTS", "CLOUD ELASTICITY", "LIMITS"],
+                    "highlight_words": ["COMPUTE", "ELASTICITY", "SURGE"],
+                    "telemetry_summary": [
+                        ("UTILIZATION:", "98.4% Peak Load", "#FFA500"),
+                        ("INGEST RATE:", "4.2 Tbps Ingest Rate", "#FFD700"),
+                        ("EDGE CLEARANCE:", "42ms Distributed SLA", "#00FF66"),
+                    ],
+                    "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
+                    "background_concept": "Massive cloud server array under compute surge with amber and royal blue status indicators"
+                }
             }
         
         # Domain 3: Fintech & Payment Rail Scale (UPI, NPCI, Gateway, Payments)
@@ -278,6 +302,18 @@ Respond in JSON with:
                 },
                 "shot1_prompt": "Cinematic close-up macro glide past dark metallic gateway chassis under rapid traffic surge, pulsing warning amber strobes, dark luxury environment, deep shadows, 8k photorealistic motion",
                 "shot2_prompt": "Cinematic high-angle camera glide over dark luxury enterprise network corridor, glowing royal blue conduits and flowing golden data streams moving with zero friction, obsidian floor reflections, 8k photorealistic motion",
+                "cover_direction": {
+                    "hook_badge": "💳 FINTECH PAYMENT RAILS • HIGH VOLUME",
+                    "main_headline": ["TRAFFIC SPIKES CRIPPLE", "UNOPTIMIZED PAYMENT", "APIS"],
+                    "highlight_words": ["TRAFFIC", "CRIPPLE", "PAYMENT"],
+                    "telemetry_summary": [
+                        ("SETTLEMENT BURST:", "85,000 TPS Surge", "#FFA500"),
+                        ("TIMEOUT RISK:", "Connection Pool 94%", "#FF4D4D"),
+                        ("P99 LATENCY:", "32ms Zero-Drop Mesh", "#00FF66"),
+                    ],
+                    "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
+                    "background_concept": "Metallic fintech gateway chassis under rapid transaction surge with glowing status conduits"
+                }
             }
 
         # Domain 4: General High-Scale Architecture
@@ -314,6 +350,18 @@ Respond in JSON with:
                 },
                 "shot1_prompt": "Cinematic slow macro dolly push into high-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights reflecting on metallic server blades, dark obsidian data center atmosphere, deep shadows, 8k photorealistic motion",
                 "shot2_prompt": "Cinematic smooth forward camera tracking down dark obsidian high-tech server corridor with glowing royal blue fiber-optic channels and radiant golden data light streams flowing in pristine harmony, stabilized cyber infrastructure, 8k photorealistic motion",
+                "cover_direction": {
+                    "hook_badge": "🏛️ ENTERPRISE ARCHITECTURE RADAR",
+                    "main_headline": ["SCALE WITHOUT CRASH:", "HIGH-CONCURRENCY", "RESILIENCE GATE"],
+                    "highlight_words": ["CRASH", "CONCURRENCY", "RESILIENCE"],
+                    "telemetry_summary": [
+                        ("CONCURRENT USERS:", "250,000 Active Sessions", "#FFA500"),
+                        ("RESOURCE STRAIN:", "Memory Saturation 91%", "#FF4D4D"),
+                        ("UPTIME GUARANTEE:", "99.999% Fault-Tolerant", "#00FF66"),
+                    ],
+                    "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
+                    "background_concept": "Imposing enterprise server vault with high-contrast chiaroscuro lighting and glowing cyber channels"
+                }
             }
 
     def direct_multi_shot_narrative(self, news_title: str, summary: str) -> Dict[str, Any]:
