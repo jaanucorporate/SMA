@@ -304,11 +304,11 @@ function renderBufferStyleCard(item, idx, mode) {
     allMedia.push({
       filename: 'video_cover_vertical_9x16.jpg',
       path: 'media/2026-11/video_cover_vertical_9x16.jpg',
-      stream_url: 'https://n.uguu.se/CAjaJdpz.jpg',
+      stream_url: 'https://d.uguu.se/LHOxrHWQ.jpg',
       type: 'image',
-      aspect_label: '🖼️ Catchy Poster (Frame 1)'
+      aspect_label: '🖼️ Visual Hero Poster (Frame 1)'
     });
-    videoFile.thumbnail_url = 'https://n.uguu.se/CAjaJdpz.jpg';
+    videoFile.thumbnail_url = 'https://d.uguu.se/LHOxrHWQ.jpg';
     allMedia.push(videoFile);
   }
   allMedia.push(...imageFiles);
@@ -487,7 +487,7 @@ function renderBufferStyleCard(item, idx, mode) {
                   <div id="${cardId}_medview_${mIdx}" class="w-full ${mIdx === 0 ? 'block' : 'hidden'}">
                     ${m.type === 'video' ? `
                       <div class="w-full bg-black relative">
-                        <video controls preload="metadata" poster="${m.thumbnail_url || 'https://n.uguu.se/CAjaJdpz.jpg'}" class="w-full max-h-[380px] object-contain bg-black">
+                        <video controls preload="metadata" poster="${m.thumbnail_url || 'https://d.uguu.se/LHOxrHWQ.jpg'}" class="w-full max-h-[380px] object-contain bg-black">
                           <source src="${m.stream_url}" type="video/mp4">
                           Your browser does not support HTML5 video playback.
                         </video>
