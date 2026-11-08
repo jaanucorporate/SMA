@@ -25,6 +25,7 @@ from social_publisher import BufferPublisher
 from trend_listener import IndianDevTrendListener
 from hook_engine import HookEngine
 from app.services.storyteller_agent import storyteller_agent
+from app.services.film_watcher_agent import film_watcher_agent
 
 # Force UTF-8 on Windows
 if hasattr(sys.stdout, "reconfigure"):
@@ -139,19 +140,63 @@ class DailyPipelineService:
         print(f"[DailyPipeline] Narrative Logline: {scene_direction.get('narrative_logline')}")
         print(f"[DailyPipeline] Storyteller Director Prompt: \"{ltx_prompt}\"")
 
-        # Step 4: Generate 3D Video Clip with Open-Source LTX-Video
-        print("[DailyPipeline] Step 4: Calling LTX-Video for AI video generation...")
-        try:
-            ai_clip_path = ltx_video_service.generate_video_clip(
-                prompt=ltx_prompt,
-                duration_sec=2.0,
-                height=704,
-                width=512,
+        # Step 4: Closed-Loop AI Video Generation with Film Watcher AI QA
+        print("[DailyPipeline] Step 4: Closed-Loop AI Video Generation with Film Watcher QA...")
+        max_attempts = 2
+        attempt = 1
+        active_prompt = ltx_prompt
+        best_clip_path = None
+        best_scorecard = None
+
+        while attempt <= max_attempts:
+            print(f"[DailyPipeline] --- Generating Cut #{attempt} ---")
+            try:
+                clip_path = ltx_video_service.generate_video_clip(
+                    prompt=active_prompt,
+                    duration_sec=2.0,
+                    height=704,
+                    width=512,
+                )
+                print(f"[DailyPipeline] LTX Cut #{attempt} generated: {clip_path}")
+            except Exception as e:
+                print(f"[DailyPipeline] LTX generation error: {e}. Using visual motion engine fallback.")
+                clip_path = None
+
+            if not clip_path or not clip_path.exists():
+                break
+
+            # Watcher AI Critique
+            scorecard = film_watcher_agent.critique_video(
+                video_path=clip_path,
+                news_title=news_title,
+                news_summary=news_summary,
+                director_prompt=active_prompt,
             )
-            print(f"[DailyPipeline] LTX-Video clip generated at: {ai_clip_path}")
-        except Exception as e:
-            print(f"[DailyPipeline] LTX generation error: {e}. Using visual motion engine fallback.")
-            ai_clip_path = None
+
+            score = scorecard.get("overall_score", 0.0)
+            verdict = scorecard.get("verdict", "REVISE")
+            print(f"[DailyPipeline] Film Watcher Score: {score}/100 | Verdict: {verdict} ({scorecard.get('cinematic_grade')})")
+
+            best_clip_path = clip_path
+            best_scorecard = scorecard
+
+            if verdict == "APPROVED" or attempt >= max_attempts:
+                break
+
+            # Need revision: trigger Storyteller Director to rewrite prompt
+            corrections = scorecard.get("directorial_corrections") or "Deepen spatial depth and enhance chiaroscuro contrast."
+            print(f"[DailyPipeline] Watcher AI requested corrections: \"{corrections}\"")
+            refined_direction = storyteller_agent.refine_prompt_with_critique(
+                original_prompt=active_prompt,
+                news_title=news_title,
+                summary=news_summary,
+                directorial_corrections=corrections,
+            )
+            active_prompt = refined_direction.get("director_prompt")
+            print(f"[DailyPipeline] Revised Director Prompt for Cut #{attempt + 1}: \"{active_prompt}\"")
+            attempt += 1
+
+        ai_clip_path = best_clip_path
 
         # Step 5: Composite Final 9:16 Vertical Motion Reel
         print("[DailyPipeline] Step 5: Compositing 9:16 vertical motion reel with typography and audio...")
@@ -224,6 +269,7 @@ class DailyPipelineService:
             "news_url": news_url,
             "ltx_prompt": ltx_prompt,
             "narrative_logline": scene_direction.get("narrative_logline"),
+            "film_scorecard": best_scorecard,
             "director_notes": scene_direction.get("director_notes"),
             "top_hook": top_hook_item,
             "ai_clip_path": str(ai_clip_path) if ai_clip_path else None,

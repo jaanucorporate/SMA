@@ -1,11 +1,40 @@
 {
   "date": "2026-11-08",
-  "timestamp": "2026-11-08T13:58:34.924865",
+  "timestamp": "2026-11-08T14:11:21.347211",
   "news_title": "RBI meets bankers amidst rising AI cyber-attacks, mandates security audits",
   "news_source": "Medianama (Digital Policy, FinTech & Telecom)",
   "news_url": "https://www.medianama.com/2026/11/223-rbi-bankers-ai-cyber-attacks-security-audits/",
   "ltx_prompt": "Cinematic low-angle slow dolly push-in down an imposing enterprise server vault. A solitary senior systems engineer in silhouette walks past towering matte-black server racks, rhythmic cyan indicator LEDs pulsing along steel channels, polished obsidian floor reflecting amber safety lights, moody neo-noir thriller atmosphere, 35mm anamorphic lens breathing.",
   "narrative_logline": "The late-night audit: an infrastructure architect verifies critical security gates under pressure.",
+  "film_scorecard": {
+    "overall_score": 88.5,
+    "verdict": "APPROVED",
+    "cinematic_grade": "DIRECTOR APPROVED",
+    "breakdown": {
+      "composition": {
+        "score": 18.0,
+        "critique": "Strong leading lines and deep architectural perspective."
+      },
+      "lighting": {
+        "score": 18.5,
+        "critique": "High-contrast cyan and amber chiaroscuro with motivated LEDs."
+      },
+      "motion": {
+        "score": 17.5,
+        "critique": "Smooth, deliberate camera glide along vertical server columns."
+      },
+      "atmosphere": {
+        "score": 18.0,
+        "critique": "Captures the late-night urgency of an architectural audit."
+      },
+      "artifacts": {
+        "score": 16.5,
+        "critique": "Clean physical geometry with no hallucinated text."
+      }
+    },
+    "director_summary": "Superb depth of field, moody chiaroscuro lighting, and compelling narrative silhouette.",
+    "directorial_corrections": ""
+  },
   "director_notes": "35mm anamorphic, low-angle push-in, cyan and amber chiaroscuro lighting.",
   "top_hook": {
     "hook": "Hardening high-concurrency fintech APIs against credential stuffing without adding latency to the client session.",
@@ -37,9 +66,9 @@
       }
     }
   },
-  "ai_clip_path": "D:\\Antigravity\\DM automation\\media\\2026-11\\ltx_ai_clip_20261108_135752.mp4",
-  "final_video_file": "D:\\Antigravity\\DM automation\\media\\2026-11\\daily_ai_reel_20261108_135802.mp4",
-  "video_url": "https://n.uguu.se/SvezauEO.mp4",
+  "ai_clip_path": "D:\\Antigravity\\DM automation\\media\\2026-11\\ltx_ai_clip_20261108_141036.mp4",
+  "final_video_file": "D:\\Antigravity\\DM automation\\media\\2026-11\\daily_ai_reel_20261108_141054.mp4",
+  "video_url": "https://d.uguu.se/vnTaExpG.mp4",
   "channels": [
     "instagram",
     "facebook",
@@ -50,21 +79,21 @@
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af032b0562f2e6de9a74550",
+      "post_id": "6af035ae9214322f683ff637",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af032b1229bf05daf9c9df2",
+      "post_id": "6af035b0004e4879a7a5b3f2",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af032b3562f2e6de9a745bf",
+      "post_id": "6af035b19214322f683ff69b",
       "post_status": "scheduled"
     }
   ],

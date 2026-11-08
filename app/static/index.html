@@ -220,6 +220,45 @@
             </div>
           </div>
 
+          <!-- Film Critic Watcher AI Scorecard Banner -->
+          <div id="filmCriticBanner" class="mb-6 p-4 rounded-xl bg-slate-900/90 border border-purple-500/30">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-400 flex items-center space-x-1">
+                  <i data-lucide="clapperboard" class="w-4 h-4"></i>
+                  <span>Watcher AI • Cinematography QA</span>
+                </span>
+                <span id="criticVerdictBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-700/50">88.5/100 • DIRECTOR APPROVED</span>
+              </div>
+              <div id="criticSummaryText" class="text-xs text-slate-300 italic truncate max-w-xl">
+                "Superb depth of field, moody chiaroscuro lighting, and compelling narrative silhouette."
+              </div>
+            </div>
+            <!-- Dimension Breakdown Badges -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-slate-800 text-[11px]">
+              <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                <div class="text-slate-400">Composition</div>
+                <div id="scoreComposition" class="font-bold text-blue-400">18.0 / 20</div>
+              </div>
+              <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                <div class="text-slate-400">Lighting Contrast</div>
+                <div id="scoreLighting" class="font-bold text-amber-400">18.5 / 20</div>
+              </div>
+              <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                <div class="text-slate-400">Camera Motion</div>
+                <div id="scoreMotion" class="font-bold text-purple-400">17.5 / 20</div>
+              </div>
+              <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                <div class="text-slate-400">Atmosphere</div>
+                <div id="scoreAtmosphere" class="font-bold text-emerald-400">18.0 / 20</div>
+              </div>
+              <div class="bg-slate-950/60 p-2 rounded-lg border border-slate-800/80">
+                <div class="text-slate-400">Zero Artifacts</div>
+                <div id="scoreArtifacts" class="font-bold text-cyan-400">16.5 / 20</div>
+              </div>
+            </div>
+          </div>
+
           <div id="queueContainer" class="space-y-6">
             <!-- Dynamic Queue Cards Rendered Here -->
           </div>

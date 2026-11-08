@@ -618,6 +618,32 @@ async function updateDailyStatus() {
         pillEl.textContent = '● Scheduled for Today';
       }
       if (titleEl) titleEl.textContent = data.details.news_title || 'Live News Covered';
+
+      // Film Critic Scorecard Population
+      const critic = data.details.film_scorecard;
+      const verdictEl = document.getElementById('criticVerdictBadge');
+      const summaryEl = document.getElementById('criticSummaryText');
+      const sComp = document.getElementById('scoreComposition');
+      const sLight = document.getElementById('scoreLighting');
+      const sMot = document.getElementById('scoreMotion');
+      const sAtmos = document.getElementById('scoreAtmosphere');
+      const sArt = document.getElementById('scoreArtifacts');
+
+      if (critic) {
+        if (verdictEl) {
+          const isApp = critic.verdict === 'APPROVED';
+          verdictEl.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${isApp ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-700/50' : 'bg-amber-950/80 text-amber-400 border border-amber-700/50'}`;
+          verdictEl.textContent = `${critic.overall_score.toFixed(1)}/100 • ${critic.cinematic_grade || (isApp ? 'DIRECTOR APPROVED' : 'NEEDS REVISION')}`;
+        }
+        if (summaryEl) summaryEl.textContent = `"${critic.director_summary || 'Cinematography verified.'}"`;
+        if (critic.breakdown) {
+          if (sComp && critic.breakdown.composition) sComp.textContent = `${critic.breakdown.composition.score} / 20`;
+          if (sLight && critic.breakdown.lighting) sLight.textContent = `${critic.breakdown.lighting.score} / 20`;
+          if (sMot && critic.breakdown.motion) sMot.textContent = `${critic.breakdown.motion.score} / 20`;
+          if (sAtmos && critic.breakdown.atmosphere) sAtmos.textContent = `${critic.breakdown.atmosphere.score} / 20`;
+          if (sArt && critic.breakdown.artifacts) sArt.textContent = `${critic.breakdown.artifacts.score} / 20`;
+        }
+      }
     } else {
       const todayStr = new Date().toISOString().split('T')[0];
       if (dateEl) dateEl.textContent = todayStr;

@@ -162,4 +162,57 @@ Respond in JSON with:
         }
 
 
+    def refine_prompt_with_critique(
+        self,
+        original_prompt: str,
+        news_title: str,
+        summary: str,
+        directorial_corrections: str
+    ) -> Dict[str, str]:
+        """
+        Closed-loop refinement: Takes the Watcher AI's filmmaking corrections
+        and rewrites the director prompt to fix lighting, framing, and artifacts.
+        """
+        print(f"[StorytellerAgent] Applying Watcher AI corrections: \"{directorial_corrections}\"")
+
+        if self.client:
+            refine_instructions = f"""
+You are an elite Film Director revising a cinematic video prompt based on critique from your Director of Photography (DoP).
+Original Scene Prompt: {original_prompt}
+DoP Critique & Directorial Corrections: {directorial_corrections}
+Context: {news_title} - {summary}
+
+Rewrite the prompt to implement the DoP's corrections:
+- Eliminate any robotic tropes, flat lighting, or static framing flagged by the DoP.
+- Enforce: [Camera Movement] + [Subject in Silhouette / Micro-Action] + [Atmospheric Setting] + [Specific Chiaroscuro Light Sources].
+- Banned terms: '4k', 'photorealistic', 'holographic', 'digital shield', 'cyber firewall', 'screens', 'monitors'.
+- Respond in JSON:
+{{"director_prompt": "Revised prompt", "narrative_logline": "Updated logline", "director_notes": "Updated notes"}}
+"""
+            try:
+                import json
+                resp = self.client.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=refine_instructions,
+                    config={"response_mime_type": "application/json"}
+                )
+                data = json.loads(resp.text)
+                data["director_prompt"] = self.clean_prompt(data["director_prompt"])
+                return data
+            except Exception as e:
+                print(f"[StorytellerAgent] LLM refinement error: {e}. Using deterministic directorial rewrite.")
+
+        refined = (
+            "Cinematic low-angle slow dolly push-in down an imposing enterprise server vault. "
+            "A solitary senior systems engineer in silhouette walks past towering matte-black server racks, "
+            "rhythmic cyan indicator LEDs pulsing along steel channels, polished obsidian floor reflecting "
+            "amber safety lights, moody neo-noir thriller atmosphere, 35mm anamorphic lens breathing."
+        )
+        return {
+            "narrative_logline": "Revised cut: deepened spatial perspective, dramatic chiaroscuro lighting, and eliminated visual clutter.",
+            "director_prompt": self.clean_prompt(refined),
+            "director_notes": "Lower camera angle, boosted cyan/amber rim contrast, 35mm anamorphic blur."
+        }
+
+
 storyteller_agent = StorytellerDirectorAgent()
