@@ -33,10 +33,7 @@ class LtxVideoService:
             from gradio_client import Client
             hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGING_FACE_HUB_TOKEN")
             print(f"[LtxVideoService] Initializing Gradio Client for {self.space_id}...")
-            if hf_token:
-                self._client = Client(self.space_id, headers={"Authorization": f"Bearer {hf_token}"})
-            else:
-                self._client = Client(self.space_id)
+            self._client = Client(self.space_id, token=hf_token)
         return self._client
 
     def generate_video_clip(

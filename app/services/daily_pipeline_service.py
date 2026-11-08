@@ -24,6 +24,7 @@ from media_uploader import MediaUploader
 from social_publisher import BufferPublisher
 from trend_listener import IndianDevTrendListener
 from hook_engine import HookEngine
+from app.services.storyteller_agent import storyteller_agent
 
 # Force UTF-8 on Windows
 if hasattr(sys.stdout, "reconfigure"):
@@ -39,15 +40,15 @@ def craft_ltx_prompt_for_news(news_title: str, summary: str) -> str:
     text_lower = (news_title + " " + summary).lower()
 
     if any(k in text_lower for k in ["security", "audit", "cyber", "rbi", "attack", "cert-in", "breach"]):
-        return "Cinematic slow 3D camera pan through a high-security cyber operations center with glowing royal blue and gold holographic firewalls, digital security shields, 4k photorealistic"
+        return "Cinematic slow 3D camera glide down an infinite high-security cyber server vault with glowing royal blue illuminated server racks, cascading golden data light streams, deep volumetric reflections, dark luxury obsidian atmosphere, 8k photorealistic"
     elif any(k in text_lower for k in ["data centre", "datacenter", "cloud", "server", "infra", "gpu", "ai"]):
-        return "Cinematic 3D camera glide down a futuristic data center aisle with glowing blue server racks and gold data streams, deep volumetric lighting, 8k photorealistic"
+        return "Cinematic 3D camera glide through a futuristic dark high-density cloud compute vault with glowing royal blue chassis and golden fiber optic light channels, deep volumetric lighting, 8k photorealistic"
     elif any(k in text_lower for k in ["upi", "payment", "fintech", "bank", "transaction", "checkout"]):
-        return "Cinematic 3D camera orbital movement around a glowing modern tablet showing digital transactions and golden particle trails, dark luxury navy background"
+        return "Cinematic slow 3D camera pan over an abstract dark luxury financial network grid with flowing golden data rivers and glowing blue transaction conduits, volumetric lighting, 8k photorealistic"
     elif any(k in text_lower for k in ["ecommerce", "d2c", "lead", "revenue", "conversion"]):
-        return "Cinematic slow 3D camera glide around a glowing modern tablet displaying clean digital growth charts and luxury gold bokeh lighting, dark background, 8k photorealistic"
+        return "Cinematic slow 3D camera orbital movement around a glowing abstract geometric growth pillar with golden light pulses and royal blue atmospheric mist, dark luxury background, 8k photorealistic"
     else:
-        return "Cinematic 3D camera pan across glowing royal blue cyber server room with holographic data visualization, high tech, luxury corporate, 4k photorealistic"
+        return "Cinematic slow 3D camera glide down an infinite futuristic high-tech server corridor with glowing royal blue LED server towers, golden data light beams, dark luxury obsidian floor, 8k photorealistic"
 
 
 class DailyPipelineService:
@@ -131,10 +132,12 @@ class DailyPipelineService:
         }
         hook_headline = top_hook_item.get("hook", news_title)
 
-        # Step 3: Synthesize Visual Prompt for LTX-Video
-        print("[DailyPipeline] Step 3: Crafting visual prompt for open-source LTX-Video...")
-        ltx_prompt = craft_ltx_prompt_for_news(news_title, news_summary)
-        print(f"[DailyPipeline] LTX Prompt: \"{ltx_prompt}\"")
+        # Step 3: Storyteller Director AI Crafts Cinematic Scene
+        print("[DailyPipeline] Step 3: Storyteller Director AI crafting cinematic narrative scene...")
+        scene_direction = storyteller_agent.direct_scene(news_title, news_summary)
+        ltx_prompt = scene_direction.get("director_prompt")
+        print(f"[DailyPipeline] Narrative Logline: {scene_direction.get('narrative_logline')}")
+        print(f"[DailyPipeline] Storyteller Director Prompt: \"{ltx_prompt}\"")
 
         # Step 4: Generate 3D Video Clip with Open-Source LTX-Video
         print("[DailyPipeline] Step 4: Calling LTX-Video for AI video generation...")
@@ -220,6 +223,8 @@ class DailyPipelineService:
             "news_source": news_source,
             "news_url": news_url,
             "ltx_prompt": ltx_prompt,
+            "narrative_logline": scene_direction.get("narrative_logline"),
+            "director_notes": scene_direction.get("director_notes"),
             "top_hook": top_hook_item,
             "ai_clip_path": str(ai_clip_path) if ai_clip_path else None,
             "final_video_file": str(final_video_path),
