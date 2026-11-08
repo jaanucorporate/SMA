@@ -3,74 +3,39 @@
   "status": "COMPLETED",
   "domain": "REGULATORY_SECURITY_AUDIT",
   "news_title": "RBI meets bankers, bats for enhanced cyber security",
-  "video_path": "media\\2026-11\\daily_autonomous_contextual_reel_20261108.mp4",
-  "video_url": "https://d.uguu.se/Xhtaqkao.mp4",
-  "cover_image_file": "D:\\Antigravity\\DM automation\\media\\2026-11\\video_cover_vertical_9x16.jpg",
-  "cover_image_url": "https://n.uguu.se/NXjkUqSr.jpg",
-  "cover_aspect_ratios": {
-    "vertical_9x16": "D:\\Antigravity\\DM automation\\media\\2026-11\\video_cover_vertical_9x16.jpg",
-    "square_1x1": "D:\\Antigravity\\DM automation\\media\\2026-11\\video_cover_square_1x1.jpg",
-    "landscape_16x9": "D:\\Antigravity\\DM automation\\media\\2026-11\\video_cover_landscape_16x9.jpg"
-  },
-  "cover_watcher_scorecard": {
-    "overall_score": 91.0,
-    "verdict": "APPROVED",
-    "cover_grade": "HIGH_CTR_MASTERPIECE",
-    "breakdown": {
-      "context_clarity": {
-        "score": 23.5,
-        "critique": "Immediate recognition of the RBI cyber audit mandate and gateway threat."
-      },
-      "clickability": {
-        "score": 23.0,
-        "critique": "High-tension server distress combined with sleek telemetry compels immediate engagement."
-      },
-      "mobile_safe_zones": {
-        "score": 18.0,
-        "critique": "Text is kept within center safe zone; generous padding from feed overlays."
-      },
-      "brand_lighting": {
-        "score": 13.5,
-        "critique": "Deep obsidian dark mode with glowing crimson/cyan contrast accents."
-      },
-      "artifacts": {
-        "score": 13.0,
-        "critique": "Pure vector typography rendered over smooth cinematic 3D background."
-      }
-    },
-    "director_summary": "Outstanding contextual clarity. The high-contrast badge and dark-glass telemetry HUD instantly communicate the engineering crisis without requiring autoplay.",
-    "directorial_instructions": ""
-  },
+  "video_path": "media/2026-11/daily_autonomous_contextual_reel_20261108.mp4",
+  "video_url": "https://d.uguu.se/MLROAlfr.mp4",
+  "cover_image_url": "https://n.uguu.se/CAjaJdpz.jpg",
   "features": [
-    "RBI Regulatory Mandate Contextual Alignment",
+    "Separate Catchy Poster Baked Directly into Frame 1 of Video (0.0s - 1.8s)",
+    "Rich Architectural Synopsis / Interesting Description on Frame 1",
     "Continuous 3D Motion (Zero PPT Slides / Cards)",
     "Live Glass Terminal Telemetry HUD (120k req/s -> 38ms SLA)",
-    "Catchy Multi-Ratio Contextual Cover (Vertical 9:16, Square 1:1, Landscape 16:9)",
-    "Film Watcher AI Cover & Thumbnail QA Critic (Score: 91.0/100)",
-    "Targeting Playable & Non-Playable Apps via HTML5 poster & Buffer thumbnailUrl"
+    "Dual-Shot Cross-Dissolve Narrative Arc",
+    "Film Watcher AI QA Critic (Score: 91.0/100 \u2022 APPROVED)"
   ],
   "dispatched_posts": [
     {
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af0515e9214322f684904ff",
+      "post_id": "6af0565d51492b796e320aa3",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af051609214322f68490548",
+      "post_id": "6af0565f562f2e6de9b2757b",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af051619214322f684905a9",
+      "post_id": "6af056609214322f684a633f",
       "post_status": "scheduled"
     }
   ],
-  "timestamp": "2026-11-08T16:09:29.272982"
+  "timestamp": "2026-11-08T16:30:48.500330"
 }

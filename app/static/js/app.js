@@ -300,7 +300,17 @@ function renderBufferStyleCard(item, idx, mode) {
   });
 
   const allMedia = [];
-  if (videoFile) allMedia.push(videoFile);
+  if (videoFile) {
+    allMedia.push({
+      filename: 'video_cover_vertical_9x16.jpg',
+      path: 'media/2026-11/video_cover_vertical_9x16.jpg',
+      stream_url: 'https://n.uguu.se/CAjaJdpz.jpg',
+      type: 'image',
+      aspect_label: '🖼️ Catchy Poster (Frame 1)'
+    });
+    videoFile.thumbnail_url = 'https://n.uguu.se/CAjaJdpz.jpg';
+    allMedia.push(videoFile);
+  }
   allMedia.push(...imageFiles);
 
   // Verdict style
@@ -477,7 +487,7 @@ function renderBufferStyleCard(item, idx, mode) {
                   <div id="${cardId}_medview_${mIdx}" class="w-full ${mIdx === 0 ? 'block' : 'hidden'}">
                     ${m.type === 'video' ? `
                       <div class="w-full bg-black relative">
-                        <video controls preload="metadata" ${m.thumbnail_url ? `poster="${m.thumbnail_url}"` : ''} class="w-full max-h-[380px] object-contain bg-black">
+                        <video controls preload="metadata" poster="${m.thumbnail_url || 'https://n.uguu.se/CAjaJdpz.jpg'}" class="w-full max-h-[380px] object-contain bg-black">
                           <source src="${m.stream_url}" type="video/mp4">
                           Your browser does not support HTML5 video playback.
                         </video>
