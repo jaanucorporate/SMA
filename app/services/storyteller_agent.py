@@ -2,15 +2,23 @@
 Storyteller Director AI Agent for Cinematic AI Video Generation.
 Transforms raw tech news into emotionally compelling, film-directed scene prompts:
 - Formulates scenes like a cinematic director, not a robot
-- Emphasizes human stakes, physical environment, camera motion, and lighting
+- Emphasizes architectural tension, physical environment, camera motion, and lighting
 - BANS cliché AI buzzwords (4k, photorealistic, holographic firewalls, digital shields, monitors/screens)
-- Directly outputs optimized single-intent prompts for LTX-Video diffusion
+- STRICT BANS on humanoid walking/running character prompts (eliminating AI locomotion/gait glitches)
+- 6-Archetype Visual Motion Engine:
+  1. CYBER_LOCKDOWN (Vault pressure doors, pneumatic steam, crimson warning beacons)
+  2. SILICON_HARDWARE (Macro semiconductor die, copper interconnects, cryogenic liquid flow)
+  3. FINANCIAL_CONDUIT (High-frequency settlement conduits, royal blue & gold transaction streams)
+  4. ORBITAL_MESH (Distributed cloud topology, multi-region failover arcs, satellite downlinks)
+  5. FIBER_PHOTONIC (Glass fiber bundle cascades, optical cross-connect laser switching)
+  6. HIGH_SPEED_RACK_DOLLY (Aggressive low-angle Dutch-angle tracking across matte server arrays)
 """
 
 import os
 import sys
 import re
-from typing import Dict, Any, Optional
+import json
+from typing import Dict, Any, Optional, List, Tuple
 
 # Force UTF-8 on Windows
 if hasattr(sys.stdout, "reconfigure"):
@@ -24,6 +32,12 @@ BANNED_ROBOTIC_TERMS = [
     "holographic firewall", "digital shield", "cyber shield", "hologram", "holographic",
     "futuristic tablet", "tablet displaying", "computer screen", "monitor wall",
     "dashboard", "operations center", "cctv wall", "glowing particle trail", "binary code"
+]
+
+# Strict ban on human walking/running locomotion to protect against AI gait/biomechanical glitches
+BANNED_LOCOMOTION_TERMS = [
+    "man walks", "engineer walks", "person walks", "silhouette walks", "walking down",
+    "running down", "strolls down", "man running", "engineer running", "character walks"
 ]
 
 
@@ -40,44 +54,126 @@ class StorytellerDirectorAgent:
                 print(f"[StorytellerAgent] Note: Gemini SDK init skipped ({e}). Using director storyboard engine.")
 
     def clean_prompt(self, prompt: str) -> str:
-        """Strips robotic buzzwords and ensures pure cinematic director formatting."""
+        """Strips robotic buzzwords and bans awkward human locomotion terms."""
         cleaned = prompt
         for term in BANNED_ROBOTIC_TERMS:
             pattern = re.compile(re.escape(term), re.IGNORECASE)
             cleaned = pattern.sub("", cleaned)
+        for term in BANNED_LOCOMOTION_TERMS:
+            pattern = re.compile(re.escape(term), re.IGNORECASE)
+            cleaned = pattern.sub("camera tracks past", cleaned)
         # Clean extra spaces and punctuation
         cleaned = re.sub(r"\s+", " ", cleaned).strip()
         cleaned = re.sub(r",\s*,", ",", cleaned).strip(", ")
         return cleaned
 
-    def direct_scene_with_gemini(self, news_title: str, summary: str) -> Optional[Dict[str, str]]:
-        """Uses Gemini as an elite cinematographer to write a narrative scene prompt."""
+    def detect_archetype(self, title: str, summary: str) -> str:
+        """Categorizes tech news into one of 6 distinct visual archetypes."""
+        text = (title + " " + summary).lower()
+        if any(k in text for k in ["upi", "payment", "fintech", "settlement", "transaction", "checkout", "wallet", "banking rail"]):
+            return "FINANCIAL_CONDUIT"
+        elif any(k in text for k in ["audit", "cyber", "security", "rbi", "attack", "breach", "ransomware", "hack", "cert-in", "zero-day"]):
+            return "CYBER_LOCKDOWN"
+        elif any(k in text for k in ["chip", "semiconductor", "gpu", "wafer", "nvidia", "tsmc", "transistor", "processor", "hardware", "quantum"]):
+            return "SILICON_HARDWARE"
+        elif any(k in text for k in ["database", "postgres", "sql", "redis", "concurrency", "backend", "monolith", "memory load"]):
+            return "HIGH_SPEED_RACK_DOLLY"
+        elif any(k in text for k in ["cloud", "aws", "azure", "gcp", "multi-region", "kubernetes", "failover", "disaster recovery", "mesh", "cluster"]):
+            return "ORBITAL_MESH"
+        elif any(k in text for k in ["telecom", "5g", "fiber", "bandwidth", "throughput", "cable", "submarine", "optical"]):
+            return "FIBER_PHOTONIC"
+        else:
+            return "HIGH_SPEED_RACK_DOLLY"
+
+    def extract_incident_entities(self, title: str, summary: str) -> Dict[str, str]:
+        """Extracts concrete entities, organizations, and numbers from news copy."""
+        full_text = f"{title} {summary}"
+        
+        # Detect primary entity
+        entity = "ENTERPRISE ARCHITECTURE"
+        for candidate in ["RBI", "SEBI", "NPCI", "CERT-In", "HDFC", "SBI", "AWS", "Google Cloud", "Microsoft Azure", "Nvidia", "Jaanucorp"]:
+            if re.search(r"\b" + re.escape(candidate) + r"\b", full_text, re.IGNORECASE):
+                entity = candidate
+                break
+
+        # Detect scale metric or supply realistic enterprise telemetry
+        metrics = re.findall(r"\b(\d+[\d,]*\s*(?:req/sec|tps|billion|million|tbps|gbps|ms|%|cr))\b", full_text, re.IGNORECASE)
+        metric_str = metrics[0] if metrics else "120,000 req/sec"
+
+        return {
+            "entity": entity,
+            "metric": metric_str
+        }
+
+    def direct_autonomous_contextual_package_with_gemini(self, news_title: str, summary: str) -> Optional[Dict[str, Any]]:
+        """Uses Gemini to synthesize a 100% bespoke, non-repeating story package."""
         if not self.client:
             return None
 
         prompt_instructions = f"""
-You are an elite Hollywood Film Director and Director of Photography crafting a short 2-3 second cinematic video scene for an open-source video diffusion model (LTX-Video).
-The scene is inspired by this tech news topic:
+You are an elite Hollywood Film Director and Senior Enterprise Cloud Architect for Jaanucorp.
+Synthesize a completely unique, bespoke visual story package for this news story:
 Title: {news_title}
 Context: {summary}
 
-Your task:
-1. Identify the core HUMAN CONFLICT or ARCHITECTURAL STAKES (e.g. late-night security audit, high-traffic surge, financial resilience, cloud failover).
-2. Frame a physical cinematic scene using the 4-part Director Formula:
-   [Shot Type & Camera Movement] + [Subject & Subtle Micro-Action] + [Environment & Real Physical Textures] + [Concrete Lighting Sources & Color Contrast].
+Choose ONE of these 6 visual archetypes:
+['CYBER_LOCKDOWN', 'SILICON_HARDWARE', 'FINANCIAL_CONDUIT', 'ORBITAL_MESH', 'FIBER_PHOTONIC', 'HIGH_SPEED_RACK_DOLLY']
 
 STRICT RULES:
-- ZERO ROBOTIC BUZZWORDS: Never use '4k', 'photorealistic', 'holographic', 'digital shield', 'cyber firewall', 'screens with charts', 'tablets', or 'monitors'.
-- SINGLE CONTINUOUS MOVEMENT: Specify exactly one camera movement (e.g., 'Low-angle slow tracking push-in', 'Steady tracking dolly forward', 'Slow crane downward').
-- REALISTIC TEXTURES: Describe physical materials (matte steel, brushed aluminum, dark obsidian, polished concrete, glass, anamorphic lens flares).
-- COLOR PALETTE: Dark luxury atmosphere with Jaanucorp colors (deep royal blue, navy obsidian, accents of warm golden amber).
-- Length: Exactly 1 powerful descriptive paragraph (30-45 words).
+1. ZERO HUMANOID WALKING/RUNNING: Never prompt characters walking or running (avoids AI gait glitches). Enforce physical architectural, optical, or microscopic camera tracking.
+2. MOTIVATED LIGHTING: Use Jaanucorp palette (obsidian dark, royal blue #00E5FF, warm amber #FFD700, crimson warning #FF4D4D).
+3. 2-SHOT NARRATIVE ARC:
+   - Shot 1 (The Threat/Strain): High-tension physical manifestation of the incident (overload, heat, flashing warnings, pressure).
+   - Shot 2 (The Resolution): Serene, stabilized high-concurrency architecture operating with zero latency.
+4. PICTURE-FIRST HERO COVER: Frame 1 visual concept must depict the crisis visually with high drama and MINIMAL text.
 
-Respond in JSON with:
+Respond STRICTLY in valid JSON matching this schema:
 {{
-  "narrative_logline": "1-sentence description of the story beat",
-  "director_prompt": "The exact cinematic prompt for video diffusion",
-  "director_notes": "Camera, lens, and lighting notes"
+  "domain": "string (e.g. REGULATORY_SECURITY_AUDIT, CLOUD_INFRASTRUCTURE, FINTECH_HIGH_CONCURRENCY)",
+  "archetype": "string (one of the 6 archetypes)",
+  "editorial_badge_phase1": "string (e.g. '🔴 RBI REGULATORY MANDATE • MUMBAI')",
+  "editorial_badge_phase2": "string",
+  "editorial_badge_phase3": "string",
+  "editorial_badge_phase4": "string",
+  "phase1_headline": ["Headline line 1", "Headline line 2", "Headline line 3"],
+  "phase2_headline": ["Phase 2 line 1", "Phase 2 line 2", "Phase 2 line 3"],
+  "phase3_headline": ["Phase 3 line 1", "Phase 3 line 2"],
+  "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
+  "terminal_threat": {{
+    "header": "string",
+    "badge": "string",
+    "badge_color": "#FF4D4D",
+    "lines": [
+      ["METRIC 1:", "Value 1", "#FF4D4D"],
+      ["METRIC 2:", "Value 2", "#FFA500"],
+      ["METRIC 3:", "Value 3", "#FF4D4D"]
+    ]
+  }},
+  "terminal_resolution": {{
+    "header": "string",
+    "badge": "string",
+    "badge_color": "#00E5FF",
+    "lines": [
+      ["PROXY GATEWAY:", "Jaanucorp Hardened Edge", "#00E5FF"],
+      ["FILTER LATENCY:", "Sub-120ms SLA", "#00FF66"],
+      ["STATUS:", "100% Compliant", "#00FF66"]
+    ]
+  }},
+  "shot1_prompt": "Cinematic 2s prompt for Shot 1 (NO walking humans, pure camera tracking)",
+  "shot2_prompt": "Cinematic 2s prompt for Shot 2 (NO walking humans, pure camera tracking)",
+  "cover_direction": {{
+    "hook_badge": "string",
+    "main_headline": ["HEADLINE 1", "HEADLINE 2", "HEADLINE 3"],
+    "highlight_words": ["WORD1", "WORD2"],
+    "telemetry_summary": [
+      ["LABEL 1:", "VALUE 1", "#FF4D4D"],
+      ["LABEL 2:", "VALUE 2", "#FFA500"],
+      ["LABEL 3:", "VALUE 3", "#00FF66"]
+    ],
+    "interesting_description": "2-sentence punchy summary of the crisis and hardened edge survival.",
+    "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
+    "background_concept": "Visual description of the dramatic physical environment"
+  }}
 }}
 """
         try:
@@ -86,336 +182,198 @@ Respond in JSON with:
                 contents=prompt_instructions,
                 config={"response_mime_type": "application/json"}
             )
-            import json
             data = json.loads(resp.text)
-            data["director_prompt"] = self.clean_prompt(data["director_prompt"])
+            data["shot1_prompt"] = self.clean_prompt(data.get("shot1_prompt", ""))
+            data["shot2_prompt"] = self.clean_prompt(data.get("shot2_prompt", ""))
+            # Ensure tuples for telemetry
+            if "terminal_threat" in data and "lines" in data["terminal_threat"]:
+                data["terminal_threat"]["lines"] = [tuple(line) for line in data["terminal_threat"]["lines"]]
+            if "terminal_resolution" in data and "lines" in data["terminal_resolution"]:
+                data["terminal_resolution"]["lines"] = [tuple(line) for line in data["terminal_resolution"]["lines"]]
+            if "cover_direction" in data and "telemetry_summary" in data["cover_direction"]:
+                data["cover_direction"]["telemetry_summary"] = [tuple(line) for line in data["cover_direction"]["telemetry_summary"]]
             return data
         except Exception as e:
-            print(f"[StorytellerAgent] Gemini generation error: {e}. Falling back to director storyboard.")
+            print(f"[StorytellerAgent] Gemini synthesis error: {e}. Falling back to dynamic multi-archetype engine.")
             return None
-
-    def direct_scene(self, news_title: str, summary: str) -> Dict[str, str]:
-        """
-        Directs a cinematic scene for the given news story.
-        Tries LLM Storyteller Director first; falls back to curated cinematography formulas.
-        """
-        gemini_result = self.direct_scene_with_gemini(news_title, summary)
-        if gemini_result:
-            return gemini_result
-
-        # Curated Cinematography Storyboard Library
-        text_lower = (news_title + " " + summary).lower()
-
-        if any(k in text_lower for k in ["security", "audit", "cyber", "rbi", "attack", "cert-in", "breach"]):
-            logline = "The late-night audit: an infrastructure architect verifies critical security gates under pressure."
-            director_prompt = (
-                "Cinematic low-angle slow dolly push-in down an imposing enterprise server vault. "
-                "A solitary senior systems engineer in silhouette walks past towering matte-black server racks, "
-                "rhythmic cyan indicator LEDs pulsing along steel channels, polished obsidian floor reflecting "
-                "amber safety lights, moody neo-noir thriller atmosphere, 35mm anamorphic lens breathing."
-            )
-            notes = "35mm anamorphic, low-angle push-in, cyan and amber chiaroscuro lighting."
-
-        elif any(k in text_lower for k in ["data centre", "datacenter", "cloud", "server", "infra", "gpu", "ai"]):
-            logline = "Inside the core: high-density compute infrastructure humming under massive concurrent load."
-            director_prompt = (
-                "Slow steady tracking shot gliding forward through a cavernous dark enterprise data center. "
-                "Endless parallel rows of vertical server towers glow with deep royal blue fiber-optic channels, "
-                "warm golden indicator accents gleaming on brushed aluminum chassis, dark reflective polished floor, "
-                "atmospheric haze catching volumetric overhead shafts."
-            )
-            notes = "Wide tracking glide, deep perspective symmetry, royal blue and warm gold palette."
-
-        elif any(k in text_lower for k in ["upi", "payment", "fintech", "bank", "transaction", "checkout"]):
-            logline = "The invisible financial river: high-frequency financial settlement routing without latency."
-            director_prompt = (
-                "Cinematic high-angle slow camera glide over a sleek modern glass architectural floor. "
-                "Below the glass, intricate dark metallic conduits pulse with rich royal blue and flowing amber light channels, "
-                "shadowy architectural depth, luxury enterprise aesthetic, soft edge vignette."
-            )
-            notes = "High-angle architectural glide, soft optical falloff, luxury navy obsidian."
-
-        elif any(k in text_lower for k in ["ecommerce", "d2c", "lead", "revenue", "conversion", "scale"]):
-            logline = "The growth horizon: resilient high-capacity architecture handling the surge."
-            director_prompt = (
-                "Low-angle slow tracking camera push-in through an executive engineering studio at dusk. "
-                "Dramatic floor-to-ceiling glass windows overlooking a sprawling illuminated metropolis, "
-                "warm golden sunset rim light contrasting against dark royal blue interior shadows, pristine cinematic scale."
-            )
-            notes = "Dusk rim lighting, metropolitan depth, executive scale."
-
-        else:
-            logline = "Enterprise reliability: mission-critical architecture engineered for zero failure."
-            director_prompt = (
-                "Cinematic slow tracking dolly shot gliding down a symmetrical corridor of dark modern server racks. "
-                "Deep royal blue vertical LED conduits illuminate polished obsidian floor, subtle golden status glows, "
-                "clean cinematic depth of field, 35mm film aesthetic."
-            )
-            notes = "Symmetrical dolly, deep depth of field, Jaanucorp corporate palette."
-
-        clean_p = self.clean_prompt(director_prompt)
-
-        return {
-            "narrative_logline": logline,
-            "director_prompt": clean_p,
-            "director_notes": notes
-        }
-
 
     def direct_autonomous_contextual_package(self, news_title: str, summary: str) -> Dict[str, Any]:
         """
-        Autonomously synthesizes the complete story package from live news:
-        1. Classifies the industry domain (Regulatory Audit, Cloud Infra, Fintech UPI, High-Scale Incident).
-        2. Formulates the real-world contextual badges, attack vectors, and live telemetry data.
-        3. Directs 2 distinct cinematic video prompts for diffusion.
-        4. Provides the full narrative script for kinetic overlays and social captions.
+        Synthesizes the complete story package from live news:
+        1. Tries dynamic Gemini LLM synthesis first.
+        2. Falls back to our diverse 6-Archetype Visual Motion Engine.
+        3. Guarantees zero humanoid walking character glitches across all prompts.
         """
-        text_lower = (news_title + " " + summary).lower()
+        gemini_pkg = self.direct_autonomous_contextual_package_with_gemini(news_title, summary)
+        if gemini_pkg:
+            return gemini_pkg
 
-        # Domain 1: Regulatory / Cyber Security Audits (RBI, CERT-In, Banking, Breaches)
-        if any(k in text_lower for k in ["rbi", "audit", "cyber", "security", "attack", "cert-in", "breach", "bank"]):
-            return {
-                "domain": "REGULATORY_SECURITY_AUDIT",
-                "editorial_badge_phase1": "RBI REGULATORY MANDATE • MUMBAI",
-                "editorial_badge_phase2": "MANDATE // RBI CYBER DIRECTIVE",
-                "editorial_badge_phase3": "ARCHITECTURE VERIFIED // RESILIENCE GATE",
-                "editorial_badge_phase4": "ENTERPRISE SCALE // JAANUCORP",
-                "phase1_headline": ["RBI Meets Bankers:", "Mandating Immediate", "Cyber Audits"],
-                "phase2_headline": ["Legacy Gateways", "Facing Collapse", "Under Surge"],
-                "phase3_headline": ["Sub-120ms Edge Concurrency:", "Zero-Downtime Resilience Gate"],
-                "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
-                "terminal_threat": {
-                    "header": "GATEWAY TELEMETRY // INCIDENT RADAR",
-                    "badge": "⚠️ THREAT SURGE",
-                    "badge_color": "#FF4D4D",
-                    "lines": [
-                        ("ATTACK VECTOR:", "AI Credential Stuffing", "#FF4D4D"),
-                        ("INCOMING RATE:", "120,000 req/sec", "#FFA500"),
-                        ("LEGACY IMPACT:", "API Gateway Collapse", "#FF4D4D"),
-                    ]
-                },
-                "terminal_resolution": {
-                    "header": "JAANUCORP RESILIENCE PROXY // ACTIVE",
-                    "badge": "✓ AUDIT COMPLIANT",
-                    "badge_color": "#00E5FF",
-                    "lines": [
-                        ("EDGE GATEWAY:", "Jaanucorp Hardened Proxy", "#00E5FF"),
-                        ("FILTER LATENCY:", "38ms (Sub-120ms SLA)", "#00FF66"),
-                        ("AUDIT STATUS:", "100% Security Compliant", "#00FF66"),
-                    ]
-                },
-                "shot1_prompt": "Cinematic slow macro dolly push into high-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights reflecting on metallic server blades, dark obsidian data center atmosphere, deep shadows, 8k photorealistic motion",
-                "shot2_prompt": "Cinematic smooth forward camera tracking down dark obsidian high-tech server corridor with glowing royal blue fiber-optic channels and radiant golden data light streams flowing in pristine harmony, stabilized cyber infrastructure, 8k photorealistic motion",
-                "cover_direction": {
-                    "hook_badge": "🔴 RBI REGULATORY MANDATE • MUMBAI",
-                    "main_headline": ["LEGACY GATEWAYS", "COLLAPSE UNDER", "120,000 REQ/SEC"],
-                    "highlight_words": ["COLLAPSE", "120,000", "GATEWAYS"],
-                    "telemetry_summary": [
-                        ("ATTACK VECTOR:", "AI Credential Stuffing", "#FF4D4D"),
-                        ("INCOMING SURGE:", "120,000 req/sec", "#FFA500"),
-                        ("HARDENED SLA:", "38ms Resilience Gate", "#00FF66"),
-                    ],
-                    "interesting_description": "Coordinated AI credential stuffing attacks just slammed core digital banking API rails at 120,000 requests per second. As legacy monolithic infrastructure buckles under the surge, the RBI has summoned bank leaders for emergency cyber audits. Here is why traditional gateways failed, and how hardened edge architecture survives.",
-                    "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
-                    "background_concept": "High-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights"
-                }
-            }
-        
-        # Domain 2: Cloud Infrastructure & Compute (Data Centers, GPU, AWS, Adani, AI cluster)
-        elif any(k in text_lower for k in ["data centre", "datacenter", "cloud", "server", "infra", "gpu", "compute", "ai"]):
-            return {
-                "domain": "CLOUD_INFRASTRUCTURE",
-                "editorial_badge_phase1": "CLOUD INFRASTRUCTURE RADAR • INDIA",
-                "editorial_badge_phase2": "COMPUTE SURGE // CAPACITY PEAK",
-                "editorial_badge_phase3": "HIGH-CONCURRENCY ARCHITECTURE",
-                "editorial_badge_phase4": "ENTERPRISE SCALE // JAANUCORP",
-                "phase1_headline": ["High-Density Compute:", "Scaling Indian AI", "Infrastructure"],
-                "phase2_headline": ["Compute Surges Test", "Cloud Elasticity", "Limits"],
-                "phase3_headline": ["Sub-120ms Distributed Edge:", "Zero-Downtime High Concurrency"],
-                "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
-                "terminal_threat": {
-                    "header": "CLUSTER TELEMETRY // LOAD PEAK",
-                    "badge": "⚠️ CAPACITY BURST",
-                    "badge_color": "#FFA500",
-                    "lines": [
-                        ("CLUSTER UTILIZATION:", "98.4% Peak Load", "#FFA500"),
-                        ("THROUGHPUT:", "4.2 Tbps Ingest Rate", "#FFD700"),
-                        ("FAILOVER RISK:", "Cross-AZ Saturation", "#FF4D4D"),
-                    ]
-                },
-                "terminal_resolution": {
-                    "header": "JAANUCORP DISTRIBUTED EDGE // STABLE",
-                    "badge": "✓ ZERO-DOWNTIME",
-                    "badge_color": "#00E5FF",
-                    "lines": [
-                        ("DISTRIBUTED MESH:", "Multi-Region Edge Active", "#00E5FF"),
-                        ("P99 LATENCY:", "42ms Edge Clearance", "#00FF66"),
-                        ("SYSTEM UPTIME:", "99.999% Fault-Tolerant", "#00FF66"),
-                    ]
-                },
-                "shot1_prompt": "Cinematic low-angle slow push into massive cloud server array under extreme compute surge, amber warning lights pulsing across aluminum heat sinks, atmospheric dark mist, 8k photorealistic motion",
-                "shot2_prompt": "Slow steady tracking shot gliding forward through modern luxury cloud data center, endless parallel rows of server towers glowing with deep royal blue fiber channels and golden status indicators, pristine floor reflections, 8k photorealistic motion",
-                "cover_direction": {
-                    "hook_badge": "⚡ CLOUD INFRASTRUCTURE PEAK • INDIA",
-                    "main_headline": ["COMPUTE SURGE TESTS", "CLOUD ELASTICITY", "LIMITS"],
-                    "highlight_words": ["COMPUTE", "ELASTICITY", "SURGE"],
-                    "telemetry_summary": [
-                        ("UTILIZATION:", "98.4% Peak Load", "#FFA500"),
-                        ("INGEST RATE:", "4.2 Tbps Ingest Rate", "#FFD700"),
-                        ("EDGE CLEARANCE:", "42ms Distributed SLA", "#00FF66"),
-                    ],
-                    "interesting_description": "Massive AI inference workloads are pushing Indian cloud clusters past 98% utilization. Unchecked compute bursts threaten cross-availability-zone failovers, forcing engineering teams to rethink monolithic resource allocation. Discover how Jaanucorp's distributed mesh sustains zero-downtime high-density scale.",
-                    "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
-                    "background_concept": "Massive cloud server array under compute surge with amber and royal blue status indicators"
-                }
-            }
-        
-        # Domain 3: Fintech & Payment Rail Scale (UPI, NPCI, Gateway, Payments)
-        elif any(k in text_lower for k in ["upi", "payment", "fintech", "transaction", "checkout", "razorpay", "phonepe"]):
-            return {
-                "domain": "FINTECH_PAYMENT_SCALE",
-                "editorial_badge_phase1": "FINTECH PAYMENT RAILS • HIGH VOLUME",
-                "editorial_badge_phase2": "PEAK SURGE // SETTLEMENT LOAD",
-                "editorial_badge_phase3": "ZERO-DOWNTIME TRANSACTION GATE",
-                "editorial_badge_phase4": "ENTERPRISE SCALE // JAANUCORP",
-                "phase1_headline": ["Fintech Concurrency:", "Processing Billions", "Without Latency"],
-                "phase2_headline": ["Traffic Spikes Cripple", "Unoptimized Payment", "APIs"],
-                "phase3_headline": ["Sub-120ms Edge Routing:", "Resilient Payment Settlement"],
-                "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
-                "terminal_threat": {
-                    "header": "PAYMENT GATEWAY // PEAK TRAFFIC",
-                    "badge": "⚠️ TRANSACTION SURGE",
-                    "badge_color": "#FFA500",
-                    "lines": [
-                        ("SETTLEMENT BURST:", "85,000 TPS Surge", "#FFA500"),
-                        ("TIMEOUT RISK:", "Database Connection Pool 94%", "#FF4D4D"),
-                        ("LEGACY RESULT:", "Payment Gateway Drops", "#FF4D4D"),
-                    ]
-                },
-                "terminal_resolution": {
-                    "header": "JAANUCORP HIGH-CONCURRENCY MESH",
-                    "badge": "✓ INSTANT SETTLEMENT",
-                    "badge_color": "#00E5FF",
-                    "lines": [
-                        ("CONCURRENCY ENGINE:", "Event-Driven Edge Buffer", "#00E5FF"),
-                        ("TRANSACTION LATENCY:", "32ms P99 Clearance", "#00FF66"),
-                        ("DROP RATE:", "0.000% Dropped Transactions", "#00FF66"),
-                    ]
-                },
-                "shot1_prompt": "Cinematic close-up macro glide past dark metallic gateway chassis under rapid traffic surge, pulsing warning amber strobes, dark luxury environment, deep shadows, 8k photorealistic motion",
-                "shot2_prompt": "Cinematic high-angle camera glide over dark luxury enterprise network corridor, glowing royal blue conduits and flowing golden data streams moving with zero friction, obsidian floor reflections, 8k photorealistic motion",
-                "cover_direction": {
-                    "hook_badge": "💳 FINTECH PAYMENT RAILS • HIGH VOLUME",
-                    "main_headline": ["TRAFFIC SPIKES CRIPPLE", "UNOPTIMIZED PAYMENT", "APIS"],
-                    "highlight_words": ["TRAFFIC", "CRIPPLE", "PAYMENT"],
-                    "telemetry_summary": [
-                        ("SETTLEMENT BURST:", "85,000 TPS Surge", "#FFA500"),
-                        ("TIMEOUT RISK:", "Connection Pool 94%", "#FF4D4D"),
-                        ("P99 LATENCY:", "32ms Zero-Drop Mesh", "#00FF66"),
-                    ],
-                    "interesting_description": "During peak payment surges, unoptimized checkout rails face sudden 85,000 TPS spikes, saturating database pools and triggering cascade transaction failures. Learn how Jaanucorp's event-driven edge buffer achieves 32ms P99 clearance with zero dropped payments.",
-                    "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
-                    "background_concept": "Metallic fintech gateway chassis under rapid transaction surge with glowing status conduits"
-                }
-            }
+        # Diverse 6-Archetype Visual Motion Engine (Intelligent NLP Fallback)
+        archetype = self.detect_archetype(news_title, summary)
+        entities = self.extract_incident_entities(news_title, summary)
+        entity_name = entities["entity"]
+        metric_val = entities["metric"]
 
-        # Domain 4: General High-Scale Architecture
-        else:
-            return {
-                "domain": "ENTERPRISE_HIGH_SCALE",
-                "editorial_badge_phase1": "ARCHITECTURE RADAR • ENTERPRISE",
-                "editorial_badge_phase2": "TRAFFIC BURST // LOAD STRESS",
-                "editorial_badge_phase3": "HARDENED EDGE ARCHITECTURE",
-                "editorial_badge_phase4": "ENTERPRISE SCALE // JAANUCORP",
-                "phase1_headline": [news_title[:28], "Architectural Deep-Dive", "For Indian Tech"],
-                "phase2_headline": ["Rapid Growth Exposes", "Monolithic Infrastructure", "Vulnerabilities"],
-                "phase3_headline": ["Sub-120ms Edge Hardening:", "Zero-Downtime Resilience"],
-                "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
-                "terminal_threat": {
-                    "header": "SYSTEM TELEMETRY // LOAD MONITOR",
-                    "badge": "⚠️ CONCURRENCY SURGE",
-                    "badge_color": "#FFA500",
-                    "lines": [
-                        ("CONCURRENT USERS:", "250,000 Active Sessions", "#FFA500"),
-                        ("RESOURCE STRAIN:", "Memory Saturation 91%", "#FF4D4D"),
-                        ("UNPROTECTED RISK:", "Cascading Microservice Failure", "#FF4D4D"),
-                    ]
-                },
-                "terminal_resolution": {
-                    "header": "JAANUCORP RESILIENCE ARCHITECTURE",
-                    "badge": "✓ SCALE SECURED",
-                    "badge_color": "#00E5FF",
-                    "lines": [
-                        ("RESILIENCE GATE:", "Auto-Scaling Edge Pods", "#00E5FF"),
-                        ("LATENCY IMPACT:", "Zero Added Latency (<40ms)", "#00FF66"),
-                        ("UPTIME VERIFICATION:", "99.999% Guaranteed", "#00FF66"),
-                    ]
-                },
-                "shot1_prompt": "Cinematic slow macro dolly push into high-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights reflecting on metallic server blades, dark obsidian data center atmosphere, deep shadows, 8k photorealistic motion",
-                "shot2_prompt": "Cinematic smooth forward camera tracking down dark obsidian high-tech server corridor with glowing royal blue fiber-optic channels and radiant golden data light streams flowing in pristine harmony, stabilized cyber infrastructure, 8k photorealistic motion",
-                "cover_direction": {
-                    "hook_badge": "🏛️ ENTERPRISE ARCHITECTURE RADAR",
-                    "main_headline": ["SCALE WITHOUT CRASH:", "HIGH-CONCURRENCY", "RESILIENCE GATE"],
-                    "highlight_words": ["CRASH", "CONCURRENCY", "RESILIENCE"],
-                    "telemetry_summary": [
-                        ("CONCURRENT USERS:", "250,000 Active Sessions", "#FFA500"),
-                        ("RESOURCE STRAIN:", "Memory Saturation 91%", "#FF4D4D"),
-                        ("UPTIME GUARANTEE:", "99.999% Fault-Tolerant", "#00FF66"),
-                    ],
-                    "interesting_description": "When rapid enterprise traffic bursts hit monolithic services, memory saturation and database locks can trigger catastrophic cascading outages. See how Jaanucorp's high-concurrency architecture enforces sub-120ms SLAs and guarantees 99.999% fault tolerance.",
-                    "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
-                    "background_concept": "Imposing enterprise server vault with high-contrast chiaroscuro lighting and glowing cyber channels"
-                }
-            }
+        if archetype == "CYBER_LOCKDOWN":
+            domain = "REGULATORY_SECURITY_AUDIT"
+            badge1 = f"🔴 {entity_name} REGULATORY MANDATE • INCIDENT RADAR"
+            shot1 = (
+                "Cinematic slow low-angle tracking push into high-security cyber vault pressure doors sealing shut, "
+                "pulsing crimson emergency beacon lights cutting through dense atmospheric steam vents, "
+                "dark obsidian steel threshold reflecting warning flashes, 35mm anamorphic chiaroscuro lighting."
+            )
+            shot2 = (
+                "Cinematic smooth forward camera tracking through a stabilized enterprise security vault corridor, "
+                "dual-frequency biometric gate illumination glowing with serene royal blue light channels and amber indicators, "
+                "polished dark floor reflections, pristine cyber infrastructure."
+            )
+            cover_desc = (
+                f"Severe credential stuffing attacks and zero-day threat vectors just triggered emergency {entity_name} cyber audits. "
+                f"As vulnerable monolithic gateways buckle under {metric_val}, discover how Jaanucorp's hardened proxy delivers zero-downtime resilience."
+            )
+            h1 = [f"{entity_name} Enforces Mandate:", "Critical Infrastructure", "Under Heightened Audit"]
+            h2 = ["Legacy Gateways", "Facing Collapse", "Under Surge"]
 
-    def direct_multi_shot_narrative(self, news_title: str, summary: str) -> Dict[str, Any]:
-        """
-        Directs a 2-shot narrative arc for high-impact social reels:
-        - Shot 1 (The Threat / Overload Crisis): Physical manifestation of the problem (overloaded server blades, crimson alarm strobes, spike in traffic).
-        - Shot 2 (The Hardened Architecture Resolution): Transition into stabilized, serene, high-concurrency infrastructure in Jaanucorp colors.
-        """
-        text_lower = (news_title + " " + summary).lower()
-        if any(k in text_lower for k in ["security", "audit", "cyber", "rbi", "attack", "cert-in", "breach"]):
-            shot1 = {
-                "logline": "The Threat: Critical server cluster undergoing severe cyber load with flashing emergency indicators.",
-                "director_prompt": "Cinematic slow macro dolly push into high-density server rack chassis under severe cyber load, flashing amber and crimson warning strobe lights reflecting on metallic server blades, dark obsidian data center atmosphere, deep shadows, 8k photorealistic motion",
-                "badge_tag": "SYSTEM ALERT // INCIDENT RADAR"
-            }
-            shot2 = {
-                "logline": "The Hardened Architecture: Serene, stabilized high-security server corridor with glowing royal blue conduits and golden data streams.",
-                "director_prompt": "Cinematic smooth forward camera tracking down dark obsidian high-tech server corridor with glowing royal blue fiber-optic channels and radiant golden data light streams flowing in pristine harmony, stabilized cyber infrastructure, 8k photorealistic motion",
-                "badge_tag": "ARCHITECTURE VERIFIED // RESILIENCE SHIELD"
-            }
-        elif any(k in text_lower for k in ["data centre", "datacenter", "cloud", "server", "infra", "gpu", "ai"]):
-            shot1 = {
-                "logline": "The Load Spike: Cavernous cloud compute cluster under massive concurrent burst with heat shimmer and amber warnings.",
-                "director_prompt": "Cinematic low-angle slow push into massive cloud server array under extreme compute surge, amber warning lights pulsing across aluminum heat sinks, atmospheric dark mist, 8k photorealistic motion",
-                "badge_tag": "TELEMETRY SPIKE // COMPUTE LOAD"
-            }
-            shot2 = {
-                "logline": "The Distributed Cloud: Infinite parallel server towers humming in serene royal blue and gold fiber-optic harmony.",
-                "director_prompt": "Slow steady tracking shot gliding forward through modern luxury cloud data center, endless parallel rows of server towers glowing with deep royal blue fiber channels and golden status indicators, pristine floor reflections, 8k photorealistic motion",
-                "badge_tag": "ZERO-DOWNTIME // CLOUD STABILITY"
-            }
-        else:
-            shot1 = {
-                "logline": "The Traffic Surge: High-concurrency transaction gateway under sudden traffic surge.",
-                "director_prompt": "Cinematic close-up macro glide past dark metallic gateway chassis under rapid traffic surge, pulsing warning amber strobes, dark luxury environment, deep shadows, 8k photorealistic motion",
-                "badge_tag": "SURGE ALERT // TRAFFIC LOAD"
-            }
-            shot2 = {
-                "logline": "The High-Concurrency Grid: Stabilized high-speed conduits routing requests without latency.",
-                "director_prompt": "Cinematic high-angle camera glide over dark luxury enterprise network corridor, glowing royal blue conduits and flowing golden data streams moving with zero friction, obsidian floor reflections, 8k photorealistic motion",
-                "badge_tag": "ENTERPRISE UPTIME // SUB-120MS"
-            }
+        elif archetype == "SILICON_HARDWARE":
+            domain = "SEMICONDUCTOR_AI_HARDWARE"
+            badge1 = f"⚡ {entity_name} SILICON ARCHITECTURE • COMPUTE ACCELERATION"
+            shot1 = (
+                "Ultra-macro 35mm optical tracking glide across illuminated micro-die semiconductor circuitry, "
+                "copper interconnects glowing with intense thermal load, heat dissipation shimmer rising from brushed aluminum heat spreaders, "
+                "deep obsidian depth of field."
+            )
+            shot2 = (
+                "Cinematic macro push over cryogenic liquid-cooled multi-die processor array, serene royal blue coolant conduits "
+                "pulsing with synchronized quantum clock pulses, gleaming golden solder ball matrix, pristine physical precision."
+            )
+            cover_desc = (
+                f"Next-generation AI compute clusters are pushing silicon thermal and interconnect limits to the edge. "
+                f"Explore how Jaanucorp's hardware-optimized micro-concurrency architecture eliminates processing bottlenecks."
+            )
+            h1 = [f"{entity_name} Compute Surge:", "Scaling Next-Gen", "Silicon Architecture"]
+            h2 = ["Thermal Thresholds", "Tested Under", f"{metric_val}"]
 
-        shot1["director_prompt"] = self.clean_prompt(shot1["director_prompt"])
-        shot2["director_prompt"] = self.clean_prompt(shot2["director_prompt"])
+        elif archetype == "FINANCIAL_CONDUIT":
+            domain = "FINTECH_TRANSACTION_RAILS"
+            badge1 = f"💳 {entity_name} TRANSACTION RAILS • SETTLEMENT GATE"
+            shot1 = (
+                "Macro tracking glide past a high-frequency financial gateway chassis under explosive transaction surge, "
+                "pulsing amber buffer warning indicators and rapid fiber-optic bus activity, dark luxury metallic textures, "
+                "atmospheric low-key shadows."
+            )
+            shot2 = (
+                "Cinematic high-angle camera glide over polished obsidian architectural floor channels carrying glowing royal blue "
+                "and radiant golden settlement data streams, silky smooth high-frequency flow with zero packet drops."
+            )
+            cover_desc = (
+                f"Peak festive traffic and payment rushes are slamming financial rails at {metric_val}. "
+                f"Discover how Jaanucorp's hardened settlement gateway delivers sub-120ms latency and 99.999% fault tolerance."
+            )
+            h1 = [f"{entity_name} Transaction Peak:", "Settlement Rails", "Under Concurrency Surge"]
+            h2 = ["Buffer Saturation", "Threatens Legacy", "Payment Rails"]
+
+        elif archetype == "ORBITAL_MESH":
+            domain = "DISTRIBUTED_CLOUD_ORCHESTRATION"
+            badge1 = f"🌐 {entity_name} CLUSTER MESH • MULTI-REGION RESILIENCE"
+            shot1 = (
+                "High-angle cinematic crane sweep overlooking an architectural cloud server topology grid, "
+                "regional node indicators flashing warning crimson under sudden network partition and traffic imbalance, "
+                "dramatic volumetric shafts cutting through mist."
+            )
+            shot2 = (
+                "Cinematic orbital perspective glide as multi-region distributed failover mesh automatically self-heals, "
+                "radiant royal blue inter-AZ relay channels balancing workloads in pristine equilibrium, golden edge nodes glowing."
+            )
+            cover_desc = (
+                f"Multi-region network saturation and cross-AZ latency spikes threaten cloud service continuity. "
+                f"See how Jaanucorp's distributed edge mesh guarantees automated failover with sub-120ms round-trip times."
+            )
+            h1 = [f"{entity_name} Cloud Mesh:", "Multi-Region Cluster", "Scaling Under Burst"]
+            h2 = ["Cross-AZ Latency", "Tests Distributed", "Elasticity Limits"]
+
+        elif archetype == "FIBER_PHOTONIC":
+            domain = "HIGH_THROUGHPUT_TELECOM_INFRASTRUCTURE"
+            badge1 = f"📡 {entity_name} OPTICAL BACKBONE • BANDWIDTH CONCURRENCY"
+            shot1 = (
+                "High-speed macro camera sweep along endless glass optical fiber bundles under intense throughput burst, "
+                "amber laser pulses flickering rapidly inside transparent cladding, dark industrial data center architecture, "
+                "prismatic lens refractions."
+            )
+            shot2 = (
+                "Smooth tracking shot through modern optical cross-connect switching array, coherent royal blue and golden laser streams "
+                "routing high-bandwidth packets with zero optical loss, pristine reflective floor, clean cinematic clarity."
+            )
+            cover_desc = (
+                f"Massive data ingest bursts at {metric_val} are pushing optical backbones to line rate limits. "
+                f"Learn how Jaanucorp's edge aggregation proxies optimize packet throughput and eliminate head-of-line blocking."
+            )
+            h1 = [f"{entity_name} Optical Backbone:", "Bandwidth Rails", f"Hit {metric_val}"]
+            h2 = ["Buffer Bloat", "Spikes Packet Latency", "Across Core Links"]
+
+        else: # HIGH_SPEED_RACK_DOLLY
+            domain = "ENTERPRISE_HIGH_CONCURRENCY"
+            badge1 = f"🏛️ {entity_name} ENTERPRISE SCALE • HIGH-CONCURRENCY ARCHITECTURE"
+            shot1 = (
+                "Cinematic high-speed low-angle Dutch-angle dolly sweep across matte-black server cabinets under 98% memory load, "
+                "amber warning strobes reflecting on polished obsidian concrete, intense technical tension, 35mm anamorphic lens."
+            )
+            shot2 = (
+                "Smooth cinematic forward dolly tracking down a serene dark server vault aisle, vertical royal blue LED indicator columns "
+                "pulsing in steady rhythm with warm golden accents, pristine symmetry, flawless depth of field."
+            )
+            cover_desc = (
+                f"Rapid traffic bursts and database lock contention threaten enterprise application uptime. "
+                f"Discover how Jaanucorp's high-concurrency architecture delivers sub-120ms SLAs and bulletproof scalability."
+            )
+            h1 = [f"{entity_name} Enterprise Surge:", "Scaling Systems Under", "Extreme Concurrency"]
+            h2 = ["Monolithic Backends", "Buckle Under", f"{metric_val}"]
 
         return {
-            "narrative_theme": "Crisis to Resolution",
-            "shot_threat": shot1,
-            "shot_resolution": shot2,
+            "domain": domain,
+            "archetype": archetype,
+            "editorial_badge_phase1": badge1,
+            "editorial_badge_phase2": f"MANDATE // {entity_name} DIRECTIVE",
+            "editorial_badge_phase3": "ARCHITECTURE VERIFIED // RESILIENCE GATE",
+            "editorial_badge_phase4": "ENTERPRISE SCALE // JAANUCORP",
+            "phase1_headline": h1,
+            "phase2_headline": h2,
+            "phase3_headline": ["Sub-120ms Edge Concurrency:", "Zero-Downtime Resilience Gate"],
+            "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
+            "terminal_threat": {
+                "header": f"{entity_name} TELEMETRY // INCIDENT RADAR",
+                "badge": "⚠️ THREAT SURGE",
+                "badge_color": "#FF4D4D",
+                "lines": [
+                    ("THREAT VECTOR:", f"High-Rate Surge ({archetype})", "#FF4D4D"),
+                    ("INCOMING RATE:", metric_val, "#FFA500"),
+                    ("LEGACY IMPACT:", "Monolithic Saturation", "#FF4D4D"),
+                ]
+            },
+            "terminal_resolution": {
+                "header": "JAANUCORP RESILIENCE PROXY // ACTIVE",
+                "badge": "✓ 100% COMPLIANT",
+                "badge_color": "#00E5FF",
+                "lines": [
+                    ("EDGE GATEWAY:", "Jaanucorp Hardened Proxy", "#00E5FF"),
+                    ("FILTER LATENCY:", "38ms (Sub-120ms SLA)", "#00FF66"),
+                    ("AUDIT STATUS:", "Zero-Downtime Resilience", "#00FF66"),
+                ]
+            },
+            "shot1_prompt": self.clean_prompt(shot1),
+            "shot2_prompt": self.clean_prompt(shot2),
+            "cover_direction": {
+                "hook_badge": badge1,
+                "main_headline": [f"{entity_name} GATEWAYS", "COLLAPSE UNDER", metric_val.upper()],
+                "highlight_words": ["COLLAPSE", metric_val.split()[0].upper(), entity_name.upper()],
+                "telemetry_summary": [
+                    ("THREAT SURGE:", metric_val, "#FF4D4D"),
+                    ("HARDENED SLA:", "38ms Resilience Gate", "#00FF66"),
+                    ("AUDIT COMPLIANCE:", "100% Verified", "#00E5FF"),
+                ],
+                "interesting_description": cover_desc,
+                "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
+                "background_concept": f"High-impact physical environment for {archetype} with volumetric chiaroscuro lighting"
+            }
         }
 
     def refine_prompt_with_critique(
@@ -427,7 +385,7 @@ Respond in JSON with:
     ) -> Dict[str, str]:
         """
         Closed-loop refinement: Takes the Watcher AI's filmmaking corrections
-        and rewrites the director prompt to fix lighting, framing, and artifacts.
+        and rewrites the director prompt to fix lighting, framing, biomechanics, and artifacts.
         """
         print(f"[StorytellerAgent] Applying Watcher AI corrections: \"{directorial_corrections}\"")
 
@@ -439,14 +397,13 @@ DoP Critique & Directorial Corrections: {directorial_corrections}
 Context: {news_title} - {summary}
 
 Rewrite the prompt to implement the DoP's corrections:
-- Eliminate any robotic tropes, flat lighting, or static framing flagged by the DoP.
-- Enforce: [Camera Movement] + [Subject in Silhouette / Micro-Action] + [Atmospheric Setting] + [Specific Chiaroscuro Light Sources].
+- STRICT RULE: ZERO humanoid walking/running figures (eliminates AI gait/biomechanics glitches).
+- Enforce: [Camera Movement] + [Physical Material/Chassis] + [Atmospheric Setting] + [Specific Chiaroscuro Light Sources].
 - Banned terms: '4k', 'photorealistic', 'holographic', 'digital shield', 'cyber firewall', 'screens', 'monitors'.
 - Respond in JSON:
 {{"director_prompt": "Revised prompt", "narrative_logline": "Updated logline", "director_notes": "Updated notes"}}
 """
             try:
-                import json
                 resp = self.client.models.generate_content(
                     model="gemini-2.5-flash",
                     contents=refine_instructions,
@@ -458,16 +415,16 @@ Rewrite the prompt to implement the DoP's corrections:
             except Exception as e:
                 print(f"[StorytellerAgent] LLM refinement error: {e}. Using deterministic directorial rewrite.")
 
+        # Clean deterministic directorial rewrite (NO WALKING HUMANS!)
         refined = (
             "Cinematic low-angle slow dolly push-in down an imposing enterprise server vault. "
-            "A solitary senior systems engineer in silhouette walks past towering matte-black server racks, "
-            "rhythmic cyan indicator LEDs pulsing along steel channels, polished obsidian floor reflecting "
-            "amber safety lights, moody neo-noir thriller atmosphere, 35mm anamorphic lens breathing."
+            "Towering matte-black server racks hum with rhythmic cyan indicator LEDs pulsing along steel channels, "
+            "polished obsidian floor reflecting amber safety lights, moody neo-noir thriller atmosphere, 35mm anamorphic lens breathing."
         )
         return {
-            "narrative_logline": "Revised cut: deepened spatial perspective, dramatic chiaroscuro lighting, and eliminated visual clutter.",
+            "narrative_logline": "Revised cut: deepened spatial perspective, dramatic chiaroscuro lighting, and eliminated visual clutter and humanoid motion.",
             "director_prompt": self.clean_prompt(refined),
-            "director_notes": "Lower camera angle, boosted cyan/amber rim contrast, 35mm anamorphic blur."
+            "director_notes": "Lower camera angle, boosted cyan/amber rim contrast, 35mm anamorphic blur, zero humanoid characters."
         }
 
 
