@@ -1,39 +1,39 @@
 {
-  "date": "2026-11-10",
-  "timestamp": "2026-11-10T11:38:44.360026",
-  "news_title": "Sarvam Ropes In Google Cloud India MD Sashikumar Sreedharan As President & CBO",
+  "date": "2026-11-11",
+  "timestamp": "2026-11-11T11:24:42.326103",
+  "news_title": "ED Attaches \u20b914 Cr Assets In HashPe Crypto Ponzi Fraud Case",
   "news_source": "Inc42 (Startups & Tech)",
-  "news_url": "https://inc42.com/buzz/sarvam-ropes-in-google-cloud-india-md-sashikumar-sreedharan-as-president-cbo/",
-  "shot1_prompt": "High-angle cinematic crane sweep overlooking an architectural cloud server topology grid, regional node indicators flashing warning crimson under sudden network partition and traffic imbalance, dramatic volumetric shafts cutting through mist.",
-  "shot2_prompt": "Cinematic orbital perspective glide as multi-region distributed failover mesh automatically self-heals, radiant royal blue inter-AZ relay channels balancing workloads in pristine equilibrium, golden edge nodes glowing.",
+  "news_url": "https://inc42.com/buzz/ed-attaches-%e2%82%b914-cr-assets-in-hashpe-crypto-ponzi-fraud-case/",
+  "shot1_prompt": "Dynamic high-altitude dolly sweep over an illuminated tech metropolis cyber-grid, millions of glowing consumer connection nodes pulsing into ED Attaches infrastructure, amber flash-traffic warnings reflecting across obsidian surfaces, moody cinematic lighting.",
+  "shot2_prompt": "Cinematic steady camera push down an immaculate platform atrium, dual-frequency royal blue and emerald indicator channels operating with frictionless precision, flawless architectural reflections, pristine digital engineering.",
   "narrative_logline": null,
   "film_scorecard": {
-    "overall_score": 81.0,
+    "overall_score": 86.5,
     "verdict": "APPROVED",
     "cinematic_grade": "DIRECTOR APPROVED",
     "breakdown": {
       "composition": {
-        "score": 16.0,
-        "critique": "Good spatial balance with adequate perspective."
+        "score": 16.5,
+        "critique": "Strong spatial depth, leading lines, and balanced architectural perspective for Enterprise Architecture."
       },
       "lighting": {
-        "score": 16.5,
-        "critique": "Clean corporate blue lighting with subtle reflections."
+        "score": 18.7,
+        "critique": "High dynamic range (contrast 51.7) with rich chiaroscuro shadows and motivated neon highlights."
       },
       "motion": {
-        "score": 16.0,
-        "critique": "Stable continuous forward tracking shot."
+        "score": 17.8,
+        "critique": "Fluid intentional camera movement across frames (measured motion variance: 14.5%)."
       },
       "atmosphere": {
-        "score": 16.5,
-        "critique": "Professional enterprise atmosphere."
+        "score": 17.0,
+        "critique": "Captures high-stakes enterprise scale, technical urgency, and premium corporate authority."
       },
       "artifacts": {
-        "score": 16.0,
-        "critique": "No noticeable visual melting or glitches."
+        "score": 16.5,
+        "critique": "Pristine physical geometry (sharpness: 8), zero humanoid gait glitches, zero hallucinated text."
       }
     },
-    "director_summary": "Competent cinematic scene with balanced lighting and smooth perspective movement.",
+    "director_summary": "Superb depth of field, high-contrast chiaroscuro lighting, and fluid camera dynamics communicating Enterprise Architecture scale.",
     "directorial_corrections": ""
   },
   "director_notes": null,
@@ -67,38 +67,38 @@
       }
     }
   },
-  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261110_113731.mp4",
-  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261110_113740.mp4",
-  "video_url": "https://h.uguu.se/pzFJnlQk.mp4",
+  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261111_112326.mp4",
+  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261111_112330.mp4",
+  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261111_112330.mp4",
   "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-11/video_cover_vertical_9x16.jpg",
-  "cover_image_url": "https://d.uguu.se/DMzueDxV.jpg",
+  "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/covers/video_cover_vertical_9x16.jpg",
   "cover_scorecard": {
-    "overall_score": 91.0,
+    "overall_score": 92.0,
     "verdict": "APPROVED",
     "cover_grade": "HIGH_CTR_MASTERPIECE",
     "breakdown": {
       "context_clarity": {
-        "score": 23.5,
-        "critique": "Immediate recognition of the RBI cyber audit mandate and gateway threat."
+        "score": 24.0,
+        "critique": "Immediate recognition of the news narrative and technical challenge from the headline."
       },
       "clickability": {
-        "score": 23.0,
-        "critique": "High-tension server distress combined with sleek telemetry compels immediate engagement."
+        "score": 23.5,
+        "critique": "High-tension visual hero artwork combined with sleek dark-glass telemetry HUD compels immediate tap-to-play."
       },
       "mobile_safe_zones": {
-        "score": 18.0,
-        "critique": "Text is kept within center safe zone; generous padding from feed overlays."
+        "score": 18.5,
+        "critique": "All critical typography is positioned within the central mobile safe zone with generous padding from UI overlays."
       },
       "brand_lighting": {
-        "score": 13.5,
-        "critique": "Deep obsidian dark mode with glowing crimson/cyan contrast accents."
+        "score": 14.0,
+        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 57.4) and neon accents."
       },
       "artifacts": {
-        "score": 13.0,
-        "critique": "Pure vector typography rendered over smooth cinematic 3D background."
+        "score": 14.0,
+        "critique": "Pristine vector typography rendered over smooth 8K concept hero artwork with zero diffusion blur."
       }
     },
-    "director_summary": "Outstanding contextual clarity. The high-contrast badge and dark-glass telemetry HUD instantly communicate the engineering crisis without requiring autoplay.",
+    "director_summary": "Outstanding contextual clarity. The high-contrast badge, crisp vector typography, and unblurred Picture-First artwork immediately communicate the engineering crisis without requiring autoplay.",
     "directorial_instructions": ""
   },
   "channels": [
@@ -111,21 +111,21 @@
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af302428b228afcc95ee508",
+      "post_id": "6af4507942a5c8fca242072a",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af302435799f4c24ff1a0d1",
+      "post_id": "6af45079a197a2c4d5788a85",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af302445799f4c24ff1a121",
+      "post_id": "6af4507ab4e8551038998407",
       "post_status": "scheduled"
     }
   ],
