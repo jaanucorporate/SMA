@@ -163,74 +163,48 @@ class StorytellerDirectorAgent:
         }
 
     def direct_autonomous_contextual_package_with_gemini(self, news_title: str, summary: str) -> Optional[Dict[str, Any]]:
-        """Uses Gemini to synthesize a 100% bespoke, non-repeating story package."""
+        """Uses Gemini to direct a 100% pure cinematic video package (ZERO PPT slides, ZERO fake HUD tables)."""
         if not self.client:
             return None
 
         prompt_instructions = f"""
 You are an elite Hollywood Film Director and Senior Enterprise Cloud Architect for Jaanucorp.
-Synthesize a completely unique, bespoke visual story package for this news story:
+Synthesize a completely unique, bespoke CINEMATIC SHORT-FORM VIDEO story package for this news story:
 Title: {news_title}
 Context: {summary}
 
 Choose ONE of these 9 visual archetypes:
 ['CONSUMER_TRAFFIC_SURGE', 'QUICK_COMMERCE_LOGISTICS', 'NEURAL_AI_CORE', 'FINANCIAL_CONDUIT', 'CYBER_LOCKDOWN', 'SILICON_HARDWARE', 'ORBITAL_MESH', 'FIBER_PHOTONIC', 'HIGH_SPEED_RACK_DOLLY']
 
-STRICT RULES:
-1. ZERO HUMANOID WALKING/RUNNING: Never prompt characters walking or running (avoids AI gait glitches). Enforce physical architectural, optical, or microscopic camera tracking.
-2. MOTIVATED LIGHTING: Use Jaanucorp palette (obsidian dark, royal blue #00E5FF, warm amber #FFD700, crimson warning #FF4D4D, emerald #00FF66).
-3. 2-SHOT NARRATIVE ARC:
-   - Shot 1 (The Threat/Strain): High-tension physical manifestation of the incident (overload, heat, flashing warnings, pressure).
-   - Shot 2 (The Resolution): Serene, stabilized high-concurrency architecture operating with zero latency.
-4. PICTURE-FIRST HERO COVER: Frame 1 visual concept must depict the crisis visually with high drama and MINIMAL text.
+CRITICAL DIRECTIVES:
+1. THIS IS A CINEMATIC VIDEO, NOT A SLIDE PRESENTATION:
+   - ZERO PowerPoint slide decks or sequential phase transitions.
+   - ZERO monospace terminal logs, terminal tables, or fake HUD metric cards.
+   - ZERO red pill badges, radar dots, or rounded chips. Those look tacky and do not blend with the picture.
+2. ZERO HUMANOID WALKING/RUNNING:
+   - STRICT BAN on characters walking or running (eliminates AI gait/biomechanical glitches).
+   - Enforce pure physical architectural, optical, or microscopic camera tracking (high-speed low-angle dolly, cinematic push, crane glide).
+3. 2-SHOT CINEMATIC ARC:
+   - Shot 1 (Tension/Threat, 0-4.5s): Physical manifestation of the crisis (e.g. server racks under heavy load, maglev sorting tracks under emergency amber beacons, optical subsea cable junction under pressure).
+   - Shot 2 (Resolution, 5-11s): Serene, stabilized high-concurrency architecture operating with zero latency and flawless symmetry.
+4. COPY / TYPOGRAPHY (Minimalist, borderless, high-impact):
+   - hook_line: ONE single punchy curiosity hook for the top of the video (max 8-10 words, e.g. "WHEN 50,000 ACTIVE USERS HIT CHECKOUT AT ONCE").
+   - resolution_title: ONE bold, elegant resolution line for the end (max 5 words, e.g. "SCALE WITHOUT THE CRASH.").
+   - cover_kicker: Category kicker in clean text without emojis or dots (e.g. "HIGH-CONCURRENCY ARCHITECTURE").
+   - cover_title: 3-5 word high-impact film title for the cover poster (e.g. "SCALING UNDER 20.7 CR TRAFFIC SURGE").
+   - cover_subtitle: 1 concise sentence explaining the crisis and Jaanucorp's hardened edge resilience.
 
 Respond STRICTLY in valid JSON matching this schema:
 {{
   "domain": "string (e.g. CONSUMER_TRAFFIC_SURGE, REGULATORY_SECURITY_AUDIT, FINTECH_HIGH_CONCURRENCY)",
   "archetype": "string (one of the 9 archetypes)",
-  "editorial_badge_phase1": "string (e.g. '📱 MATRIMONY CONSUMER SURGE • 10M+ USER CONCURRENCY')",
-  "editorial_badge_phase2": "string",
-  "editorial_badge_phase3": "string",
-  "editorial_badge_phase4": "string",
-  "phase1_headline": ["Headline line 1", "Headline line 2", "Headline line 3"],
-  "phase2_headline": ["Phase 2 line 1", "Phase 2 line 2", "Phase 2 line 3"],
-  "phase3_headline": ["Phase 3 line 1", "Phase 3 line 2"],
-  "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
-  "terminal_threat": {{
-    "header": "string",
-    "badge": "string",
-    "badge_color": "#FF4D4D",
-    "lines": [
-      ["METRIC 1:", "Value 1", "#FF4D4D"],
-      ["METRIC 2:", "Value 2", "#FFA500"],
-      ["METRIC 3:", "Value 3", "#FF4D4D"]
-    ]
-  }},
-  "terminal_resolution": {{
-    "header": "string",
-    "badge": "string",
-    "badge_color": "#00E5FF",
-    "lines": [
-      ["PROXY GATEWAY:", "Jaanucorp Hardened Edge", "#00E5FF"],
-      ["FILTER LATENCY:", "Sub-120ms SLA", "#00FF66"],
-      ["STATUS:", "100% Compliant", "#00FF66"]
-    ]
-  }},
-  "shot1_prompt": "Cinematic 2s prompt for Shot 1 (NO walking humans, pure camera tracking)",
-  "shot2_prompt": "Cinematic 2s prompt for Shot 2 (NO walking humans, pure camera tracking)",
-  "cover_direction": {{
-    "hook_badge": "string",
-    "main_headline": ["HEADLINE 1", "HEADLINE 2", "HEADLINE 3"],
-    "highlight_words": ["WORD1", "WORD2"],
-    "telemetry_summary": [
-      ["LABEL 1:", "VALUE 1", "#FF4D4D"],
-      ["LABEL 2:", "VALUE 2", "#FFA500"],
-      ["LABEL 3:", "VALUE 3", "#00FF66"]
-    ],
-    "interesting_description": "2-sentence punchy summary of the crisis and hardened edge survival.",
-    "play_cta": "▶ WATCH 11s ARCHITECTURE BREAKDOWN",
-    "background_concept": "Visual description of the dramatic physical environment"
-  }}
+  "hook_line": "string (max 8-10 words)",
+  "resolution_title": "string (max 5 words)",
+  "cover_kicker": "string (clean uppercase category, NO emojis or dots)",
+  "cover_title": "string (3-5 word clean film title)",
+  "cover_subtitle": "string (1 concise sentence)",
+  "shot1_prompt": "Cinematic 2s prompt for Shot 1 (pure camera tracking, NO walking humans)",
+  "shot2_prompt": "Cinematic 2s prompt for Shot 2 (pure camera tracking, NO walking humans)"
 }}
 """
         try:
@@ -242,12 +216,23 @@ Respond STRICTLY in valid JSON matching this schema:
             data = json.loads(resp.text)
             data["shot1_prompt"] = self.clean_prompt(data.get("shot1_prompt", ""))
             data["shot2_prompt"] = self.clean_prompt(data.get("shot2_prompt", ""))
-            if "terminal_threat" in data and "lines" in data["terminal_threat"]:
-                data["terminal_threat"]["lines"] = [tuple(line) for line in data["terminal_threat"]["lines"]]
-            if "terminal_resolution" in data and "lines" in data["terminal_resolution"]:
-                data["terminal_resolution"]["lines"] = [tuple(line) for line in data["terminal_resolution"]["lines"]]
-            if "cover_direction" in data and "telemetry_summary" in data["cover_direction"]:
-                data["cover_direction"]["telemetry_summary"] = [tuple(line) for line in data["cover_direction"]["telemetry_summary"]]
+
+            # Populate clean fields for cinematic video engine and cover engine
+            hook_text = data.get("hook_line", "SCALE UNDER HIGH CONCURRENCY")
+            res_text = data.get("resolution_title", "SCALE WITHOUT THE CRASH.")
+            kicker_text = data.get("cover_kicker", "ENTERPRISE ARCHITECTURE")
+            cover_title = data.get("cover_title", "HIGH-CONCURRENCY ARCHITECTURE")
+            cover_desc = data.get("cover_subtitle", "Zero-downtime edge architecture delivers sub-120ms resilience.")
+
+            data["phase1_headline"] = [hook_text]
+            data["phase4_headline"] = [res_text]
+            data["editorial_badge_phase1"] = kicker_text
+            data["cover_direction"] = {
+                "hook_badge": kicker_text,
+                "main_headline": [cover_title],
+                "highlight_words": ["scale", "crash", "surge", "outage", "resilience", "concurrency", "20.7", "120,000"],
+                "interesting_description": cover_desc,
+            }
             return data
         except Exception as e:
             print(f"[StorytellerAgent] Gemini synthesis error: {e}. Falling back to dynamic multi-archetype engine.")
@@ -276,7 +261,7 @@ Respond STRICTLY in valid JSON matching this schema:
 
         if archetype == "CONSUMER_TRAFFIC_SURGE":
             domain = "CONSUMER_PLATFORM_SURGE"
-            badge1 = f"📱 {entity_name} CONSUMER SCALE • HIGH-CONCURRENCY USER GROWTH"
+            badge1 = f"{entity_name} CONSUMER SCALE // HIGH-CONCURRENCY USER GROWTH"
             shot1_variants = [
                 (
                     f"Cinematic high-speed camera glide across modern glass skyscraper rooftops at midnight, "
@@ -330,7 +315,7 @@ Respond STRICTLY in valid JSON matching this schema:
 
         elif archetype == "QUICK_COMMERCE_LOGISTICS":
             domain = "SUPPLY_CHAIN_LOGISTICS"
-            badge1 = f"⚡ {entity_name} QUICK COMMERCE • 10-MINUTE DISPATCH RADAR"
+            badge1 = f"{entity_name} QUICK COMMERCE // 10-MINUTE DISPATCH RADAR"
             shot1_variants = [
                 (
                     f"Cinematic low-angle high-speed dolly tracking along multi-tiered automated maglev sorting tracks, "
@@ -384,7 +369,7 @@ Respond STRICTLY in valid JSON matching this schema:
 
         elif archetype == "NEURAL_AI_CORE":
             domain = "AI_DEEP_TECH"
-            badge1 = f"🧠 {entity_name} NEURAL INFERENCE • DISTRIBUTED COMPUTE CORE"
+            badge1 = f"{entity_name} NEURAL INFERENCE // DISTRIBUTED COMPUTE CORE"
             shot1_variants = [
                 (
                     f"Dramatic macro 35mm lens push into a colossal multi-dimensional crystalline tensor lattice, "
@@ -438,7 +423,7 @@ Respond STRICTLY in valid JSON matching this schema:
 
         elif archetype == "CYBER_LOCKDOWN":
             domain = "REGULATORY_SECURITY_AUDIT"
-            badge1 = f"🔴 {entity_name} REGULATORY MANDATE • INCIDENT RADAR"
+            badge1 = f"🔴 {entity_name} REGULATORY MANDATE // INCIDENT RADAR"
             shot1_variants = [
                 (
                     f"Cinematic slow low-angle tracking push into high-security cyber vault pressure doors sealing shut, "
@@ -492,7 +477,7 @@ Respond STRICTLY in valid JSON matching this schema:
 
         elif archetype == "SILICON_HARDWARE":
             domain = "SEMICONDUCTOR_FAB_HARDWARE"
-            badge1 = f"🔬 {entity_name} HARDWARE RADAR • SEMICONDUCTOR LITHOGRAPHY"
+            badge1 = f"{entity_name} HARDWARE RADAR // SEMICONDUCTOR LITHOGRAPHY"
             shot1_variants = [
                 (
                     f"Macro 35mm lens push-in over a polished silicon wafer micro-die, "
@@ -546,7 +531,7 @@ Respond STRICTLY in valid JSON matching this schema:
 
         elif archetype == "FINANCIAL_CONDUIT":
             domain = "FINTECH_HIGH_CONCURRENCY"
-            badge1 = f"💳 {entity_name} FINTECH CONDUIT • REAL-TIME SETTLEMENT"
+            badge1 = f"{entity_name} FINTECH CONDUIT // REAL-TIME SETTLEMENT"
             shot1_variants = [
                 (
                     f"High-speed low-angle Dutch-angle dolly sweep along pressurized gold and deep crimson payment conduits, "
@@ -600,7 +585,7 @@ Respond STRICTLY in valid JSON matching this schema:
 
         elif archetype == "ORBITAL_MESH":
             domain = "CLOUD_INFRASTRUCTURE_MESH"
-            badge1 = f"🌐 {entity_name} CLOUD MESH • MULTI-REGION RESILIENCE"
+            badge1 = f"{entity_name} CLOUD MESH // MULTI-REGION RESILIENCE"
             shot1_variants = [
                 (
                     f"Cinematic sweeping orbital perspective tracking across a multi-region cloud mesh over Earth, "
@@ -654,7 +639,7 @@ Respond STRICTLY in valid JSON matching this schema:
 
         elif archetype == "FIBER_PHOTONIC":
             domain = "OPTICAL_TELECOM_INFRASTRUCTURE"
-            badge1 = f"⚡ {entity_name} SUBSEA OPTICAL • 800 GBPS PHOTONIC CORE"
+            badge1 = f"{entity_name} SUBSEA OPTICAL // 800 GBPS PHOTONIC CORE"
             shot1_variants = [
                 (
                     f"Cinematic low-angle sweep across an abyssal ocean subsea fiber optic cable junction, "
@@ -708,7 +693,7 @@ Respond STRICTLY in valid JSON matching this schema:
 
         else: # HIGH_SPEED_RACK_DOLLY
             domain = "ENTERPRISE_HIGH_CONCURRENCY"
-            badge1 = f"🏛️ {entity_name} ENTERPRISE SCALE • HIGH-CONCURRENCY ARCHITECTURE"
+            badge1 = f"{entity_name} ENTERPRISE SCALE // HIGH-CONCURRENCY ARCHITECTURE"
             shot1_variants = [
                 (
                     f"Cinematic high-speed low-angle Dutch-angle dolly sweep across matte-black server cabinets under 98% memory load, "
@@ -764,24 +749,13 @@ Respond STRICTLY in valid JSON matching this schema:
             "domain": domain,
             "archetype": archetype,
             "editorial_badge_phase1": badge1,
-            "editorial_badge_phase2": f"MANDATE // {entity_name} DIRECTIVE",
-            "editorial_badge_phase3": "ARCHITECTURE VERIFIED // RESILIENCE GATE",
-            "editorial_badge_phase4": "ENTERPRISE SCALE // JAANUCORP",
             "phase1_headline": h1,
-            "phase2_headline": h2,
-            "phase3_headline": ["Sub-120ms Edge Concurrency:", "Zero-Downtime Resilience Gate"],
-            "phase4_headline": ["Scale Without The Crash.", "Hardened Architecture by Jaanucorp"],
-            "terminal_threat": {
-                "header": f"{entity_name} TELEMETRY // INCIDENT RADAR",
-                "badge": "⚠️ THREAT SURGE",
-                "badge_color": "#FF4D4D",
-                "lines": threat_lines
-            },
-            "terminal_resolution": {
-                "header": "JAANUCORP RESILIENCE PROXY // ACTIVE",
-                "badge": "🛡️ HARDENED SHIELD",
-                "badge_color": "#00E5FF",
-                "lines": res_lines
+            "phase4_headline": ["SCALE WITHOUT THE CRASH."],
+            "cover_direction": {
+                "hook_badge": badge1,
+                "main_headline": [f"{entity_name.upper()} SCALE", "UNDER CONCURRENCY SURGE"],
+                "highlight_words": ["SCALE", "SURGE", entity_name.upper()],
+                "interesting_description": cover_desc,
             },
             "shot1_prompt": self.clean_prompt(shot1),
             "shot2_prompt": self.clean_prompt(shot2),

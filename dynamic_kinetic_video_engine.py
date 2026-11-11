@@ -10,6 +10,8 @@ ZERO SLIDES. ZERO PRESENTATION CARDS. PURE MOTION.
 
 import os
 import sys
+import re
+import base64
 import shutil
 import subprocess
 import textwrap
@@ -411,228 +413,109 @@ class DynamicKineticVideoEngine:
         subprocess.run(cmd, check=True)
         return output_base
 
-    def build_autonomous_contextual_overlay_html(
-        self,
-        editorial_badge: str,
-        headline_lines: List[str],
-        terminal_data: Optional[Dict[str, Any]] = None,
-        is_threat: bool = True
-    ) -> str:
+    def build_cinematic_hook_overlay_html(self, hook_text: str) -> str:
         """
-        Renders pure transparent HTML/CSS with:
-        1. Contextual breaking badge (e.g. RBI REGULATORY MANDATE • MUMBAI)
-        2. High-impact kinetic headline
-        3. Live floating dark-glass Terminal HUD with concrete operational telemetry
+        Renders a clean, modern, borderless transparent overlay for the video hook:
+        - Pure white bold typography with soft drop shadow
+        - Key numbers and words highlighted in radiant cyan
+        - ZERO background boxes, ZERO pill badges, ZERO terminal HUDs
         """
-        badge_border = "rgba(239, 68, 68, 0.7)" if is_threat else "rgba(0, 229, 255, 0.7)"
-        badge_bg = "rgba(220, 38, 38, 0.25)" if is_threat else "rgba(0, 229, 255, 0.2)"
-        badge_color = "#FF6B6B" if is_threat else "#00E5FF"
-        dot_color = "#EF4444" if is_threat else "#00E5FF"
-
-        # Format headline
-        formatted_lines = []
-        for line in headline_lines:
-            words = line.split(" ")
-            line_parts = []
-            for w in words:
-                clean_w = w.strip(".,;:!?\"\'")
-                if any(k in clean_w.lower() for k in ["rbi", "audit", "security", "zero-downtime", "concurrency", "latency", "ai", "edge"]):
-                    line_parts.append(f'<span class="accent-cyan">{w}</span>')
-                elif any(k in clean_w.lower() for k in ["collapse", "stuffing", "attacks", "crash", "immediate"]):
-                    line_parts.append(f'<span class="accent-gold">{w}</span>')
-                else:
-                    line_parts.append(f'<span class="word">{w}</span>')
-            formatted_lines.append(" ".join(line_parts))
-        headline_html = "<br/>".join(formatted_lines)
-
-        # Build Terminal HUD HTML if present
-        terminal_html = ""
-        if terminal_data:
-            hud_header = terminal_data.get("header", "GATEWAY TELEMETRY // INCIDENT RADAR")
-            hud_badge = terminal_data.get("badge", "⚠️ ACTIVE")
-            hud_badge_color = terminal_data.get("badge_color", "#FF4D4D")
-            hud_border_left = "#EF4444" if is_threat else "#00E5FF"
-            hud_box_shadow = "rgba(239, 68, 68, 0.1)" if is_threat else "rgba(0, 229, 255, 0.15)"
-
-            log_rows = []
-            for label, val, color in terminal_data.get("lines", []):
-                log_rows.append(f"""
-                <div class="log-line">
-                    <span class="log-label">&gt; {label}</span>
-                    <span class="log-val" style="color: {color};">{val}</span>
-                </div>
-                """)
-            logs_html = "".join(log_rows)
-
-            terminal_html = f"""
-            <div class="terminal-hud" style="border-left: 4px solid {hud_border_left}; box-shadow: 0 12px 35px rgba(0,0,0,0.7), inset 0 0 20px {hud_box_shadow};">
-                <div class="terminal-header">
-                    <span>{hud_header}</span>
-                    <span style="color: {hud_badge_color}; font-weight: 800;">{hud_badge}</span>
-                </div>
-                {logs_html}
-            </div>
-            """
-
-        font_size = "40px" if len(headline_lines) >= 3 else "46px"
+        words = hook_text.split(" ")
+        formatted = []
+        for w in words:
+            clean_w = w.strip(".,;:!?\"'")
+            if any(char.isdigit() for char in clean_w) or clean_w.lower() in ["cr", "req/sec", "zero-downtime", "concurrency", "latency", "scale", "crash", "outage", "surge", "breach"]:
+                formatted.append(f'<span style="color:#38bdf8;">{w}</span>')
+            else:
+                formatted.append(w)
+        headline_html = " ".join(formatted)
 
         return f"""<!DOCTYPE html>
 <html>
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <style>
-  * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-  body {{
+  * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }}
+  body, html {{ width: 720px; height: 1280px; overflow: hidden; background: transparent; }}
+  .wrapper {{
     width: 720px;
     height: 1280px;
-    background: transparent !important;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding: 60px 48px;
-    overflow: hidden;
-  }}
-  .top-bar {{
-    display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
+    padding-top: 135px;
+    text-align: center;
   }}
-  .brand-tag {{
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.9);
-  }}
-  .brand-dot {{
-    width: 8px;
-    height: 8px;
-    background: #FFD700;
-    border-radius: 50%;
-    box-shadow: 0 0 10px #FFD700;
-  }}
-
-  .radar-pill {{
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: {badge_bg};
-    border: 1px solid {badge_border};
-    backdrop-filter: blur(16px);
-    padding: 6px 16px;
-    border-radius: 9999px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    color: {badge_color};
-    text-transform: uppercase;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-    margin-bottom: 20px;
-  }}
-  .pulse-dot {{
-    width: 8px;
-    height: 8px;
-    background: {dot_color};
-    border-radius: 50%;
-    box-shadow: 0 0 12px {dot_color};
-  }}
-
-  .headline-container {{
-    margin-bottom: 24px;
-  }}
-  .headline {{
-    font-size: {font_size};
+  .hook-title {{
+    font-size: 38px;
     font-weight: 900;
     line-height: 1.15;
+    color: #ffffff;
+    text-transform: uppercase;
     letter-spacing: -0.02em;
-    text-transform: uppercase;
-    text-shadow: 0 4px 25px rgba(0,0,0,0.95), 0 2px 8px rgba(0,0,0,0.8);
-  }}
-  .accent-cyan {{
-    color: #00E5FF;
-    text-shadow: 0 0 25px rgba(0,229,255,0.6);
-  }}
-  .accent-gold {{
-    color: #FFD700;
-    text-shadow: 0 0 25px rgba(255,215,0,0.6);
-  }}
-
-  .terminal-hud {{
-    background: rgba(10, 15, 28, 0.84);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 14px;
-    padding: 18px 22px;
-    backdrop-filter: blur(20px);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 14px;
-    line-height: 1.55;
-  }}
-  .terminal-header {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    padding-bottom: 8px;
-    margin-bottom: 10px;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: #94A3B8;
-    text-transform: uppercase;
-  }}
-  .log-line {{
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 4px;
-  }}
-  .log-label {{
-    color: #94A3B8;
-  }}
-  .log-val {{
-    font-weight: 700;
-  }}
-
-  .bottom-bar {{
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    font-family: monospace;
-    letter-spacing: 0.15em;
-    color: rgba(255,255,255,0.6);
-    text-transform: uppercase;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    max-width: 620px;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.95), 0 2px 8px rgba(0,0,0,0.9);
   }}
 </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="brand-tag">
-      <span class="brand-dot"></span>
-      <span>JAANUCORP • HIGH-CONCURRENCY ENGINEERING</span>
-    </div>
-  </div>
+<div class="wrapper">
+  <div class="hook-title">{headline_html}</div>
+</div>
+</body>
+</html>"""
 
-  <div class="main-content">
-    <div class="radar-pill">
-      <span class="pulse-dot"></span>
-      <span>{editorial_badge}</span>
-    </div>
-
-    <div class="headline-container">
-      <h1 class="headline">{headline_html}</h1>
-    </div>
-
-    {terminal_html}
-  </div>
-
-  <div class="bottom-bar">
-    <span>JAANUCORP.COM // FINTECH ARCHITECTURE</span>
-    <span>CONFIDENTIAL</span>
-  </div>
+    def build_cinematic_resolution_overlay_html(self, kicker: str, resolution_title: str) -> str:
+        """
+        Renders a clean, minimal lower-third branding overlay:
+        - Sleek uppercase kicker in cyan tracking 0.18em
+        - Bold, elegant resolution title in white
+        - ZERO background boxes, ZERO pill badges, ZERO terminal HUDs
+        """
+        return f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }}
+  body, html {{ width: 720px; height: 1280px; overflow: hidden; background: transparent; }}
+  .wrapper {{
+    width: 720px;
+    height: 1280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 145px;
+    text-align: center;
+  }}
+  .kicker {{
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #38bdf8;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+  }}
+  .res-title {{
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    max-width: 620px;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.95), 0 2px 8px rgba(0,0,0,0.9);
+  }}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="kicker">{kicker}</div>
+  <div class="res-title">{resolution_title}</div>
+</div>
 </body>
 </html>"""
 
@@ -645,16 +528,21 @@ class DynamicKineticVideoEngine:
         duration: float = 11.0,
     ) -> Path:
         """
-        Assembles the complete Autonomous Contextual Video Reel:
-        - Shot 1 (0.0s - 4.5s): Physical threat / crisis video + Threat Terminal HUD
+        Assembles a genuine, full-bleed cinematic video reel:
+        - 100% full-screen vertical footage with continuous camera movement
+        - Shot 1 (0.0s - 4.5s): Physical threat / crisis video
         - Transition (4.5s - 5.0s): Seamless film cross-dissolve
-        - Shot 2 (5.0s - 11.0s): Hardened resolution video + Verified Compliance HUD
-        - Stereo AAC Audio overlay.
+        - Shot 2 (5.0s - 11.0s): Hardened resolution video
+        - Hook overlay (0.3s - 3.3s): Borderless modern typography at top
+        - Resolution overlay (7.2s - 10.4s): Minimal lower-third at bottom
+        - Mid-video (3.3s - 7.2s): Pure uninterrupted cinematic visuals
+        - Stereo AAC Audio overlay
+        - Bakes Picture-First Hero Poster into Frame 0 (0.0s - 1.8s)
         """
         output_video_path.parent.mkdir(parents=True, exist_ok=True)
-        print(f"\n[DynamicKineticEngine] Building Autonomous Contextual Reel ({story_package.get('domain')})...")
+        print(f"\n[DynamicKineticEngine] Building Pure Cinematic Reel ({story_package.get('domain')})...")
 
-        # Step 1: Prepare multi-shot continuous video base
+        # Step 1: Prepare multi-shot continuous video base with film cross-dissolve
         base_video = self.prepare_multi_shot_video_base(
             shot_threat=shot_threat,
             shot_resolution=shot_resolution,
@@ -665,100 +553,56 @@ class DynamicKineticVideoEngine:
             height=1280
         )
 
-        # Step 2: Define 4 synchronized phases
-        phases = [
-            {
-                "badge": story_package.get("editorial_badge_phase1", "BREAKING RADAR"),
-                "lines": story_package.get("phase1_headline", ["High-Concurrency Alert"]),
-                "terminal": story_package.get("terminal_threat"),
-                "is_threat": True,
-                "start": 0.0,
-                "end": 2.7
-            },
-            {
-                "badge": story_package.get("editorial_badge_phase2", "MANDATE // REGULATION"),
-                "lines": story_package.get("phase2_headline", ["Legacy Gateways Collapse"]),
-                "terminal": story_package.get("terminal_threat"),
-                "is_threat": True,
-                "start": 2.8,
-                "end": 4.6
-            },
-            {
-                "badge": story_package.get("editorial_badge_phase3", "ARCHITECTURE VERIFIED"),
-                "lines": story_package.get("phase3_headline", ["Sub-120ms Edge Concurrency"]),
-                "terminal": story_package.get("terminal_resolution"),
-                "is_threat": False,
-                "start": 5.0,
-                "end": 8.0
-            },
-            {
-                "badge": story_package.get("editorial_badge_phase4", "ENTERPRISE SCALE"),
-                "lines": story_package.get("phase4_headline", ["Scale Without The Crash"]),
-                "terminal": story_package.get("terminal_resolution"),
-                "is_threat": False,
-                "start": 8.1,
-                "end": 11.0
-            },
-        ]
+        # Step 2: Extract clean copy lines (NO PPT slides!)
+        hook_lines = story_package.get("phase1_headline") or ["SCALE UNDER HIGH CONCURRENCY"]
+        hook_text = " ".join(hook_lines) if isinstance(hook_lines, list) else str(hook_lines)
+
+        kicker_text = "JAANUCORP HARDENED ARCHITECTURE"
+        res_lines = story_package.get("phase4_headline") or ["SCALE WITHOUT THE CRASH."]
+        res_text = " ".join(res_lines) if isinstance(res_lines, list) else str(res_lines)
 
         # Step 3: Render transparent overlays
-        overlay_pngs = []
-        for idx, p in enumerate(phases):
-            html = self.build_autonomous_contextual_overlay_html(
-                editorial_badge=p["badge"],
-                headline_lines=p["lines"],
-                terminal_data=p["terminal"],
-                is_threat=p["is_threat"]
-            )
-            out_png = self.output_dir / f"auton_overlay_p{idx}_{output_video_path.stem}.png"
-            self.render_transparent_frame(html, out_png)
-            overlay_pngs.append((out_png, p["start"], p["end"]))
+        out_hook_png = self.output_dir / f"cinematic_hook_{output_video_path.stem}.png"
+        out_res_png = self.output_dir / f"cinematic_res_{output_video_path.stem}.png"
 
-        # Step 4: Composite onto base video with FFmpeg
-        filter_inputs = "[0:v]"
-        filter_chains = []
+        hook_html = self.build_cinematic_hook_overlay_html(hook_text)
+        res_html = self.build_cinematic_resolution_overlay_html(kicker_text, res_text)
 
-        for i, (png_path, t_start, t_end) in enumerate(overlay_pngs):
-            input_idx = i + 1
-            out_label = f"v{i+1}" if i < len(overlay_pngs) - 1 else "video_out"
-            t_fade_in = t_start
-            t_fade_out = max(t_start + 0.3, t_end - 0.25)
+        self.render_transparent_frame(hook_html, out_hook_png)
+        self.render_transparent_frame(res_html, out_res_png)
 
-            # Phase 0 (first frame) must have full opacity at t=0.0s so frame 0 and autoplay-disabled apps show the full catchy cover immediately
-            if i == 0:
-                fade_in_str = ""
-            else:
-                fade_in_str = f"fade=t=in:st={t_fade_in}:d=0.25:alpha=1,"
+        # Step 4: Composite onto base video with smooth fade transitions
+        # Hook fades in at 0.3s, fades out at 3.3s
+        # Resolution fades in at 7.2s, fades out at 10.4s
+        filter_complex = (
+            "[1:v]format=rgba,fade=t=in:st=0.3:d=0.3:alpha=1,fade=t=out:st=3.2:d=0.3:alpha=1[ol0];"
+            "[2:v]format=rgba,fade=t=in:st=7.2:d=0.3:alpha=1,fade=t=out:st=10.3:d=0.3:alpha=1[ol1];"
+            "[0:v][ol0]overlay=0:0:enable='between(t,0.3,3.5)'[v1];"
+            "[v1][ol1]overlay=0:0:enable='between(t,7.2,10.6)'[video_out]"
+        )
 
-            chain = (
-                f"[{input_idx}:v]format=rgba,{fade_in_str}"
-                f"fade=t=out:st={t_fade_out}:d=0.25:alpha=1[ol{i}];"
-                f"{filter_inputs}[ol{i}]overlay=0:0:enable='between(t,{t_start},{t_end})'[{out_label}]"
-            )
-            filter_chains.append(chain)
-            filter_inputs = f"[{out_label}]"
-
-        full_filter_complex = ";".join(filter_chains)
-
-        cmd = [self.ffmpeg_exe, "-y", "-i", str(base_video)]
-        for png_path, _, _ in overlay_pngs:
-            cmd.extend(["-loop", "1", "-t", str(duration), "-i", str(png_path)])
+        cmd = [
+            self.ffmpeg_exe, "-y",
+            "-i", str(base_video),
+            "-loop", "1", "-t", str(duration), "-i", str(out_hook_png),
+            "-loop", "1", "-t", str(duration), "-i", str(out_res_png),
+        ]
 
         has_audio = AUDIO_PATH.exists()
         if has_audio:
             cmd.extend(["-i", str(AUDIO_PATH)])
-
-        cmd.extend([
-            "-filter_complex", full_filter_complex,
-            "-map", "[video_out]",
-        ])
-
-        if has_audio:
             cmd.extend([
-                "-map", f"{len(overlay_pngs) + 1}:a",
-                "-af", f"afade=t=out:st={duration - 1.0}:d=1.0,volume=0.9",
+                "-filter_complex", filter_complex,
+                "-map", "[video_out]",
+                "-map", "3:a",
+                "-af", f"afade=t=out:st={duration - 1.0}:d=1.0,volume=0.85",
                 "-c:a", "aac",
                 "-b:a", "192k",
+            ])
+        else:
+            cmd.extend([
+                "-filter_complex", filter_complex,
+                "-map", "[video_out]",
             ])
 
         cmd.extend([
@@ -771,50 +615,62 @@ class DynamicKineticVideoEngine:
             str(output_video_path)
         ])
 
+        print(f"[DynamicKineticEngine] Rendering pure cinematic reel via FFmpeg...")
         subprocess.run(cmd, check=True)
-        print(f"[DynamicKineticEngine] Synthesized base kinetic reel: {output_video_path} ({output_video_path.stat().st_size} bytes)")
+        print(f"[DynamicKineticEngine] Synthesized pure cinematic reel: {output_video_path} ({output_video_path.stat().st_size} bytes)")
 
-        # Step 5: Bake Visual Hero Poster directly into Frame 0 (t=0.0s - 1.8s)
-        # Ensures that whether video is paused at 0:00 or autoplay is disabled,
-        # the user sees the striking contextual picture-first poster immediately!
-        try:
-            cover_res = self.generate_catchy_video_covers(
-                output_dir=self.output_dir,
-                base_video_path=output_video_path,
-                story_package=story_package,
-            )
-            vertical_poster = cover_res.get("primary_cover")
-            if vertical_poster and vertical_poster.exists():
-                print(f"[DynamicKineticEngine] Baking Visual Hero Poster into Frame 0 (0.0s - 1.8s) of {output_video_path.name}...")
-                temp_baked = self.output_dir / f"baked_{output_video_path.name}"
-                filter_bake = (
-                    f"[1:v]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1,"
-                    f"fade=t=out:st=1.5:d=0.3:alpha=1[poster];"
-                    f"[0:v][poster]overlay=0:0:enable='between(t,0,1.8)'[v]"
-                )
-                cmd_bake = [
-                    self.ffmpeg_exe, "-y",
-                    "-i", str(output_video_path),
-                    "-loop", "1", "-t", "1.8", "-i", str(vertical_poster),
-                    "-filter_complex", filter_bake,
-                    "-map", "[v]",
-                ]
-                if has_audio:
-                    cmd_bake.extend(["-map", "0:a", "-c:a", "copy"])
-                cmd_bake.extend([
-                    "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
-                    "-movflags", "+faststart",
-                    str(temp_baked)
-                ])
-                res_bake = subprocess.run(cmd_bake, capture_output=True, text=True)
-                if res_bake.returncode == 0 and temp_baked.exists() and temp_baked.stat().st_size > 1000:
-                    import shutil
-                    shutil.move(str(temp_baked), str(output_video_path))
-                    print(f"[DynamicKineticEngine] Successfully baked Visual Hero Poster into Frame 0: {output_video_path} ({output_video_path.stat().st_size} bytes)")
-        except Exception as e:
-            print(f"[DynamicKineticEngine] Warning: Poster baking error: {e}")
+        # Step 5: Optional Picture-First Hero Poster Frame 0 (hold_duration=0.0 for pure cinematic motion)
+        self.bake_visual_hero_poster_into_frame0(
+            video_path=output_video_path,
+            story_package=story_package,
+            hold_duration=0.0
+        )
 
         return output_video_path
+
+    def bake_visual_hero_poster_into_frame0(
+        self,
+        video_path: Path,
+        story_package: Dict[str, Any],
+        hold_duration: float = 0.0,
+    ) -> Path:
+        """
+        Optionally overlays the picture-first hero poster onto the initial frames of the video reel.
+        If hold_duration <= 0.0 (default for pure cinematic flow), it leaves the video starting immediately
+        with active camera movement and zero PPT freeze.
+        """
+        if hold_duration <= 0.0:
+            return video_path
+
+        poster_candidate = self.output_dir / "video_cover_vertical_9x16.jpg"
+        if not poster_candidate.exists():
+            poster_candidate = Path("output/visual_hero_poster_vertical.jpg")
+
+        if not poster_candidate.exists():
+            return video_path
+
+        temp_out = video_path.with_name(f"f0_{video_path.name}")
+        cmd = [
+            self.ffmpeg_exe, "-y",
+            "-i", str(video_path),
+            "-loop", "1", "-t", str(hold_duration), "-i", str(poster_candidate),
+            "-filter_complex", f"[1:v]scale=720:1280[poster];[0:v][poster]overlay=0:0:enable='between(t,0,{hold_duration})'[v]",
+            "-map", "[v]",
+            "-map", "0:a?",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+            "-c:a", "copy",
+            str(temp_out)
+        ]
+        try:
+            subprocess.run(cmd, check=True)
+            if temp_out.exists() and temp_out.stat().st_size > 0:
+                temp_out.replace(video_path)
+        except Exception as e:
+            print(f"[DynamicKineticEngine] Warning: Could not bake frame0 poster: {e}")
+            if temp_out.exists():
+                temp_out.unlink()
+
+        return video_path
 
     def generate_multi_shot_narrative_reel(
         self,
@@ -1123,59 +979,53 @@ class DynamicKineticVideoEngine:
         instruction_tweaks: Optional[str] = None
     ) -> str:
         """
-        Builds a separate, high-impact standalone picture-first poster:
-        1. Striking visual hero artwork (unblurred, clear composition depicting the crisis context)
-        2. Top scrim: Editorial badge pill + bold headline with yellow/cyan highlights
-        3. Bottom scrim: Stat chips + prominent glowing CTA button
+        Builds a clean, elegant, poster-grade picture-first video cover:
+        - 100% unblocked 8K visual hero artwork
+        - Smooth, subtle dark gradient at the bottom that blends naturally with the picture
+        - ZERO red pill badges, ZERO stat-chips, ZERO fake play buttons
+        - Crisp, modern film title typography
         """
-        hook_badge = cover_direction.get("hook_badge", "🔴 BREAKING // TECH RADAR")
+        kicker = cover_direction.get("hook_badge", "ENTERPRISE ARCHITECTURE")
+        # Clean off any pill symbols or emojis from kicker
+        kicker_clean = re.sub(r"^[🔴⚡🧠💳🔬🌐🏛️📱\s•]+", "", kicker).strip()
+
         headline_lines = cover_direction.get("main_headline", ["High-Concurrency Alert"])
-        highlight_words = [w.lower() for w in cover_direction.get("highlight_words", ["collapse", "120,000", "rbi", "gateways", "surge", "3nm", "fab"])]
-        play_cta = cover_direction.get("play_cta", "WATCH 11s ARCHITECTURAL BREAKDOWN")
+        if isinstance(headline_lines, list):
+            headline_text = " ".join(headline_lines)
+        else:
+            headline_text = str(headline_lines)
 
-        formatted_lines = []
-        for line in headline_lines:
-            words = line.split(" ")
-            line_parts = []
-            for w in words:
-                clean_w = w.strip(".,;:!?\"'")
-                if any(k in clean_w.lower() for k in ["rbi", "audit", "security", "zero-downtime", "concurrency", "latency", "resilience", "3nm", "nvidia", "tata", "fab", "upi"]):
-                    line_parts.append(f'<span style="color:#00f2fe; text-shadow: 0 0 20px rgba(0,242,254,0.6);">{w}</span>')
-                elif any(k in clean_w.lower() for k in highlight_words or ["collapse", "stuffing", "attacks", "crash", "immediate", "surge", "crisis"]):
-                    line_parts.append(f'<span style="color:#facc15; text-shadow: 0 0 25px rgba(250,204,21,0.5);">{w}</span>')
-                else:
-                    line_parts.append(f'{w}')
-            formatted_lines.append(" ".join(line_parts))
-        headline_html = "<br/>".join(formatted_lines)
-
-        telemetry_items = cover_direction.get("telemetry_summary") or [
-            ("⚡", "120K REQ/S SURGE"),
-            ("🛡️", "SUB-120MS EDGE"),
-            ("✓", "ZERO DOWNTIME"),
-        ]
-        chips_html = ""
-        for item in telemetry_items[:3]:
-            if isinstance(item, (tuple, list)):
-                label = f"{item[0]} {item[1]}" if len(item) == 2 else str(item[0])
+        # Highlight key words
+        highlight_words = [w.lower() for w in cover_direction.get("highlight_words", ["scale", "overloads", "crash", "surge", "20.7", "120,000"])]
+        formatted_words = []
+        for w in headline_text.split(" "):
+            clean_w = w.strip(".,;:!?\"'")
+            if clean_w.lower() in highlight_words or any(char.isdigit() for char in clean_w):
+                formatted_words.append(f'<span style="color:#38bdf8;">{w}</span>')
             else:
-                label = str(item)
-            chips_html += f'<div class="stat-chip">{label}</div>\n'
+                formatted_words.append(w)
+        headline_html = " ".join(formatted_words)
+
+        subtitle = cover_direction.get("interesting_description", "Zero-downtime edge architecture for scaling platforms.")
+        # Truncate subtitle to 1 clean sentence
+        if "." in subtitle:
+            subtitle = subtitle.split(".")[0].strip() + "."
 
         if aspect_ratio == "1:1":
-            top_padding = "36px 32px 24px"
-            bottom_padding = "24px 32px 36px"
+            bottom_padding = "44px 36px 40px"
             headline_font_size = "34px"
-            cta_font_size = "14px"
+            kicker_font_size = "12px"
+            sub_font_size = "14px"
         elif aspect_ratio == "16:9":
-            top_padding = "28px 44px 20px"
-            bottom_padding = "20px 44px 28px"
+            bottom_padding = "36px 48px 32px"
             headline_font_size = "32px"
-            cta_font_size = "13px"
+            kicker_font_size = "12px"
+            sub_font_size = "13px"
         else:
-            top_padding = "44px 36px 30px"
-            bottom_padding = "30px 36px 44px"
-            headline_font_size = "32px"
-            cta_font_size = "15px"
+            bottom_padding = "60px 44px 54px"
+            headline_font_size = "38px"
+            kicker_font_size = "13px"
+            sub_font_size = "15px"
 
         return f"""<!DOCTYPE html>
 <html>
@@ -1190,107 +1040,51 @@ class DynamicKineticVideoEngine:
     height: {height}px;
     background-image: url('data:image/jpeg;base64,{base_frame_b64}');
     background-size: cover;
-    background-position: center 25%;
+    background-position: center;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-end;
   }}
-  .top-scrim {{
-    padding: {top_padding};
-    background: linear-gradient(180deg, rgba(3, 7, 18, 0.94) 0%, rgba(3, 7, 18, 0.72) 55%, rgba(3, 7, 18, 0) 100%);
+  .bottom-vignette {{
+    padding: {bottom_padding};
+    background: linear-gradient(0deg, rgba(2, 6, 23, 0.95) 0%, rgba(2, 6, 23, 0.75) 45%, rgba(2, 6, 23, 0) 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }}
-  .badge {{
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(220, 38, 38, 0.35);
-    border: 1px solid rgba(239, 68, 68, 0.75);
-    padding: 6px 14px;
-    border-radius: 9999px;
-    font-size: 13px;
-    font-weight: 800;
-    color: #fecaca;
-    letter-spacing: 0.08em;
+  .category-kicker {{
+    font-size: {kicker_font_size};
+    font-weight: 700;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    backdrop-filter: blur(8px);
-    margin-bottom: 12px;
-  }}
-  .badge-dot {{
-    width: 8px;
-    height: 8px;
-    background: #ef4444;
-    border-radius: 50%;
-    box-shadow: 0 0 10px #ef4444;
+    color: #38bdf8;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
   }}
   .headline {{
     font-size: {headline_font_size};
     font-weight: 900;
-    line-height: 1.15;
+    line-height: 1.12;
     color: #ffffff;
     text-transform: uppercase;
     letter-spacing: -0.02em;
-    text-shadow: 0 2px 14px rgba(0,0,0,0.95);
+    text-shadow: 0 4px 20px rgba(0,0,0,0.9);
   }}
-  .bottom-scrim {{
-    padding: {bottom_padding};
-    background: linear-gradient(0deg, rgba(3, 7, 18, 0.96) 0%, rgba(3, 7, 18, 0.75) 60%, rgba(3, 7, 18, 0) 100%);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }}
-  .stat-row {{
-    display: flex;
-    gap: 10px;
-  }}
-  .stat-chip {{
-    flex: 1;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 10px;
-    padding: 9px 8px;
-    text-align: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: #e2e8f0;
-    backdrop-filter: blur(10px);
-  }}
-  .play-cta {{
-    width: 100%;
-    background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
-    border-radius: 12px;
-    padding: 15px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-size: {cta_font_size};
-    font-weight: 800;
-    color: #031126;
-    letter-spacing: 0.04em;
-    box-shadow: 0 4px 25px rgba(0, 242, 254, 0.45);
-    text-transform: uppercase;
-  }}
-  .play-icon {{
-    width: 18px;
-    height: 18px;
-    fill: #031126;
+  .subtitle {{
+    font-size: {sub_font_size};
+    font-weight: 500;
+    line-height: 1.45;
+    color: #94a3b8;
+    max-width: 600px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
   }}
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="top-scrim">
-    <div class="badge"><div class="badge-dot"></div>{hook_badge}</div>
+  <div class="bottom-vignette">
+    <div class="category-kicker">{kicker_clean}</div>
     <div class="headline">{headline_html}</div>
-  </div>
-  <div class="bottom-scrim">
-    <div class="stat-row">
-      {chips_html}
-    </div>
-    <div class="play-cta">
-      <svg class="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-      {play_cta}
-    </div>
+    <div class="subtitle">{subtitle}</div>
   </div>
 </div>
 </body>
