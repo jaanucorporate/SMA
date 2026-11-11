@@ -1333,8 +1333,14 @@ class DynamicKineticVideoEngine:
             }
 
         # Step 1: Resolve high-impact Picture-First visual artwork from archetype library
-        archetype = story_package.get("archetype") or story_package.get("domain") or "CYBER_LOCKDOWN"
+        archetype = story_package.get("archetype") or story_package.get("domain") or "CONSUMER_TRAFFIC_SURGE"
         archetype_map = {
+            "CONSUMER_TRAFFIC_SURGE": Path("assets/archetypes/consumer_traffic_surge.jpg"),
+            "CONSUMER_PLATFORM_SURGE": Path("assets/archetypes/consumer_traffic_surge.jpg"),
+            "QUICK_COMMERCE_LOGISTICS": Path("assets/archetypes/quick_commerce_logistics.jpg"),
+            "SUPPLY_CHAIN_LOGISTICS": Path("assets/archetypes/quick_commerce_logistics.jpg"),
+            "NEURAL_AI_CORE": Path("assets/archetypes/neural_ai_core.jpg"),
+            "AI_DEEP_TECH": Path("assets/archetypes/neural_ai_core.jpg"),
             "CYBER_LOCKDOWN": Path("assets/archetypes/cyber_lockdown.jpg"),
             "REGULATORY_SECURITY_AUDIT": Path("assets/archetypes/cyber_lockdown.jpg"),
             "SILICON_HARDWARE": Path("assets/archetypes/silicon_hardware.jpg"),
@@ -1349,7 +1355,7 @@ class DynamicKineticVideoEngine:
                 hero_art_path = p
                 break
         if not hero_art_path or not hero_art_path.exists():
-            hero_art_path = Path("assets/archetypes/cyber_lockdown.jpg")
+            hero_art_path = Path("assets/archetypes/consumer_traffic_surge.jpg")
 
         if hero_art_path.exists():
             print(f"[DynamicKineticEngine] Selected Picture-First Artwork: {hero_art_path.name} for archetype: {archetype}")

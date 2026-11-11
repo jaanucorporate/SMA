@@ -1,7 +1,8 @@
 """
 Media Uploader Bridge for Buffer Ingestion.
-Uploads locally generated media assets from media/ to a public streaming endpoint
-and verifies the direct streaming URL via HTTP HEAD before passing to Buffer.
+Uploads locally generated media assets to a permanent public streaming CDN
+(Hugging Face Dataset CDN: Horacehoney45/marketing-media-cdn) and verifies
+the direct streaming URL via HTTP before passing to Buffer.
 """
 
 import os
@@ -10,7 +11,11 @@ import re
 import time
 import requests
 from pathlib import Path
+from datetime import datetime
 from typing import Optional
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Force UTF-8 on Windows
 if hasattr(sys.stdout, "reconfigure"):
@@ -20,15 +25,17 @@ if hasattr(sys.stderr, "reconfigure"):
 
 
 class MediaUploader:
-    def __init__(self, timeout: int = 45):
+    def __init__(self, timeout: int = 60):
         self.timeout = timeout
         self.headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MarketingStudioBot/1.0"}
+        self.repo_id = os.getenv("HF_MEDIA_REPO", "Horacehoney45/marketing-media-cdn")
+        self.hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGING_FACE_HUB_TOKEN")
 
     def upload_file(self, file_path: str) -> Optional[str]:
         """
         Uploads a media file (PNG, JPG, MP4) and returns a verified, public direct streaming URL.
-        Primary host: uguu.se (fast, direct static streaming, fully compatible with Buffer crawler).
-        Fallbacks: catbox.moe, tmpfiles.org.
+        Primary host: Hugging Face Dataset CDN (100% permanent, public, global Fastly/AWS CDN, never expires).
+        Fallbacks: uguu.se, tmpfiles.org.
         """
         p = Path(file_path)
         if not p.exists():
@@ -37,24 +44,24 @@ class MediaUploader:
 
         print(f"[MediaUploader] Uploading {p.name} ({p.stat().st_size} bytes) for Buffer ingestion...")
 
-        # 1. Primary: uguu.se (Fast, direct raw file, Buffer crawler compatible)
+        # 1. Primary: Hugging Face Dataset Media CDN (Permanent storage, never expires)
         try:
+            url = self._upload_huggingface(p)
+            if url and self._verify_stream_url(url):
+                print(f"[MediaUploader] Successfully verified permanent HF CDN URL: {url}")
+                return url
+        except Exception as e:
+            print(f"[MediaUploader] Hugging Face CDN upload error: {e}")
+
+        # 2. Fallback: uguu.se (Ephemeral 3-24hr fallback)
+        try:
+            print("[MediaUploader] Attempting fallback to uguu.se...")
             url = self._upload_uguu(p)
             if url and self._verify_stream_url(url):
                 print(f"[MediaUploader] Successfully verified direct Uguu stream URL: {url}")
                 return url
         except Exception as e:
             print(f"[MediaUploader] uguu.se upload error: {e}")
-
-        # 2. Fallback: catbox.moe
-        try:
-            print("[MediaUploader] Attempting fallback to catbox.moe...")
-            url = self._upload_catbox(p)
-            if url and self._verify_stream_url(url):
-                print(f"[MediaUploader] Successfully verified Catbox stream URL: {url}")
-                return url
-        except Exception as e:
-            print(f"[MediaUploader] catbox.moe fallback error: {e}")
 
         # 3. Fallback: tmpfiles.org
         try:
@@ -69,6 +76,39 @@ class MediaUploader:
         print("[MediaUploader] Fatal: All upload hosts failed.")
         return None
 
+    def _upload_huggingface(self, p: Path) -> Optional[str]:
+        """
+        Uploads directly to Hugging Face Dataset CDN: Horacehoney45/marketing-media-cdn.
+        Permanent, direct static HTTP 200/206 streaming, global AWS/Fastly CDN.
+        Guarantees posts scheduled days in advance will never fail with expired URLs.
+        """
+        if not self.hf_token:
+            print("[MediaUploader] HF_TOKEN not found, skipping permanent HF CDN.")
+            return None
+
+        from huggingface_hub import HfApi
+        api = HfApi(token=self.hf_token)
+
+        try:
+            api.create_repo(repo_id=self.repo_id, repo_type="dataset", private=False, exist_ok=True)
+        except Exception:
+            pass
+
+        month_str = datetime.now().strftime("%Y-%m")
+        subfolder = "videos" if p.suffix.lower() == ".mp4" else "covers"
+        repo_path = f"{month_str}/{subfolder}/{p.name}"
+
+        api.upload_file(
+            path_or_fileobj=str(p),
+            path_in_repo=repo_path,
+            repo_id=self.repo_id,
+            repo_type="dataset",
+            commit_message=f"Upload {p.name} to permanent marketing media CDN"
+        )
+
+        public_url = f"https://huggingface.co/datasets/{self.repo_id}/resolve/main/{repo_path}"
+        return public_url
+
     def _upload_uguu(self, p: Path) -> Optional[str]:
         with open(p, "rb") as f:
             resp = requests.post(
@@ -82,21 +122,6 @@ class MediaUploader:
             files = data.get("files", [])
             if files and "url" in files[0]:
                 return files[0]["url"]
-        return None
-
-    def _upload_catbox(self, p: Path) -> Optional[str]:
-        with open(p, "rb") as f:
-            resp = requests.post(
-                "https://catbox.moe/user/api.php",
-                data={"reqtype": "fileupload"},
-                files={"fileToUpload": (p.name, f)},
-                headers=self.headers,
-                timeout=self.timeout,
-            )
-        if resp.status_code == 200:
-            url = resp.text.strip()
-            if url.startswith("http://") or url.startswith("https://"):
-                return url
         return None
 
     def _upload_tmpfiles(self, p: Path) -> Optional[str]:
@@ -127,24 +152,15 @@ class MediaUploader:
     def _verify_stream_url(self, url: str) -> bool:
         """Sends a HEAD or lightweight GET request to verify HTTP 200/206 status."""
         try:
-            r = requests.head(url, headers=self.headers, timeout=10, allow_redirects=True)
+            r = requests.head(url, headers=self.headers, timeout=15, allow_redirects=True)
             if r.status_code in [200, 206]:
                 return True
         except Exception:
             pass
         try:
-            r = requests.get(url, headers=self.headers, timeout=10, stream=True)
+            r = requests.get(url, headers=self.headers, timeout=15, stream=True, allow_redirects=True)
             if r.status_code in [200, 206]:
                 return True
         except Exception as e:
             print(f"[MediaUploader] Verification failed for {url}: {e}")
         return False
-
-
-if __name__ == "__main__":
-    uploader = MediaUploader()
-    p = list(Path("media").glob("**/*.png"))
-    if p:
-        print(f"Testing upload for {p[0]}...")
-        direct_url = uploader.upload_file(str(p[0]))
-        print("Direct URL:", direct_url)

@@ -35,8 +35,11 @@ app.include_router(analytics_router)
 app.include_router(vault_router)
 app.include_router(pipeline_router)
 
-# Mount Static Assets
+# Mount Static Assets & Local Media
 app.mount("/static", StaticFiles(directory=str(config.STATIC_DIR)), name="static")
+app.mount("/media", StaticFiles(directory=str(config.MEDIA_DIR)), name="media")
+app.mount("/output", StaticFiles(directory=str(config.OUTPUT_DIR)), name="output")
+app.mount("/assets", StaticFiles(directory=str(config.ASSETS_DIR)), name="assets")
 
 
 @app.get("/api/health")
