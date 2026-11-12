@@ -1,36 +1,36 @@
 {
-  "date": "2026-11-11",
-  "timestamp": "2026-11-11T11:24:42.326103",
-  "news_title": "ED Attaches \u20b914 Cr Assets In HashPe Crypto Ponzi Fraud Case",
+  "date": "2026-11-12",
+  "timestamp": "2026-11-12T11:44:27.953098",
+  "news_title": "Rentomojo Q2 Revenue Jumps 53% YoY To \u20b9142 Cr, Net Profit Slumps 63%",
   "news_source": "Inc42 (Startups & Tech)",
-  "news_url": "https://inc42.com/buzz/ed-attaches-%e2%82%b914-cr-assets-in-hashpe-crypto-ponzi-fraud-case/",
-  "shot1_prompt": "Dynamic high-altitude dolly sweep over an illuminated tech metropolis cyber-grid, millions of glowing consumer connection nodes pulsing into ED Attaches infrastructure, amber flash-traffic warnings reflecting across obsidian surfaces, moody cinematic lighting.",
-  "shot2_prompt": "Cinematic steady camera push down an immaculate platform atrium, dual-frequency royal blue and emerald indicator channels operating with frictionless precision, flawless architectural reflections, pristine digital engineering.",
+  "news_url": "https://inc42.com/buzz/rentomojo-q2-fy27-revenue-jumps-53-yoy-to-%e2%82%b9142-cr-net-profit-slumps-63-to-%e2%82%b918-2-cr/",
+  "shot1_prompt": "Cinematic high-speed camera glide across modern glass skyscraper rooftops at midnight, radiant amber and royal blue data beams arcing between towering buildings into a centralized Rentomojo Q2 nexus, intense atmospheric night haze, glowing mobile connection telemetry, 35mm anamorphic chiaroscuro.",
+  "shot2_prompt": "Smooth cinematic forward tracking through a serene crystalline mobile gateway platform, luminous royal blue and warm gold optical conduits pulsing in steady harmonic cadence, pristine architectural symmetry, flawless depth of field, zero latency data flow.",
   "narrative_logline": null,
   "film_scorecard": {
-    "overall_score": 86.5,
+    "overall_score": 87.1,
     "verdict": "APPROVED",
     "cinematic_grade": "DIRECTOR APPROVED",
     "breakdown": {
       "composition": {
-        "score": 16.5,
+        "score": 17.0,
         "critique": "Strong spatial depth, leading lines, and balanced architectural perspective for Enterprise Architecture."
       },
       "lighting": {
-        "score": 18.7,
-        "critique": "High dynamic range (contrast 51.7) with rich chiaroscuro shadows and motivated neon highlights."
+        "score": 18.6,
+        "critique": "High dynamic range (contrast 50.9) with rich chiaroscuro shadows and motivated neon highlights."
       },
       "motion": {
-        "score": 17.8,
-        "critique": "Fluid intentional camera movement across frames (measured motion variance: 14.5%)."
+        "score": 16.5,
+        "critique": "Fluid intentional camera movement across frames (measured motion variance: 4.0%)."
       },
       "atmosphere": {
-        "score": 17.0,
+        "score": 18.0,
         "critique": "Captures high-stakes enterprise scale, technical urgency, and premium corporate authority."
       },
       "artifacts": {
-        "score": 16.5,
-        "critique": "Pristine physical geometry (sharpness: 8), zero humanoid gait glitches, zero hallucinated text."
+        "score": 17.0,
+        "critique": "Pristine physical geometry (sharpness: 241), zero humanoid gait glitches, zero hallucinated text."
       }
     },
     "director_summary": "Superb depth of field, high-contrast chiaroscuro lighting, and fluid camera dynamics communicating Enterprise Architecture scale.",
@@ -67,9 +67,9 @@
       }
     }
   },
-  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261111_112326.mp4",
-  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261111_112330.mp4",
-  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261111_112330.mp4",
+  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261112_114305.mp4",
+  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261112_114316.mp4",
+  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261112_114316.mp4",
   "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-11/video_cover_vertical_9x16.jpg",
   "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/covers/video_cover_vertical_9x16.jpg",
   "cover_scorecard": {
@@ -91,7 +91,7 @@
       },
       "brand_lighting": {
         "score": 14.0,
-        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 57.4) and neon accents."
+        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 57.3) and neon accents."
       },
       "artifacts": {
         "score": 14.0,
@@ -111,21 +111,21 @@
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af4507942a5c8fca242072a",
+      "post_id": "6af5a69a4926d8280f0bb3b5",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af45079a197a2c4d5788a85",
+      "post_id": "6af5a69b8dea3df8ddbae64a",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af4507ab4e8551038998407",
+      "post_id": "6af5a69b09e869a662dc6e96",
       "post_status": "scheduled"
     }
   ],
