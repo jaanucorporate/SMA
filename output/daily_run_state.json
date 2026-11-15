@@ -1,14 +1,14 @@
 {
-  "date": "2026-11-14",
-  "timestamp": "2026-11-14T10:50:03.083355",
-  "news_title": "Microsoft\u2019s Outlook Outage Drags On: Indian Enterprises Are Feeling The Heat",
-  "news_source": "Inc42 (Startups & Tech)",
-  "news_url": "https://inc42.com/features/microsofts-outlook-outage-drags-on-indian-enterprises-are-feeling-the-heat/",
-  "shot1_prompt": "Cinematic low-angle tracking push through an obsidian futuristic tech plaza, colossal architectural glass monoliths reflecting cascading golden data streams and amber traffic surge pulses, deep atmospheric contrast, pristine reflections on polished wet ground, zero human figures.",
-  "shot2_prompt": "Cinematic wide low-angle camera glide across reflective obsidian skyscraper glass, dense golden and electric blue data pulses cascading toward a central Microsoft nexus, atmospheric night mist, boosted chiaroscuro contrast, 35mm anamorphic lens breathing, zero human figures.",
+  "date": "2026-11-15",
+  "timestamp": "2026-11-15T11:25:22.320681",
+  "news_title": "American cryptocurrency exchange Coinbase has temporarily suspended Indian rupee (INR) withdrawals following an outage at its banking partner, leaving users unable to transfer funds to their bank accounts. The disruption began November 9 and remaine",
+  "news_source": "Instagram",
+  "news_url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE02T084X2hDSUQ5blhCZTctUGdaUVc1bDBBTVRWYnE0aUd5OTh2WDFfUjFURmZRMmk4Mm9ZOXFWdWNxR1Atb2pYTkxCWkM0M3FhM3c?oc=5",
+  "shot1_prompt": "Dynamic high-altitude dolly sweep over an illuminated tech metropolis cyber-grid, millions of glowing consumer connection nodes pulsing into American infrastructure, amber flash-traffic warnings reflecting across obsidian surfaces, moody cinematic lighting.",
+  "shot2_prompt": "Cinematic steady camera push down an immaculate platform atrium, dual-frequency royal blue and emerald indicator channels operating with frictionless precision, flawless architectural reflections, pristine digital engineering.",
   "narrative_logline": null,
   "film_scorecard": {
-    "overall_score": 86.2,
+    "overall_score": 85.3,
     "verdict": "APPROVED",
     "cinematic_grade": "DIRECTOR APPROVED",
     "breakdown": {
@@ -17,20 +17,20 @@
         "critique": "Strong spatial depth, leading lines, and balanced architectural perspective for Enterprise Architecture."
       },
       "lighting": {
-        "score": 19.5,
-        "critique": "High dynamic range (contrast 62.9) with rich chiaroscuro shadows and motivated neon highlights."
+        "score": 18.0,
+        "critique": "High dynamic range (contrast 44.7) with rich chiaroscuro shadows and motivated neon highlights."
       },
       "motion": {
-        "score": 16.3,
-        "critique": "Fluid intentional camera movement across frames (measured motion variance: 2.6%)."
+        "score": 16.9,
+        "critique": "Fluid intentional camera movement across frames (measured motion variance: 7.2%)."
       },
       "atmosphere": {
         "score": 17.0,
         "critique": "Captures high-stakes enterprise scale, technical urgency, and premium corporate authority."
       },
       "artifacts": {
-        "score": 16.8,
-        "critique": "Pristine physical geometry (sharpness: 162), zero humanoid gait glitches, zero hallucinated text."
+        "score": 17.0,
+        "critique": "Pristine physical geometry (sharpness: 225), zero humanoid gait glitches, zero hallucinated text."
       }
     },
     "director_summary": "Superb depth of field, high-contrast chiaroscuro lighting, and fluid camera dynamics communicating Enterprise Architecture scale.",
@@ -67,9 +67,9 @@
       }
     }
   },
-  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261114_104901.mp4",
-  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261114_104914.mp4",
-  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261114_104914.mp4",
+  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261115_112415.mp4",
+  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261115_112430.mp4",
+  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261115_112430.mp4",
   "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-11/video_cover_vertical_9x16.jpg",
   "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/covers/video_cover_vertical_9x16.jpg",
   "cover_scorecard": {
@@ -91,7 +91,7 @@
       },
       "brand_lighting": {
         "score": 14.0,
-        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 57.3) and neon accents."
+        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 57.2) and neon accents."
       },
       "artifacts": {
         "score": 14.0,
@@ -111,21 +111,21 @@
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af83cd981e1228421fe07cc",
+      "post_id": "6af996a1918fe79d2edbb3fa",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af83cdad8bd2962e42330ce",
+      "post_id": "6af996a1918fe79d2edbb440",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6af83cdb4b28296eb14fb49a",
+      "post_id": "6af996a2c5b364e0624fd7e8",
       "post_status": "scheduled"
     }
   ],
