@@ -1,75 +1,75 @@
 {
-  "date": "2026-11-21",
-  "timestamp": "2026-11-21T11:38:53.031599",
-  "news_title": "Data gaps, skills shortage slow AI adoption in India\u2019s aerospace sector: Report",
-  "news_source": "The Times of India",
-  "news_url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxNRllOOWRjcFB3aUlMT0ItNGFKWkpoOXUzTWtKUVlGeXVPblp2MFVUQW9NM0RtUGUtVVdoVURvenNsWEplRlVGV2I2SFBUbGFpa0htLVplOFZXYzk1SjU4ZHEzMExRRlBPNC14YjZDM19hd2NNTGdFMWV3UXFuakNTeWdZOFI3MG16ZTBWV0NxczY1UUhudVFQRFV4V2N0ZXZSRTMxREctOWZRLW9ZUXU2cTgyU1pIRkdyVWRONTZDUVVIZ2lUbFl6TWpjVWZBbkcwYjY4a1BxdUlrMUVUU1pWX1RYNUpTTU02Z3VoZ1ktTGVZVjNv0gH6AUFVX3lxTE1OZVA0NmE3UE5fNG1VNUlrY2JuaG82bFpwWkhvOTgzLVd0SFdYRC1iN210elljTjB3cm9DUzh1eTI5WUNyanRFbXJBS2NYeE5RX29iYXZzMldCR2dFTFRUOVRWNmhoOEtLRDA2a0w1ZkdzTWtUdGlzWE80dFM2WS1OTWdkMl9BSVh0YmEtaDRWOFA3eXUwRkQ0em1ta00zWlVkOU1GYzNaY0VrbEs4N3pnOTFva0dtYjVIcDhfRjV5cEl5RkFJaTlUU0JZLWNJUnRsMzJNcnJpY2t3UnZ1ZjQ0VkRuY2ZxdUhNVEZYZFdsbnVBVWN5RzNnS2c?oc=5",
-  "shot1_prompt": "Cinematic orbital glide around an imposing synthetic neural intelligence nexus, cascading mathematical tensor equations glowing with high-tension amber discharge, dense cosmic darkness, hyper-detailed crystalline geometry.",
-  "shot2_prompt": "Smooth cinematic glide through an immaculate quantum tensor chamber, serene royal blue light channels and warm golden harmonic arcs glowing steadily, pristine zero-drift cognitive architecture.",
+  "date": "2026-11-22",
+  "timestamp": "2026-11-22T11:52:58.194067",
+  "news_title": "UPI was never free. But is its new merchant fee fair?",
+  "news_source": "YourStory (Tech & Innovation)",
+  "news_url": "https://yourstory.com/2026/11/upi-was-never-free-but-is-its-new-merchant-fee-fair",
+  "shot1_prompt": "Dynamic camera push along a high-frequency settlement pipeline, surging amber transaction packets colliding under bank gateway congestion, 35mm anamorphic chiaroscuro, cinematic financial urgency.",
+  "shot2_prompt": "Tranquil architectural glide along a hardened banking rail corridor, vertical emerald and royal blue status indicators glowing with flawless reliability, 100% verified settlement throughput.",
   "narrative_logline": null,
   "film_scorecard": {
-    "overall_score": 87.2,
+    "overall_score": 89.5,
     "verdict": "APPROVED",
     "cinematic_grade": "DIRECTOR APPROVED",
     "breakdown": {
       "composition": {
-        "score": 16.5,
-        "critique": "Strong spatial depth, leading lines, and balanced architectural perspective for Enterprise Architecture."
+        "score": 17.0,
+        "critique": "Strong spatial depth, leading lines, and balanced architectural perspective for UPI."
       },
       "lighting": {
-        "score": 19.2,
-        "critique": "High dynamic range (contrast 57.4) with rich chiaroscuro shadows and motivated neon highlights."
+        "score": 19.5,
+        "critique": "High dynamic range (contrast 68.2) with rich chiaroscuro shadows and motivated neon highlights."
       },
       "motion": {
-        "score": 16.9,
-        "critique": "Fluid intentional camera movement across frames (measured motion variance: 7.5%)."
+        "score": 18.1,
+        "critique": "Fluid intentional camera movement across frames (measured motion variance: 16.8%)."
       },
       "atmosphere": {
-        "score": 17.0,
+        "score": 18.0,
         "critique": "Captures high-stakes enterprise scale, technical urgency, and premium corporate authority."
       },
       "artifacts": {
-        "score": 17.5,
-        "critique": "Pristine physical geometry (sharpness: 525), zero humanoid gait glitches, zero hallucinated text."
+        "score": 16.9,
+        "critique": "Pristine physical geometry (sharpness: 183), zero humanoid gait glitches, zero hallucinated text."
       }
     },
-    "director_summary": "Superb depth of field, high-contrast chiaroscuro lighting, and fluid camera dynamics communicating Enterprise Architecture scale.",
+    "director_summary": "Superb depth of field, high-contrast chiaroscuro lighting, and fluid camera dynamics communicating UPI scale.",
     "directorial_corrections": ""
   },
   "director_notes": null,
   "top_hook": {
-    "hook": "Nobody tells you that default cloud templates fail when traffic crosses 50,000 active Indian users.",
-    "overall_score": 76.6,
-    "verdict": "STRONG",
+    "hook": "Why default single-gateway checkout architectures fail under Indian UPI traffic spikes, and how to build automated failover routing.",
+    "overall_score": 41.4,
+    "verdict": "WEAK",
     "dealbreakers": [],
-    "formula": "Nobody Tells You",
-    "on_screen_suggestion": "YOUR FIRST 30 WILL FLOP",
+    "formula": "Custom Architectural Angle",
+    "on_screen_suggestion": "",
     "breakdown": {
       "LENGTH": {
-        "score": 55,
-        "notes": "15 words, 99 chars, ~5.5s spoken (want 5-12 words)"
+        "score": 22,
+        "notes": "18 words, 132 chars, ~6.5s spoken (want 5-12 words)"
       },
       "SPECIFICITY": {
-        "score": 100.0,
-        "notes": "2 concrete marker(s): 50,000, Indian"
+        "score": 75,
+        "notes": "1 concrete marker(s): Indian"
       },
       "STAKES": {
-        "score": 100.0,
-        "notes": "2 tension marker(s): fail, nobody"
+        "score": 70.0,
+        "notes": "1 tension marker(s): fail"
       },
       "FRONTLOAD": {
-        "score": 100.0,
-        "notes": "payload at word 1"
+        "score": 70.0,
+        "notes": "payload at word 6, could move forward"
       },
       "ADDRESS": {
-        "score": 100.0,
-        "notes": "speaks to the viewer"
+        "score": 35.0,
+        "notes": "third person, nobody in the room"
       }
     }
   },
-  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261121_113805.mp4",
-  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261121_113820.mp4",
-  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261121_113820.mp4",
+  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261122_115154.mp4",
+  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261122_115221.mp4",
+  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261122_115221.mp4",
   "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-11/video_cover_vertical_9x16.jpg",
   "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/covers/video_cover_vertical_9x16.jpg",
   "cover_scorecard": {
@@ -91,7 +91,7 @@
       },
       "brand_lighting": {
         "score": 14.0,
-        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 50.0) and neon accents."
+        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 61.5) and neon accents."
       },
       "artifacts": {
         "score": 14.0,
@@ -111,21 +111,21 @@
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b0182cb943aa0abf45263e6",
+      "post_id": "6b02d799cc364169c14d8d2c",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b0182cc943aa0abf4526413",
+      "post_id": "6b02d799c72676f5e9257bd2",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b0182cc846b0ee907029b04",
+      "post_id": "6b02d79ad864a01105bcd15d",
       "post_status": "scheduled"
     }
   ],
