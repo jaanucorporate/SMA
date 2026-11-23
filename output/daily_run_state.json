@@ -1,75 +1,75 @@
 {
-  "date": "2026-11-22",
-  "timestamp": "2026-11-22T11:52:58.194067",
-  "news_title": "UPI was never free. But is its new merchant fee fair?",
-  "news_source": "YourStory (Tech & Innovation)",
-  "news_url": "https://yourstory.com/2026/11/upi-was-never-free-but-is-its-new-merchant-fee-fair",
-  "shot1_prompt": "Dynamic camera push along a high-frequency settlement pipeline, surging amber transaction packets colliding under bank gateway congestion, 35mm anamorphic chiaroscuro, cinematic financial urgency.",
-  "shot2_prompt": "Tranquil architectural glide along a hardened banking rail corridor, vertical emerald and royal blue status indicators glowing with flawless reliability, 100% verified settlement throughput.",
+  "date": "2026-11-23",
+  "timestamp": "2026-11-23T13:33:14.706082",
+  "news_title": "MHA issues advisory on WhatsApp Web sessions to prevent \u2018unauthorized access\u2019",
+  "news_source": "Medianama (Digital Policy, FinTech & Telecom)",
+  "news_url": "https://www.medianama.com/2026/11/223-mha-advisory-whatsapp-web-unauthorized-access/",
+  "shot1_prompt": "Cinematic low-angle slow dolly push-in toward heavy titanium cyber vault pressure doors, dual-frequency biometric illumination glowing with serene royal blue and amber indicators, polished dark floor reflections, dense atmospheric steam, zero human figures.",
+  "shot2_prompt": "Majestic forward glide down an immaculate high-assurance security perimeter, tranquil cyan indicator columns and emerald status beacons pulsing in calm cadence, bulletproof cryptographic architecture.",
   "narrative_logline": null,
   "film_scorecard": {
-    "overall_score": 89.5,
-    "verdict": "APPROVED",
-    "cinematic_grade": "DIRECTOR APPROVED",
+    "overall_score": 64.0,
+    "verdict": "REVISE",
+    "cinematic_grade": "NEEDS REVISION",
     "breakdown": {
       "composition": {
-        "score": 17.0,
-        "critique": "Strong spatial depth, leading lines, and balanced architectural perspective for UPI."
+        "score": 15.0,
+        "critique": "Good static framing."
       },
       "lighting": {
-        "score": 19.5,
-        "critique": "High dynamic range (contrast 68.2) with rich chiaroscuro shadows and motivated neon highlights."
+        "score": 16.0,
+        "critique": "Good lighting."
       },
       "motion": {
-        "score": 18.1,
-        "critique": "Fluid intentional camera movement across frames (measured motion variance: 16.8%)."
+        "score": 8.0,
+        "critique": "Temporal motion variance is nearly zero (1.24%). Video appears frozen or static."
       },
       "atmosphere": {
-        "score": 18.0,
-        "critique": "Captures high-stakes enterprise scale, technical urgency, and premium corporate authority."
+        "score": 12.0,
+        "critique": "Lacks kinetic urgency."
       },
       "artifacts": {
-        "score": 16.9,
-        "critique": "Pristine physical geometry (sharpness: 183), zero humanoid gait glitches, zero hallucinated text."
+        "score": 13.0,
+        "critique": "Static image generation failure."
       }
     },
-    "director_summary": "Superb depth of field, high-contrast chiaroscuro lighting, and fluid camera dynamics communicating UPI scale.",
-    "directorial_corrections": ""
+    "director_summary": "Static Generation Failure: Video lacks cinematic camera motion and appears as a motionless freeze-frame.",
+    "directorial_corrections": "Increase camera velocity. Specify dynamic low-angle dolly push, Dutch-angle tracking sweep, or macro glide."
   },
   "director_notes": null,
   "top_hook": {
-    "hook": "Why default single-gateway checkout architectures fail under Indian UPI traffic spikes, and how to build automated failover routing.",
-    "overall_score": 41.4,
-    "verdict": "WEAK",
+    "hook": "Nobody tells you that default cloud templates fail when traffic crosses 50,000 active Indian users.",
+    "overall_score": 76.6,
+    "verdict": "STRONG",
     "dealbreakers": [],
-    "formula": "Custom Architectural Angle",
-    "on_screen_suggestion": "",
+    "formula": "Nobody Tells You",
+    "on_screen_suggestion": "YOUR FIRST 30 WILL FLOP",
     "breakdown": {
       "LENGTH": {
-        "score": 22,
-        "notes": "18 words, 132 chars, ~6.5s spoken (want 5-12 words)"
+        "score": 55,
+        "notes": "15 words, 99 chars, ~5.5s spoken (want 5-12 words)"
       },
       "SPECIFICITY": {
-        "score": 75,
-        "notes": "1 concrete marker(s): Indian"
+        "score": 100.0,
+        "notes": "2 concrete marker(s): 50,000, Indian"
       },
       "STAKES": {
-        "score": 70.0,
-        "notes": "1 tension marker(s): fail"
+        "score": 100.0,
+        "notes": "2 tension marker(s): fail, nobody"
       },
       "FRONTLOAD": {
-        "score": 70.0,
-        "notes": "payload at word 6, could move forward"
+        "score": 100.0,
+        "notes": "payload at word 1"
       },
       "ADDRESS": {
-        "score": 35.0,
-        "notes": "third person, nobody in the room"
+        "score": 100.0,
+        "notes": "speaks to the viewer"
       }
     }
   },
-  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261122_115154.mp4",
-  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261122_115221.mp4",
-  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261122_115221.mp4",
+  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261123_133158.mp4",
+  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261123_133207.mp4",
+  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261123_133207.mp4",
   "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-11/video_cover_vertical_9x16.jpg",
   "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/covers/video_cover_vertical_9x16.jpg",
   "cover_scorecard": {
@@ -91,7 +91,7 @@
       },
       "brand_lighting": {
         "score": 14.0,
-        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 61.5) and neon accents."
+        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 51.0) and neon accents."
       },
       "artifacts": {
         "score": 14.0,
@@ -111,21 +111,21 @@
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b02d799cc364169c14d8d2c",
+      "post_id": "6b044099b94e468a6da4d2b4",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b02d799c72676f5e9257bd2",
+      "post_id": "6b044099d35c00e2ba731c5b",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b02d79ad864a01105bcd15d",
+      "post_id": "6b04409aa910126ee8310b9b",
       "post_status": "scheduled"
     }
   ],
