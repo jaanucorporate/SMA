@@ -1,14 +1,14 @@
 {
-  "date": "2026-11-27",
-  "timestamp": "2026-11-27T13:01:45.884804",
-  "news_title": "Meta to sell international travel data eSIMs inside WhatsApp",
-  "news_source": "Medianama (Digital Policy, FinTech & Telecom)",
-  "news_url": "https://www.medianama.com/2026/11/223-meta-sell-travel-esims-via-whatsapp/",
-  "shot1_prompt": "Dynamic high-altitude dolly sweep over an illuminated tech metropolis cyber-grid, millions of glowing consumer connection nodes pulsing into Meta infrastructure, amber flash-traffic warnings reflecting across obsidian surfaces, moody cinematic lighting.",
-  "shot2_prompt": "Cinematic steady camera push down an immaculate platform atrium, dual-frequency royal blue and emerald indicator channels operating with frictionless precision, flawless architectural reflections, pristine digital engineering.",
+  "date": "2026-11-28",
+  "timestamp": "2026-11-28T12:13:12.514618",
+  "news_title": "Cloud One cyberattack: US Air Force platform backed by tech giants Microsoft, Amazon, Oracle, Alphabet reportedly hacked",
+  "news_source": "Livemint Tech",
+  "news_url": "https://www.livemint.com/technology/cloud-one-cyberattack-us-air-force-platform-backed-by-tech-giants-microsoft-amazon-oracle-alphabet-reportedly-hacked-11795798278354.html",
+  "shot1_prompt": "Slow dramatic camera tracking along an obsidian cyber vault corridor under full lockdown, revolving crimson warning beacons casting harsh shadows across armored bulkhead panels, cinematic neo-noir security atmosphere.",
+  "shot2_prompt": "Smooth symmetrical tracking shot through a reinforced zero-trust ingress aisle, serene royal blue safety channels illuminating dark brushed steel panels, flawless depth of field, 100% audit compliance.",
   "narrative_logline": null,
   "film_scorecard": {
-    "overall_score": 86.4,
+    "overall_score": 86.6,
     "verdict": "APPROVED",
     "cinematic_grade": "DIRECTOR APPROVED",
     "breakdown": {
@@ -17,20 +17,20 @@
         "critique": "Strong spatial depth, leading lines, and balanced architectural perspective for Enterprise Architecture."
       },
       "lighting": {
-        "score": 18.3,
-        "critique": "High dynamic range (contrast 47.7) with rich chiaroscuro shadows and motivated neon highlights."
+        "score": 19.0,
+        "critique": "High dynamic range (contrast 55.4) with rich chiaroscuro shadows and motivated neon highlights."
       },
       "motion": {
-        "score": 17.8,
-        "critique": "Fluid intentional camera movement across frames (measured motion variance: 14.5%)."
+        "score": 17.4,
+        "critique": "Fluid intentional camera movement across frames (measured motion variance: 10.9%)."
       },
       "atmosphere": {
         "score": 17.0,
         "critique": "Captures high-stakes enterprise scale, technical urgency, and premium corporate authority."
       },
       "artifacts": {
-        "score": 16.8,
-        "critique": "Pristine physical geometry (sharpness: 142), zero humanoid gait glitches, zero hallucinated text."
+        "score": 16.7,
+        "critique": "Pristine physical geometry (sharpness: 121), zero humanoid gait glitches, zero hallucinated text."
       }
     },
     "director_summary": "Superb depth of field, high-contrast chiaroscuro lighting, and fluid camera dynamics communicating Enterprise Architecture scale.",
@@ -38,38 +38,38 @@
   },
   "director_notes": null,
   "top_hook": {
-    "hook": "Nobody tells you that default cloud templates fail when traffic crosses 50,000 active Indian users.",
-    "overall_score": 76.6,
-    "verdict": "STRONG",
+    "hook": "Hardening high-concurrency fintech APIs against credential stuffing without adding latency to the client session.",
+    "overall_score": 33.1,
+    "verdict": "WEAK",
     "dealbreakers": [],
-    "formula": "Nobody Tells You",
-    "on_screen_suggestion": "YOUR FIRST 30 WILL FLOP",
+    "formula": "Custom Architectural Angle",
+    "on_screen_suggestion": "",
     "breakdown": {
       "LENGTH": {
-        "score": 55,
-        "notes": "15 words, 99 chars, ~5.5s spoken (want 5-12 words)"
+        "score": 66,
+        "notes": "14 words, 113 chars, ~5.1s spoken (want 5-12 words)"
       },
       "SPECIFICITY": {
-        "score": 100.0,
-        "notes": "2 concrete marker(s): 50,000, Indian"
+        "score": 15.0,
+        "notes": "0 concrete marker(s) - no number, no name, nothing checkable"
       },
       "STAKES": {
-        "score": 100.0,
-        "notes": "2 tension marker(s): fail, nobody"
+        "score": 70.0,
+        "notes": "1 tension marker(s): without"
       },
       "FRONTLOAD": {
-        "score": 100.0,
-        "notes": "payload at word 1"
+        "score": 40.0,
+        "notes": "payload at word 8, too late"
       },
       "ADDRESS": {
-        "score": 100.0,
-        "notes": "speaks to the viewer"
+        "score": 35.0,
+        "notes": "third person, nobody in the room"
       }
     }
   },
-  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261127_125949.mp4",
-  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261127_130038.mp4",
-  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261127_130038.mp4",
+  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261128_121222.mp4",
+  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261128_121232.mp4",
+  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261128_121232.mp4",
   "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-11/video_cover_vertical_9x16.jpg",
   "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/covers/video_cover_vertical_9x16.jpg",
   "cover_scorecard": {
@@ -91,7 +91,7 @@
       },
       "brand_lighting": {
         "score": 14.0,
-        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 57.1) and neon accents."
+        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 51.1) and neon accents."
       },
       "artifacts": {
         "score": 14.0,
@@ -111,21 +111,21 @@
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b097f38049983dcfbbee887",
+      "post_id": "6b0ac557b793a21e71dfc22c",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b097f391fd46e62e7467662",
+      "post_id": "6b0ac557b8ec87c6cec238de",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b097f39e94385a8fda6f9f1",
+      "post_id": "6b0ac558b8ec87c6cec23942",
       "post_status": "scheduled"
     }
   ],
