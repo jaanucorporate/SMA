@@ -1,40 +1,40 @@
 {
-  "date": "2026-11-30",
-  "timestamp": "2026-11-30T14:16:16.461010",
-  "news_title": "India added 1.40M credit cards in October 2026; HDFC Bank led with 27.43M",
+  "date": "2026-12-01",
+  "timestamp": "2026-12-01T21:52:57.692461",
+  "news_title": "Video: Briefing Call On \u2018India After Net Neutrality Regulations\u2019",
   "news_source": "Medianama (Digital Policy, FinTech & Telecom)",
-  "news_url": "https://www.medianama.com/2026/11/223-india-1-40m-credit-cards-october-2026/",
-  "shot1_prompt": "Cinematic rapid tracking shot down a pressurized transaction conduit tunnel, pulsing amber gateway timeout strobes reflecting off metallic cryptographic bus conduits, intense banking rail tension, zero human presence.",
-  "shot2_prompt": "Majestic forward tracking shot through an immaculate high-concurrency payment nexus, serene cyan and gold data streams flowing with sub-30ms settlement speed, pristine enterprise fintech architecture.",
+  "news_url": "https://www.medianama.com/2026/12/223-india-net-neutrality-briefing-call/",
+  "shot1_prompt": "Macro camera glide along pure glass optical cross-connect fiber bundles, coherent neon cyan laser beams transmitting at 800 Gbps, deep shadow contrast, surgical optical precision, zero human presence.",
+  "shot2_prompt": "Smooth cinematic macro glide along a stabilized photonic cross-connect core, pristine pure-glass fiber bundles transmitting coherent neon cyan and gold laser beams with zero packet loss, flawless optical clarity, high-speed photonic switching.",
   "narrative_logline": null,
   "film_scorecard": {
-    "overall_score": 87.4,
-    "verdict": "APPROVED",
-    "cinematic_grade": "DIRECTOR APPROVED",
+    "overall_score": 64.0,
+    "verdict": "REVISE",
+    "cinematic_grade": "NEEDS REVISION",
     "breakdown": {
       "composition": {
-        "score": 16.5,
-        "critique": "Strong spatial depth, leading lines, and balanced architectural perspective for Enterprise Architecture."
+        "score": 15.0,
+        "critique": "Good static framing."
       },
       "lighting": {
-        "score": 19.5,
-        "critique": "High dynamic range (contrast 66.3) with rich chiaroscuro shadows and motivated neon highlights."
+        "score": 16.0,
+        "critique": "Good lighting."
       },
       "motion": {
-        "score": 17.5,
-        "critique": "Fluid intentional camera movement across frames (measured motion variance: 12.3%)."
+        "score": 8.0,
+        "critique": "Temporal motion variance is nearly zero (1.17%). Video appears frozen or static."
       },
       "atmosphere": {
-        "score": 17.0,
-        "critique": "Captures high-stakes enterprise scale, technical urgency, and premium corporate authority."
+        "score": 12.0,
+        "critique": "Lacks kinetic urgency."
       },
       "artifacts": {
-        "score": 16.8,
-        "critique": "Pristine physical geometry (sharpness: 163), zero humanoid gait glitches, zero hallucinated text."
+        "score": 13.0,
+        "critique": "Static image generation failure."
       }
     },
-    "director_summary": "Superb depth of field, high-contrast chiaroscuro lighting, and fluid camera dynamics communicating Enterprise Architecture scale.",
-    "directorial_corrections": ""
+    "director_summary": "Static Generation Failure: Video lacks cinematic camera motion and appears as a motionless freeze-frame.",
+    "directorial_corrections": "Increase camera velocity. Specify dynamic low-angle dolly push, Dutch-angle tracking sweep, or macro glide."
   },
   "director_notes": null,
   "top_hook": {
@@ -67,11 +67,11 @@
       }
     }
   },
-  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-11/ltx_ai_clip_20261130_141532.mp4",
-  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-11/daily_ai_reel_20261130_141543.mp4",
-  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/videos/daily_ai_reel_20261130_141543.mp4",
-  "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-11/video_cover_vertical_9x16.jpg",
-  "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-11/covers/video_cover_vertical_9x16.jpg",
+  "ai_clip_path": "/home/runner/work/SMA/SMA/media/2026-12/ltx_ai_clip_20261201_215148.mp4",
+  "final_video_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_ai_reel_20261201_215220.mp4",
+  "video_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/videos/daily_ai_reel_20261201_215220.mp4",
+  "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-12/video_cover_vertical_9x16.jpg",
+  "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/video_cover_vertical_9x16.jpg",
   "cover_scorecard": {
     "overall_score": 92.0,
     "verdict": "APPROVED",
@@ -91,7 +91,7 @@
       },
       "brand_lighting": {
         "score": 14.0,
-        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 61.5) and neon accents."
+        "critique": "Deep obsidian dark aesthetic with high dynamic range (contrast: 41.4) and neon accents."
       },
       "artifacts": {
         "score": 14.0,
@@ -111,21 +111,21 @@
       "channel": "instagram (jaanucorp)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b0d852ff36df5fff1d37157",
+      "post_id": "6b0f41b811b55a0b793a39c1",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b0d852f7ab83fa5681ee71d",
+      "post_id": "6b0f41b9f77e1a4f4a85bb93",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b0d8530f36df5fff1d371ec",
+      "post_id": "6b0f41b9667b9591ece45f29",
       "post_status": "scheduled"
     }
   ],
