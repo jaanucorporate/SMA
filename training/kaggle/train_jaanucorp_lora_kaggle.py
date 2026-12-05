@@ -1,71 +1,60 @@
 """
-Jaanucorp Solutions — Automated Kaggle Cloud GPU LoRA Trainer (1+ Hour Run).
+Jaanucorp Solutions — Automated Kaggle Cloud GPU LoRA Trainer (Private Dataset -> Private Kaggle Model).
 Triggered automatically by GitHub Actions (`daily_kaggle_train.yml`) via `kaggle kernels push`.
-Downloads the latest deduplicated dataset from HuggingFace, trains SDXL 1.0 LoRA
-for 3000 steps (~60-90 mins on Kaggle GPU), and pushes weights to HuggingFace Hub.
+Reads the mounted Private Kaggle Dataset (`/kaggle/input/jaanucorp-ai-image-dataset`),
+trains SDXL 1.0 LoRA for 7500 steps (~3.5-4 hrs on Kaggle GPU), and publishes a new
+version to the Private Kaggle Model (`jaanucorp-image-lora`).
 """
 
 import os
 import sys
-import zipfile
 import subprocess
 from pathlib import Path
 
-print("=== Jaanucorp Cloud GPU LoRA Trainer (Kaggle) ===")
+print("=== Jaanucorp Cloud GPU LoRA Trainer (Private Kaggle Dataset & Model) ===")
 try:
     subprocess.run(["nvidia-smi"], check=False)
 except FileNotFoundError:
-    print("nvidia-smi not found (CPU fallback check).")
+    print("nvidia-smi not found.")
 
 # 1. Install required packages
 subprocess.check_call([
     sys.executable, "-m", "pip", "install", "-q", "-U",
     "git+https://github.com/huggingface/diffusers.git",
     "transformers", "accelerate", "peft", "bitsandbytes",
-    "datasets", "huggingface_hub", "safetensors", "xformers"
+    "datasets", "huggingface_hub", "kagglehub", "safetensors", "xformers"
 ])
 
-# 2. Retrieve HF_TOKEN from Kaggle Secrets (if configured)
-HF_TOKEN = os.getenv("HF_TOKEN", "")
-if not HF_TOKEN:
-    try:
-        from kaggle_secrets import UserSecretsClient
-        HF_TOKEN = UserSecretsClient().get_secret("HF_TOKEN")
-        print("Loaded HF_TOKEN from Kaggle Secrets.")
-    except Exception as e:
-        print(f"Notice: HF_TOKEN not found in Kaggle Secrets ({e}).")
-
-if HF_TOKEN:
-    from huggingface_hub import login
-    login(token=HF_TOKEN)
+# 2. Load Secrets from Kaggle UserSecretsClient (if configured)
+try:
+    from kaggle_secrets import UserSecretsClient
+    secrets_client = UserSecretsClient()
+    for secret_name in ("KAGGLE_USERNAME", "KAGGLE_KEY", "HF_TOKEN"):
+        if not os.getenv(secret_name):
+            try:
+                val = secrets_client.get_secret(secret_name)
+                if val:
+                    os.environ[secret_name] = val
+                    print(f"Loaded {secret_name} from Kaggle Secrets.")
+            except Exception:
+                pass
+except Exception:
+    pass
 
 # 3. Clone diffusers examples
 DIFFUSERS_DIR = Path("/kaggle/working/diffusers_repo")
 if not DIFFUSERS_DIR.exists():
     subprocess.check_call(["git", "clone", "--depth", "1", "https://github.com/huggingface/diffusers.git", str(DIFFUSERS_DIR)])
 
-# 4. Download latest deduplicated dataset from HuggingFace
-import requests
-DATASET_URL = "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/training/dataset_bundle.zip"
-DATASET_DIR = Path("/kaggle/working/jaanucorp_dataset")
-DATASET_DIR.mkdir(parents=True, exist_ok=True)
-ZIP_PATH = Path("/kaggle/working/dataset_bundle.zip")
-
-print(f"Downloading dataset bundle from {DATASET_URL}...")
-headers = {"Authorization": f"Bearer {HF_TOKEN}"} if HF_TOKEN else {}
-resp = requests.get(DATASET_URL, headers=headers, stream=True, timeout=120)
-resp.raise_for_status()
-with open(ZIP_PATH, "wb") as f:
-    for chunk in resp.iter_content(chunk_size=8192):
-        f.write(chunk)
-
-with zipfile.ZipFile(ZIP_PATH, "r") as zf:
-    zf.extractall(DATASET_DIR)
+# 4. Locate Mounted Private Kaggle Dataset
+DATASET_DIR = Path("/kaggle/input/jaanucorp-ai-image-dataset")
+if not DATASET_DIR.exists() or not any(DATASET_DIR.glob("*.jpg")):
+    raise RuntimeError(f"Mounted Private Kaggle Dataset not found or empty at {DATASET_DIR}")
 
 imgs = list(DATASET_DIR.glob("*.jpg")) + list(DATASET_DIR.glob("*.png"))
-print(f"Extracted {len(imgs)} training images.")
+print(f"Loaded {len(imgs)} training images from Private Kaggle Dataset: {DATASET_DIR}")
 
-# 5. Run 1+ Hour SDXL LoRA Training
+# 5. Run 7500-Step SDXL LoRA Training (~3.5-4 hrs/day on Kaggle GPU)
 OUTPUT_DIR = Path("/kaggle/working/sdxl_lora_output")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -98,19 +87,24 @@ train_cmd = [
 print("Starting 7500-step SDXL LoRA training (~3.5-4 hrs/day, ~25-28 hrs/week of 30h Kaggle GPU quota)...")
 subprocess.check_call(train_cmd)
 
-# 6. Push trained LoRA weights to HuggingFace Hub
-HF_OUTPUT_LORA_REPO = "Horacehoney45/jaanucorp-image-lora"
-if HF_TOKEN:
-    from huggingface_hub import HfApi
-    api = HfApi(token=HF_TOKEN)
-    api.create_repo(repo_id=HF_OUTPUT_LORA_REPO, repo_type="model", exist_ok=True, private=False)
-    api.upload_folder(
-        folder_path=str(OUTPUT_DIR),
-        repo_id=HF_OUTPUT_LORA_REPO,
-        repo_type="model",
-        ignore_patterns=["checkpoint-*"],
-        commit_message=f"Automated Kaggle GPU LoRA training ({len(imgs)} images, 7500 steps, rank 32)",
+# 6. Publish Trained LoRA Weights to Private Kaggle Model
+KAGGLE_USERNAME = os.getenv("KAGGLE_USERNAME", "thillaivalavanas").strip()
+KAGGLE_KEY = os.getenv("KAGGLE_KEY", "").strip()
+MODEL_HANDLE = f"{KAGGLE_USERNAME}/jaanucorp-image-lora/pyTorch/sdxl-lora"
+
+if KAGGLE_USERNAME and KAGGLE_KEY:
+    import kagglehub
+    print(f"Uploading trained LoRA weights to Private Kaggle Model: {MODEL_HANDLE}...")
+    # Ensure checkpoint folders are not uploaded to keep the model clean
+    import shutil
+    for ckpt in OUTPUT_DIR.glob("checkpoint-*"):
+        shutil.rmtree(ckpt, ignore_errors=True)
+    kagglehub.model_upload(
+        handle=MODEL_HANDLE,
+        local_model_dir=str(OUTPUT_DIR),
+        license_name="Apache 2.0",
+        version_notes=f"Automated 7500-step SDXL LoRA ({len(imgs)} images, rank 32)",
     )
-    print(f"Published trained LoRA weights to https://huggingface.co/{HF_OUTPUT_LORA_REPO}")
+    print(f"Published Private Kaggle Model: https://www.kaggle.com/models/{KAGGLE_USERNAME}/jaanucorp-image-lora")
 else:
-    print("Training complete! Add HF_TOKEN to Kaggle Secrets to auto-upload weights to HuggingFace.")
+    print("Note: Add KAGGLE_USERNAME and KAGGLE_KEY to Kaggle Secrets to auto-publish to Kaggle Models. Weights saved in /kaggle/working/sdxl_lora_output.")

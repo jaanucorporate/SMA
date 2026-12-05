@@ -38,4 +38,4 @@ jobs:
         run: |
           sed -i "s/KAGGLE_USERNAME_PLACEHOLDER/${KAGGLE_USERNAME}/g" training/kaggle/kernel-metadata.json
           kaggle kernels push -p training/kaggle
-          echo "Triggered cloud GPU training at: https://www.kaggle.com/code/${KAGGLE_USERNAME}/jaanucorp-image-lora-trainer"
+          echo "Triggered Private Kaggle GPU training at: https://www.kaggle.com/code/${KAGGLE_USERNAME}/jaanucorp-image-lora-trainer"

@@ -218,6 +218,64 @@ def process_pil_to_square(img: Image.Image, dest_path: Path, target_size: int = 
     return sha256, dhash
 
 
+def sync_existing_dataset_from_kaggle(kaggle_dataset: str):
+    """If PROCESSED_DIR is empty (e.g., fresh GitHub Actions runner), downloads existing private Kaggle dataset."""
+    existing_imgs = list(PROCESSED_DIR.glob("*.jpg"))
+    if existing_imgs:
+        return
+    import subprocess
+    try:
+        print(f"[Gather] Syncing existing private Kaggle dataset: {kaggle_dataset}...")
+        PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+        res = subprocess.run(
+            ["kaggle", "datasets", "download", "-d", kaggle_dataset, "-p", str(PROCESSED_DIR), "--unzip"],
+            capture_output=True, text=True, timeout=180
+        )
+        if res.returncode == 0:
+            restored = len(list(PROCESSED_DIR.glob("*.jpg")))
+            print(f"[Gather] Restored {restored} existing images from Kaggle dataset.")
+        else:
+            print(f"[Gather] No existing Kaggle dataset found yet (will create on push): {res.stderr.strip()}")
+    except Exception as e:
+        print(f"[Gather] Notice syncing Kaggle dataset: {e}")
+
+
+def push_dataset_to_kaggle(kaggle_dataset: str, total_count: int):
+    """Creates or versions the Private Kaggle Dataset with all harvested images + metadata.jsonl."""
+    import subprocess
+    meta = {
+        "title": "Jaanucorp AI Image Training Dataset",
+        "id": kaggle_dataset,
+        "licenses": [{"name": "CC0-1.0"}],
+    }
+    meta_file = PROCESSED_DIR / "dataset-metadata.json"
+    meta_file.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+    # Try versioning first; if dataset doesn't exist yet, create it as private
+    ver_cmd = [
+        "kaggle", "datasets", "version",
+        "-p", str(PROCESSED_DIR),
+        "-m", f"Daily deduplicated harvest ({total_count} unique dark-tech images)",
+        "--dir-mode", "zip",
+    ]
+    res = subprocess.run(ver_cmd, capture_output=True, text=True, timeout=300)
+    if res.returncode == 0:
+        print(f"[Gather] Versioned Private Kaggle Dataset: https://www.kaggle.com/datasets/{kaggle_dataset}")
+        return
+
+    print(f"[Gather] Dataset version failed ({res.stderr.strip()}); attempting initial private dataset creation...")
+    create_cmd = [
+        "kaggle", "datasets", "create",
+        "-p", str(PROCESSED_DIR),
+        "--dir-mode", "zip",
+    ]
+    res2 = subprocess.run(create_cmd, capture_output=True, text=True, timeout=300)
+    if res2.returncode == 0:
+        print(f"[Gather] Created Private Kaggle Dataset: https://www.kaggle.com/datasets/{kaggle_dataset}")
+    else:
+        raise RuntimeError(f"Failed to push Kaggle dataset: {res2.stdout} {res2.stderr}")
+
+
 def sync_existing_bundle_from_hf(hf_repo: str, hf_token: Optional[str]):
     """If PROCESSED_DIR is empty (e.g., fresh GitHub Actions runner), downloads existing dataset_bundle.zip from HF."""
     existing_imgs = list(PROCESSED_DIR.glob("*.jpg"))
@@ -265,12 +323,17 @@ def prepare_dataset(
     push_hf: bool = False,
     hf_repo: Optional[str] = None,
     sync_hf_first: bool = False,
+    sync_kaggle_first: bool = False,
+    push_kaggle: bool = False,
+    kaggle_dataset: Optional[str] = None,
 ):
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
     hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGING_FACE_HUB_TOKEN")
     target_repo = hf_repo or os.getenv("HF_MEDIA_REPO", "Horacehoney45/marketing-media-cdn")
+    kaggle_user = os.getenv("KAGGLE_USERNAME", "thillaivalavanas").strip()
+    target_kaggle_ds = kaggle_dataset or f"{kaggle_user}/jaanucorp-ai-image-dataset"
 
     if reset_oss:
         print("[Gather] Resetting previous unfiltered dataset...")
@@ -278,6 +341,8 @@ def prepare_dataset(
             f.unlink(missing_ok=True)
         if MANIFEST_PATH.exists():
             MANIFEST_PATH.unlink()
+    elif sync_kaggle_first:
+        sync_existing_dataset_from_kaggle(target_kaggle_ds)
     elif sync_hf_first:
         sync_existing_bundle_from_hf(target_repo, hf_token)
 
@@ -449,7 +514,11 @@ def prepare_dataset(
             zf.write(file_p, arcname=file_p.name)
     print(f"[Gather] Created Colab bundle: {BUNDLE_ZIP} ({BUNDLE_ZIP.stat().st_size / (1024*1024):.2f} MB)")
 
-    # 7. Push to HuggingFace Dataset CDN
+    # 7. Push to Private Kaggle Dataset
+    if push_kaggle:
+        push_dataset_to_kaggle(target_kaggle_ds, len(entries))
+
+    # 8. Push to HuggingFace Dataset CDN (optional)
     if push_hf:
         if hf_token:
             from huggingface_hub import HfApi
@@ -475,6 +544,9 @@ if __name__ == "__main__":
     parser.add_argument("--sync-hf-first", action="store_true", help="Download existing bundle from HF before harvesting")
     parser.add_argument("--push-hf", action="store_true", help="Upload updated dataset_bundle.zip to HuggingFace Dataset CDN")
     parser.add_argument("--hf-repo", type=str, default=None, help="Target HF Dataset repo")
+    parser.add_argument("--sync-kaggle-first", action="store_true", help="Download existing Private Kaggle Dataset before harvesting")
+    parser.add_argument("--push-kaggle", action="store_true", help="Create/version Private Kaggle Dataset")
+    parser.add_argument("--kaggle-dataset", type=str, default=None, help="Target Kaggle Dataset slug (username/slug)")
     args = parser.parse_args()
     prepare_dataset(
         target_new=args.target_new,
@@ -482,4 +554,7 @@ if __name__ == "__main__":
         push_hf=args.push_hf,
         hf_repo=args.hf_repo,
         sync_hf_first=args.sync_hf_first,
+        sync_kaggle_first=args.sync_kaggle_first,
+        push_kaggle=args.push_kaggle,
+        kaggle_dataset=args.kaggle_dataset,
     )

@@ -25,13 +25,15 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests pillow numpy python-dotenv huggingface_hub
+          pip install requests pillow numpy python-dotenv huggingface_hub kaggle
 
-      - name: Harvest New Deduplicated Dark-Tech Images & Sync to HF
+      - name: Harvest New Deduplicated Dark-Tech Images & Push to Private Kaggle Dataset
         env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          python training/gather_opensource_data.py --sync-hf-first --target-new 120 --push-hf
+          python training/gather_opensource_data.py --sync-kaggle-first --target-new 120 --push-kaggle
 
       - name: Commit updated dataset manifest
         run: |
