@@ -16,3 +16,12 @@ output/ltx_*
 output/*.png
 output/*.jpg
 output/*.html
+output/*.mp4
+output/watcher_frames/
+media/
+training/dataset/
+training/dataset_bundle.zip
+training/raw_images/*.jpg
+training/raw_images/*.png
+training/raw_images/*.jpeg
+training/raw_images/*.webp

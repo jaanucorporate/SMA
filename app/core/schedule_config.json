@@ -1,14 +1,14 @@
 {
-  "cadence_mode": "video_heavy",
-  "video_probability": 0.7,
-  "last_format_posted": "video",
+  "cadence_mode": "image_only",
+  "video_probability": 0.0,
+  "last_format_posted": "image",
   "weekly_pattern": {
-    "Monday": "video",
+    "Monday": "image",
     "Tuesday": "image",
-    "Wednesday": "video",
+    "Wednesday": "image",
     "Thursday": "image",
-    "Friday": "video",
-    "Saturday": "video",
+    "Friday": "image",
+    "Saturday": "image",
     "Sunday": "image"
   }
 }

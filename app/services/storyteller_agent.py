@@ -423,7 +423,7 @@ Respond STRICTLY in valid JSON matching this schema:
 
         elif archetype == "CYBER_LOCKDOWN":
             domain = "REGULATORY_SECURITY_AUDIT"
-            badge1 = f"🔴 {entity_name} REGULATORY MANDATE // INCIDENT RADAR"
+            badge1 = f"{entity_name} REGULATORY MANDATE // INCIDENT RADAR"
             shot1_variants = [
                 (
                     f"Cinematic slow low-angle tracking push into high-security cyber vault pressure doors sealing shut, "
@@ -879,6 +879,214 @@ Rewrite the prompt to implement the DoP's corrections:
             "narrative_logline": f"Revised cut for {archetype}: boosted chiaroscuro contrast, lowered camera angle, and strictly eliminated humanoid motion.",
             "director_prompt": self.clean_prompt(refined),
             "director_notes": "Lower camera angle, boosted cyan/amber contrast, 35mm anamorphic blur, zero humanoid characters."
+        }
+
+    def direct_3beat_synergy_story(self, news_title: str, summary: str, trend_dict: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """
+        Synthesizes a 3-beat narrative video story connecting input news directly to the output reel:
+        - Beat 1 (0 to 3.8s): The Incident / Real-World Friction (Realistic smartphone/terminal alert)
+        - Beat 2 (3.8 to 7.8s): The Architectural Bottleneck (System telemetry / database lock contention)
+        - Beat 3 (7.8 to 11.2s): The Engineered Solution (Jaanucorp multi-gateway failover / high-throughput architecture)
+        - Synthesizes matching human voiceover script and kinetic typography
+        """
+        text = (news_title + " " + summary).lower()
+
+        # 1. Fintech & Banking Outage / UPI Decline
+        if any(k in text for k in ["coinbase", "inr", "bank", "banking", "withdrawal", "payment", "upi", "fintech", "wallet", "razorpay", "paytm", "settlement"]):
+            domain = "FINTECH_TRANSACTION_FAILURE"
+            b1_headline = ["BANK PARTNER OUTAGE", "FREEZES CUSTOMER FUNDS"]
+            b1_word = "FREEZES"
+            b1_tag = "BANKING INCIDENT // GATEWAY OUTAGE"
+            b1_kicker = "RADAR // 504 TIMEOUT"
+            b1_cards = [
+                {"metric": "100% FREEZE", "title": "CUSTOMER WITHDRAWALS", "desc": "Pending payout timeout cascade", "status": "CRITICAL ALERT", "accent": (239, 68, 68)},
+                {"metric": "504 ERROR", "title": "BANK API TIMEOUT", "desc": "Partner webhook unresponsive", "status": "OFFLINE", "accent": (245, 158, 11)},
+                {"metric": "Rs 10Cr+", "title": "DAILY REVENUE RISK", "desc": "Support queues surge with disputes", "status": "HIGH RISK", "accent": (239, 68, 68)},
+            ]
+            b1_prompt = "Cinematic photorealistic macro shot of a sleek smartphone in dark modern office displaying a red alert 'INR Withdrawal Suspended: Bank Partner Timeout', high tension chiaroscuro lighting, 8k render, photorealistic, no blur, no text overlay"
+            b1_narration = "When banking partners fail, customer transactions freeze instantly."
+
+            b2_headline = ["SINGLE GATEWAYS ARE A", "SILENT POINT OF FAILURE"]
+            b2_word = "FAILURE"
+            b2_tag = "SYSTEM BOTTLENECK // TIMEOUT CASCADE"
+            b2_kicker = "DIAGNOSTIC // QUEUE LOCK"
+            b2_cards = [
+                {"metric": "SINGLE", "title": "POINT OF FAILURE", "desc": "Zero automated secondary routing", "status": "BOTTLENECK", "accent": (245, 158, 11)},
+                {"metric": "98% DROP", "title": "SETTLEMENT PIPELINE", "desc": "Contention halts transaction flow", "status": "SATURATED", "accent": (239, 68, 68)},
+                {"metric": ">120 SEC", "title": "RETRY QUEUE SPIKE", "desc": "Default timeout cascade fails", "status": "THREAD LOCK", "accent": (245, 158, 11)},
+            ]
+            b2_prompt = "Cinematic technical system telemetry terminal displaying '504 Gateway Timeout: Bank API Unreachable', transaction queue spiking to 99%, dark obsidian cyber theme, amber alert graphs, 8k"
+            b2_narration = "Single payment gateways create a silent single point of failure."
+
+            b3_headline = ["AUTONOMOUS MULTI-BANK", "ZERO DOWNTIME ROUTING"]
+            b3_word = "ZERO"
+            b3_tag = "JAANUCORP SOLUTIONS // RESILIENT SCALE"
+            b3_kicker = "SOLUTION // SUB-50MS FAILOVER"
+            b3_cards = [
+                {"metric": "<50ms", "title": "AUTONOMOUS FAILOVER", "desc": "Instant multi-bank traffic rerouting", "status": "VERIFIED SLA", "accent": (6, 182, 212)},
+                {"metric": "99.99%", "title": "SETTLEMENT UPTIME", "desc": "Zero manual intervention required", "status": "ACTIVE", "accent": (16, 185, 129)},
+                {"metric": "MULTI-BANK", "title": "RESILIENT MESH", "desc": "Scale with resilience at jaanucorp.com", "status": "ENTERPRISE", "accent": (6, 182, 212)},
+            ]
+            b3_prompt = "Cinematic futuristic cloud architecture topology with multi-bank failover routing lines glowing in electric cyan and gold, sub-50ms latency metrics, pristine server infrastructure, 8k"
+            b3_narration = "Jaanucorp engineers multi-bank failover with zero downtime. Visit jaanucorp dot com."
+
+        # 2. Concurrency Surge / Scale Breakdown
+        elif any(k in text for k in ["matrimony", "concurrency", "traffic", "surge", "50,000", "users", "scale", "crash", "down", "outage", "spikes", "cloud"]):
+            domain = "HIGH_CONCURRENCY_BREAKDOWN"
+            b1_headline = ["TRAFFIC SURGE CRASHES", "LEGACY CLOUD BACKENDS"]
+            b1_word = "CRASHES"
+            b1_tag = "CONCURRENCY CRISIS // 50K+ USERS"
+            b1_kicker = "ALERT // POD CRASHLOOP"
+            b1_cards = [
+                {"metric": "50,000+", "title": "ACTIVE USER SURGE", "desc": "Traffic spike overwhelms cloud pods", "status": "CRITICAL ALERT", "accent": (239, 68, 68)},
+                {"metric": "504 FAIL", "title": "GATEWAY TIMEOUT", "desc": "Microservices stop responding", "status": "CRASH LOOP", "accent": (245, 158, 11)},
+                {"metric": "38% DROP", "title": "CHECKOUT ABANDONMENT", "desc": "User sessions terminated abruptly", "status": "REVENUE LEAK", "accent": (239, 68, 68)},
+            ]
+            b1_prompt = "Cinematic photorealistic macro shot of a smartphone in dark office displaying an Indian checkout screen with a red '504 Gateway Timeout: Server Unresponsive' error, high tension chiaroscuro, 8k, photorealistic"
+            b1_narration = "Cloud backends crash when traffic crosses fifty thousand users."
+
+            b2_headline = ["DATABASE CONTENTION", "LOCKS INFRASTRUCTURE"]
+            b2_word = "LOCKS"
+            b2_tag = "SYSTEM BOTTLENECK // CONNECTION SATURATION"
+            b2_kicker = "DIAGNOSTIC // 98% SATURATION"
+            b2_cards = [
+                {"metric": "98% FULL", "title": "CONNECTION POOL", "desc": "Monolithic database saturated", "status": "SATURATED", "accent": (239, 68, 68)},
+                {"metric": "100% CPU", "title": "THREAD EXHAUSTION", "desc": "Read-write locks freeze queries", "status": "THREAD LOCK", "accent": (245, 158, 11)},
+                {"metric": "ZERO", "title": "AUTOSCALE HEADROOM", "desc": "Container spin-up lag > 90s", "status": "BOTTLENECK", "accent": (245, 158, 11)},
+            ]
+            b2_prompt = "Cinematic system architecture dashboard showing database connection pool saturation at 98%, red latency spikes, glowing amber warning metrics, dark obsidian terminal theme, 8k"
+            b2_narration = "Monolithic database contention locks up production servers."
+
+            b3_headline = ["EDGE-ROUTED SCALE", "ZERO DOWNTIME FAILOVER"]
+            b3_word = "ZERO"
+            b3_tag = "JAANUCORP SOLUTIONS // EXTREME CONCURRENCY"
+            b3_kicker = "BENCHMARK // SUB-40MS EDGE"
+            b3_cards = [
+                {"metric": "<40ms", "title": "DISTRIBUTED EDGE ROUTE", "desc": "Edge nodes absorb 90% of dynamic reads", "status": "VERIFIED SLA", "accent": (6, 182, 212)},
+                {"metric": "100%", "title": "THROUGHPUT RETENTION", "desc": "Virtual pool prevents DB lockups", "status": "ACTIVE", "accent": (16, 185, 129)},
+                {"metric": "ZERO", "title": "DOWNTIME FAILOVER", "desc": "Scale with resilience at jaanucorp.com", "status": "ENTERPRISE", "accent": (6, 182, 212)},
+            ]
+            b3_prompt = "Cinematic futuristic cloud architecture topology with distributed edge caching nodes glowing in electric cyan, 100% throughput status, sub-40ms response time, 8k"
+            b3_narration = "Jaanucorp deploys edge routing to guarantee zero downtime. Visit jaanucorp dot com."
+
+        # 3. Cybersecurity, Breaches & RBI Audits
+        elif any(k in text for k in ["audit", "cyber", "security", "rbi", "breach", "cert-in", "attack", "hack", "ransomware", "vulnerability"]):
+            domain = "CYBERSECURITY_COMPLIANCE_AUDIT"
+            b1_headline = ["RBI SECURITY AUDIT", "FINDS CRITICAL ZERO-DAYS"]
+            b1_word = "CRITICAL"
+            b1_tag = "SECURITY INCIDENT // COMPLIANCE MANDATE"
+            b1_kicker = "AUDIT // ZERO-DAY DETECTED"
+            b1_cards = [
+                {"metric": "ZERO-DAY", "title": "SECURITY AUDIT ALERT", "desc": "Regulatory scan exposes vulnerability", "status": "CRITICAL ALERT", "accent": (239, 68, 68)},
+                {"metric": "EXPOSED", "title": "INTERNAL ENDPOINTS", "desc": "Debug routes routed to public DNS", "status": "UNSHIELDED", "accent": (245, 158, 11)},
+                {"metric": "RBI AUDIT", "title": "COMPLIANCE PENALTY", "desc": "Operational freeze and penalty risk", "status": "HIGH RISK", "accent": (239, 68, 68)},
+            ]
+            b1_prompt = "Cinematic operations terminal displaying red vulnerability alerts 'RBI MANDATED SECURITY AUDIT: ZERO-DAY EXPLOIT DETECTED', dark cybersecurity room ambiance, 8k render"
+            b1_narration = "Security audits are catching enterprise platforms with critical zero-days."
+
+            b2_headline = ["EXPOSED API ENDPOINTS", "LEAKING PRODUCTION DATA"]
+            b2_word = "LEAKING"
+            b2_tag = "VULNERABILITY VECTOR // PRIVILEGE ESCALATION"
+            b2_kicker = "DIAGNOSTIC // UNPROTECTED ROUTE"
+            b2_cards = [
+                {"metric": "NO AUTH", "title": "TOKEN PRIVILEGE ESCAPE", "desc": "Legacy tokens allow unauthorized access", "status": "VULNERABILITY", "accent": (239, 68, 68)},
+                {"metric": "UNSHIELDED", "title": "DATABASE QUERIES", "desc": "Automated credential stuffing attacks", "status": "EXPLOITED", "accent": (245, 158, 11)},
+                {"metric": "0 RATE", "title": "MISSING RATE LIMITING", "desc": "Brute-force floods bypass detection", "status": "BOTTLENECK", "accent": (245, 158, 11)},
+            ]
+            b2_prompt = "Macro technical terminal displaying compromised API access tokens and unauthorized query alerts, glowing crimson code lines on dark screen, cinematic depth of field, 8k"
+            b2_narration = "Unshielded API endpoints leak sensitive production database records."
+
+            b3_headline = ["ZERO-TRUST ENCRYPTION", "COMPLIANCE-FIRST DEFENSE"]
+            b3_word = "DEFENSE"
+            b3_tag = "JAANUCORP SOLUTIONS // ENTERPRISE SECURITY"
+            b3_kicker = "SECURITY // 100% AUDIT PASS"
+            b3_cards = [
+                {"metric": "100%", "title": "ZERO-TRUST ENCRYPTION", "desc": "End-to-end cryptographic shielding", "status": "VERIFIED SLA", "accent": (6, 182, 212)},
+                {"metric": "CERT-IN", "title": "COMPLIANCE CERTIFIED", "desc": "Automated RBAC access defense", "status": "HARDENED", "accent": (16, 185, 129)},
+                {"metric": "24/7", "title": "SECURITY CODE AUDIT", "desc": "Protect your stack at jaanucorp.com", "status": "ENTERPRISE", "accent": (6, 182, 212)},
+            ]
+            b3_prompt = "Cinematic high-security cryptographic vault interface with glowing emerald encryption status and biometric authorization conduits, 8k, dark obsidian aesthetic"
+            b3_narration = "Jaanucorp conducts code audits and zero-trust defense. Secure your stack at jaanucorp dot com."
+
+        # 4. Default / Technical SEO & E-commerce
+        else:
+            domain = "PERFORMANCE_CONVERSION_LEAK"
+            b1_headline = ["SLOW MOBILE LATENCY", "KILLS 40% CONVERSIONS"]
+            b1_word = "KILLS"
+            b1_tag = "CONVERSION LEAK // TIER-2/3 LATENCY"
+            b1_kicker = "LATENCY RADAR // 4.2s LCP"
+            b1_cards = [
+                {"metric": "40% LOSS", "title": "CHECKOUT DROP SPIKE", "desc": "Cart abandonment spikes above 2.4s", "status": "CRITICAL ALERT", "accent": (239, 68, 68)},
+                {"metric": "4.2s LCP", "title": "SLOW MOBILE LATENCY", "desc": "Tier-2/3 devices experience severe lag", "status": "HIGH LATENCY", "accent": (245, 158, 11)},
+                {"metric": "THREAD LOCK", "title": "MAIN-THREAD FREEZE", "desc": "Default Next/Shopify bundles overload", "status": "MEMORY SPIKE", "accent": (239, 68, 68)},
+            ]
+            b1_prompt = "Cinematic macro shot of an Indian mobile checkout cart with spinning loading wheel stuck at 99%, red alert 'Cart Abandonment Spike', moody dramatic lighting, 8k"
+            b1_narration = "Slow mobile latency bleeds Indian checkout conversion revenue."
+
+            b2_headline = ["CLIENT-SIDE JAVASCRIPT", "CHOKES CORE WEB VITALS"]
+            b2_word = "CHOKES"
+            b2_tag = "FRONTEND BOTTLENECK // LCP > 3.8s"
+            b2_kicker = "DIAGNOSTIC // THREAD LOCK"
+            b2_cards = [
+                {"metric": "1.8MB JS", "title": "BLOATED CLIENT BUNDLE", "desc": "Massive JavaScript delays first render", "status": "PAYLOAD BLOAT", "accent": (245, 158, 11)},
+                {"metric": "480ms", "title": "INTERACTION DELAY (INP)", "desc": "Hydration halts touch responsiveness", "status": "FAILING METRIC", "accent": (239, 68, 68)},
+                {"metric": "-65%", "title": "GOOGLE SEO RANKING", "desc": "Organic traffic bleeds on Core Web Vitals", "status": "RANKING DROP", "accent": (245, 158, 11)},
+            ]
+            b2_prompt = "Cinematic performance audit waterfall graph on dark monitor displaying failing red Core Web Vitals, LCP 4.2 seconds, INP 480ms, 8k render"
+            b2_narration = "Default frontend bundles choke mobile devices under scale."
+
+            b3_headline = ["SUB-1.1s SSR ENGINES", "MAXIMUM GOOGLE RANKING"]
+            b3_word = "MAXIMUM"
+            b3_tag = "JAANUCORP SOLUTIONS // RESILIENT SCALE"
+            b3_kicker = "BENCHMARK // 0.8s LCP"
+            b3_cards = [
+                {"metric": "0.8s LCP", "title": "SUB-SECOND SSR ENGINE", "desc": "Server-rendered lightweight code <120KB", "status": "VERIFIED SLA", "accent": (6, 182, 212)},
+                {"metric": "14 PoPs", "title": "INDIAN EDGE NETWORK", "desc": "Distributed caching across Indian cities", "status": "ACCELERATED", "accent": (16, 185, 129)},
+                {"metric": "100% GREEN", "title": "CORE WEB VITALS SCORE", "desc": "Boost conversions at jaanucorp.com", "status": "OPTIMIZED", "accent": (6, 182, 212)},
+            ]
+            b3_prompt = "Cinematic futuristic mobile screen benchmark displaying 100% green Core Web Vitals score, LCP 0.8 seconds, instant sub-second checkout, glowing cyan accents, 8k"
+            b3_narration = "Jaanucorp builds sub-second SSR engines. Boost conversions at jaanucorp dot com."
+
+        full_narration = f"{b1_narration} {b2_narration} {b3_narration}"
+
+        return {
+            "domain": domain,
+            "beat1": {
+                "headline": b1_headline,
+                "highlight_word": b1_word,
+                "category_tag": b1_tag,
+                "kicker": b1_kicker,
+                "cards": b1_cards,
+                "visual_prompt": b1_prompt,
+                "narration": b1_narration,
+                "duration": 3.8
+            },
+            "beat2": {
+                "headline": b2_headline,
+                "highlight_word": b2_word,
+                "category_tag": b2_tag,
+                "kicker": b2_kicker,
+                "cards": b2_cards,
+                "visual_prompt": b2_prompt,
+                "narration": b2_narration,
+                "duration": 4.0
+            },
+            "beat3": {
+                "headline": b3_headline,
+                "highlight_word": b3_word,
+                "category_tag": b3_tag,
+                "kicker": b3_kicker,
+                "cards": b3_cards,
+                "visual_prompt": b3_prompt,
+                "narration": b3_narration,
+                "duration": 3.7
+            },
+            "full_voiceover_script": full_narration,
+            "editorial_badge_phase1": b1_tag,
+            "phase1_headline": b1_headline,
+            "cover_headline": " ".join(b1_headline),
+            "cover_badge": b1_tag,
+            "archetype": domain
         }
 
 

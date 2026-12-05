@@ -17,6 +17,7 @@ import subprocess
 import textwrap
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
+from datetime import datetime
 import imageio_ffmpeg
 
 from app.core import config
@@ -111,72 +112,28 @@ class DynamicKineticVideoEngine:
         text_block_html = "<br/>".join(formatted_lines)
         font_size = "36px" if len(headline_lines) >= 4 else "44px"
 
-        # Style variants per archetype
-        archetype_css = ""
-        if archetype == "incident_investigation":
-            dot_color = "#FF3B30" if phase_index < 2 else "#00E5FF"
-            bar_color = "#FF8080" if phase_index < 2 else "#00E5FF"
-            badge_text = category_tag if category_tag != "LIVE ARCHITECTURAL RADAR" else ("SYSTEM ALERT // INCIDENT RADAR" if phase_index < 2 else "ARCHITECTURE VERIFIED // RESILIENCE SHIELD")
-            archetype_css = f"""
-            .kinetic-phrase {{
-                font-family: 'SF Pro Display', -apple-system, sans-serif;
-                font-weight: 900;
-                letter-spacing: -0.02em;
-                text-transform: uppercase;
-            }}
-            .telemetry-bar {{
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-family: monospace;
-                font-size: 13px;
-                color: {bar_color};
-                letter-spacing: 0.1em;
-                margin-bottom: 12px;
-            }}
-            .telemetry-dot {{
-                width: 8px;
-                height: 8px;
-                background: {dot_color};
-                border-radius: 50%;
-                box-shadow: 0 0 12px {dot_color};
-                animation: pulse 1s infinite;
-            }}
-            """
-            tag_badge = f"""
-            <div class="telemetry-bar">
-                <span class="telemetry-dot"></span>
-                <span>{badge_text}</span>
-            </div>
-            """
-        elif archetype == "cinematic_editorial":
-            archetype_css = """
-            .kinetic-phrase {
-                font-family: 'SF Pro Display', -apple-system, serif;
-                font-weight: 800;
-                letter-spacing: -0.01em;
-            }
-            """
-            tag_badge = f"""
-            <div class="category-pill">
-                <span>{category_tag}</span>
-            </div>
-            """
-        else:
-            # Default kinetic subtitles
-            archetype_css = """
-            .kinetic-phrase {
-                font-family: 'SF Pro Display', -apple-system, system-ui, sans-serif;
-                font-weight: 900;
-                letter-spacing: -0.03em;
-            }
-            """
-            tag_badge = f"""
-            <div class="category-pill">
-                <span class="pill-dot">⚡</span>
-                <span>{category_tag}</span>
-            </div>
-            """
+        # Clean kicker text - strictly NO red pills or telemetry boxes
+        clean_tag = re.sub(r"^[🔴⚡🧠💳🔬🌐🏛️📱\s•]+", "", category_tag).strip()
+        tag_badge = f'<div class="clean-kicker">{clean_tag}</div>'
+
+        archetype_css = """
+        .clean-kicker {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #38bdf8;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+        }
+        .kinetic-phrase {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+        }
+        """
 
         html = f"""<!DOCTYPE html>
 <html>
@@ -198,7 +155,7 @@ class DynamicKineticVideoEngine:
 
         {archetype_css}
 
-        /* Top Minimal Branding Pill - Floating with no background card */
+        /* Top Minimal Branding - Pure borderless typography */
         .top-brand {{
             position: absolute;
             top: 50px;
@@ -210,48 +167,13 @@ class DynamicKineticVideoEngine:
         }}
 
         .brand-monogram {{
-            font-family: -apple-system, sans-serif;
-            font-size: 13px;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 11px;
             font-weight: 800;
-            color: #ffffff;
-            letter-spacing: 0.15em;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 0.18em;
             text-transform: uppercase;
             text-shadow: 0 2px 8px rgba(0,0,0,0.8);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }}
-
-        .brand-dot {{
-            width: 8px;
-            height: 8px;
-            background: #FFD700;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #FFD700;
-        }}
-
-        .category-pill {{
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(11, 25, 44, 0.75);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 229, 255, 0.4);
-            padding: 6px 14px;
-            border-radius: 9999px;
-            font-family: -apple-system, sans-serif;
-            font-size: 12px;
-            font-weight: 700;
-            color: #00E5FF;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 14px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.5);
-        }}
-
-        .pill-dot {{
-            font-size: 11px;
-            color: #FFD700;
         }}
 
         /* Pure Floating Kinetic Typography - NO CARD BACKGROUND */
@@ -321,93 +243,202 @@ class DynamicKineticVideoEngine:
 </html>"""
         return html
 
+    def build_stationary_bottom_anchor_html(
+        self,
+        brand_text: str = "JAANUCORP SOLUTIONS",
+        tag_text: str = "SUB-120MS RESILIENCE"
+    ) -> str:
+        """
+        Renders an elegant, non-intrusive bottom watermark anchor:
+        - Stationary typography with glowing accent dot
+        - ZERO card containers, ZERO changing words
+        """
+        return f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }}
+  body, html {{ width: 720px; height: 1280px; overflow: hidden; background: transparent; }}
+  .bottom-anchor {{
+    position: absolute;
+    bottom: 50px;
+    left: 48px;
+    right: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+  }}
+  .dot {{
+    width: 6px;
+    height: 6px;
+    background: #38bdf8;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+  }}
+</style>
+</head>
+<body>
+<div class="bottom-anchor">
+  <div><span class="dot"></span>{brand_text}</div>
+  <div>{tag_text}</div>
+</div>
+</body>
+</html>"""
+
+    def generate_continuous_camera_motion_base(
+        self,
+        input_source: Path,
+        target_duration: float = 10.0,
+        width: int = 720,
+        height: int = 1280,
+        fps: int = 30
+    ) -> Path:
+        """
+        Synthesizes an unbroken, continuous, non-repeating forward camera flight:
+        - Constant forward sub-pixel velocity (dolly-in from zoom 1.00 to 1.36)
+        - Constant vertical crane glide through the physical architecture
+        - ZERO loops, ZERO reversals, ZERO repeating frames.
+        """
+        output_path = self.output_dir / f"continuous_motion_{input_source.stem}.mp4"
+        total_frames = int(target_duration * fps)
+
+        input_path = Path(input_source)
+        is_video = input_path.suffix.lower() in [".mp4", ".mov", ".mkv", ".webm"]
+
+        img_source = input_path
+        if is_video:
+            try:
+                probe_cmd = [
+                    "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                    "-of", "default=noprint_wrappers=1:nokey=1", str(input_path)
+                ]
+                res = subprocess.run(probe_cmd, capture_output=True, text=True)
+                dur = float(res.stdout.strip()) if res.stdout.strip() else 0.0
+            except Exception:
+                dur = 0.0
+
+            if dur >= target_duration - 0.5:
+                # Video is already long enough: scale, crop and trim without any looping
+                cmd = [
+                    self.ffmpeg_exe, "-y",
+                    "-i", str(input_path),
+                    "-vf", f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},setsar=1",
+                    "-t", str(target_duration),
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+                    str(output_path)
+                ]
+                subprocess.run(cmd, check=True)
+                return output_path
+            else:
+                # Short video (<4s, like 1.9s clip): extract high-resolution keyframe
+                # so camera motion across the full duration is continuous and never loops
+                temp_frame = self.output_dir / f"keyframe_{input_path.stem}.jpg"
+                cmd_kf = [
+                    self.ffmpeg_exe, "-y",
+                    "-ss", "0.5",
+                    "-i", str(input_path),
+                    "-vframes", "1",
+                    "-q:v", "2",
+                    str(temp_frame)
+                ]
+                subprocess.run(cmd_kf, check=True)
+                img_source = temp_frame
+
+        if not img_source.exists():
+            img_source = Path("assets/archetypes/consumer_traffic_surge.jpg")
+
+        filter_zoompan = (
+            f"zoompan="
+            f"z='min(zoom+0.0012,1.36)':"
+            f"x='iw/2-(iw/zoom/2)':"
+            f"y='(ih-ih/zoom)*(on/{total_frames})':"
+            f"d={total_frames}:s={width}x{height}:fps={fps}"
+        )
+
+        cmd = [
+            self.ffmpeg_exe, "-y",
+            "-i", str(img_source),
+            "-filter_complex", filter_zoompan,
+            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+            "-t", str(target_duration),
+            "-movflags", "+faststart",
+            str(output_path)
+        ]
+        subprocess.run(cmd, check=True)
+        return output_path
+
     def prepare_continuous_video_loop(
         self,
         input_clip: Path,
-        target_duration: float = 11.0,
+        target_duration: float = 10.0,
         width: int = 720,
         height: int = 1280
     ) -> Path:
         """
-        Extends the AI video clip into a continuous, seamless, full-bleed 9:16 vertical motion video.
-        Uses forward-reverse (ping-pong) looping to guarantee ZERO jump cuts.
+        Extends the visual into a continuous, seamless, full-bleed 9:16 vertical motion video.
+        Uses continuous forward camera trajectory with ZERO looping and ZERO reversals.
         """
-        output_loop = self.output_dir / f"continuous_loop_{input_clip.stem}.mp4"
-
-        # Ping-pong loop: forward + reverse seamlessly joined and looped
-        # This creates infinite smooth continuous camera motion with zero jump cuts
-        filter_str = (
-            f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},setsar=1,split=2[v0a][v0b];"
-            f"[v0b]reverse[v1];"
-            f"[v0a][v1]concat=n=2:v=1:a=0[pingpong];"
-            f"[pingpong]loop=loop=4:size=150:start=0,trim=duration={target_duration},setpts=PTS-STARTPTS[outv]"
+        return self.generate_continuous_camera_motion_base(
+            input_source=input_clip,
+            target_duration=target_duration,
+            width=width,
+            height=height
         )
-
-        cmd = [
-            self.ffmpeg_exe,
-            "-y",
-            "-i", str(input_clip),
-            "-filter_complex", filter_str,
-            "-map", "[outv]",
-            "-c:v", "libx264",
-            "-preset", "fast",
-            "-crf", "18",
-            "-pix_fmt", "yuv420p",
-            str(output_loop)
-        ]
-
-        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        if res.returncode != 0 or not output_loop.exists():
-            print(f"[DynamicKineticEngine] Pingpong loop warning: {res.stderr}. Using simple loop fallback.")
-            # Fallback simple loop
-            simple_filter = (
-                f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase,"
-                f"crop={width}:{height},setsar=1,loop=loop=6:size=60:start=0,trim=duration={target_duration},setpts=PTS-STARTPTS[outv]"
-            )
-            subprocess.run([
-                self.ffmpeg_exe, "-y", "-i", str(input_clip),
-                "-filter_complex", simple_filter, "-map", "[outv]",
-                "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
-                str(output_loop)
-            ], check=True)
-
-        return output_loop
 
     def prepare_multi_shot_video_base(
         self,
         shot_threat: Path,
         shot_resolution: Path,
-        target_duration: float = 11.0,
+        target_duration: float = 10.0,
         transition_offset: float = 4.5,
-        transition_duration: float = 0.5,
+        transition_duration: float = 0.6,
         width: int = 720,
         height: int = 1280
     ) -> Path:
         """
-        Combines Shot 1 (The Threat / Overload) and Shot 2 (The Hardened Architecture)
-        with a cinematic cross-dissolve transition at the narrative turning point.
+        Combines Shot 1 (Threat Architecture) and Shot 2 (Hardened Architecture)
+        with continuous unbroken forward camera movement across both shots and
+        a smooth cross-dissolve at the transition point.
+        ZERO frame loops or ping-pong reversals.
         """
         output_base = self.output_dir / f"multi_shot_base_{shot_threat.stem}_{shot_resolution.stem}.mp4"
         shot1_dur = transition_offset + transition_duration
         shot2_dur = target_duration - transition_offset + transition_duration
 
+        s1_vid = self.generate_continuous_camera_motion_base(
+            input_source=shot_threat,
+            target_duration=shot1_dur,
+            width=width,
+            height=height
+        )
+        s2_vid = self.generate_continuous_camera_motion_base(
+            input_source=shot_resolution,
+            target_duration=shot2_dur,
+            width=width,
+            height=height
+        )
+
         filter_str = (
-            f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},setsar=1,"
-            f"loop=loop=4:size=60:start=0,trim=duration={shot1_dur},setpts=PTS-STARTPTS[s1];"
-            f"[1:v]scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},setsar=1,"
-            f"loop=loop=5:size=60:start=0,trim=duration={shot2_dur},setpts=PTS-STARTPTS[s2];"
-            f"[s1][s2]xfade=transition=fade:duration={transition_duration}:offset={transition_offset}[outv]"
+            f"[0:v][1:v]xfade=transition=fade:duration={transition_duration}:offset={transition_offset}[outv]"
         )
 
         cmd = [
             self.ffmpeg_exe, "-y",
-            "-i", str(shot_threat),
-            "-i", str(shot_resolution),
+            "-i", str(s1_vid),
+            "-i", str(s2_vid),
             "-filter_complex", filter_str,
             "-map", "[outv]",
             "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
             "-t", str(target_duration),
+            "-movflags", "+faststart",
             str(output_base)
         ]
         subprocess.run(cmd, check=True)
@@ -557,35 +588,35 @@ class DynamicKineticVideoEngine:
         hook_lines = story_package.get("phase1_headline") or ["SCALE UNDER HIGH CONCURRENCY"]
         hook_text = " ".join(hook_lines) if isinstance(hook_lines, list) else str(hook_lines)
 
-        kicker_text = "JAANUCORP HARDENED ARCHITECTURE"
-        res_lines = story_package.get("phase4_headline") or ["SCALE WITHOUT THE CRASH."]
-        res_text = " ".join(res_lines) if isinstance(res_lines, list) else str(res_lines)
-
-        # Step 3: Render transparent overlays
+        # Step 3: Render transparent overlays - ZERO changing words!
         out_hook_png = self.output_dir / f"cinematic_hook_{output_video_path.stem}.png"
-        out_res_png = self.output_dir / f"cinematic_res_{output_video_path.stem}.png"
+        out_bottom_png = self.output_dir / f"cinematic_bottom_{output_video_path.stem}.png"
 
         hook_html = self.build_cinematic_hook_overlay_html(hook_text)
-        res_html = self.build_cinematic_resolution_overlay_html(kicker_text, res_text)
+        bottom_html = self.build_stationary_bottom_anchor_html(
+            brand_text="JAANUCORP SOLUTIONS",
+            tag_text="SUB-120MS RESILIENCE"
+        )
 
         self.render_transparent_frame(hook_html, out_hook_png)
-        self.render_transparent_frame(res_html, out_res_png)
+        self.render_transparent_frame(bottom_html, out_bottom_png)
 
         # Step 4: Composite onto base video with smooth fade transitions
-        # Hook fades in at 0.3s, fades out at 3.3s
-        # Resolution fades in at 7.2s, fades out at 10.4s
+        # Hook fades in at 0.4s, fades out cleanly by 2.6s
+        # Bottom anchor stays stationary throughout
+        # Entire middle and end (2.6s - 10.0s): ZERO CHANGING WORDS! Pure uninterrupted continuous motion!
         filter_complex = (
-            "[1:v]format=rgba,fade=t=in:st=0.3:d=0.3:alpha=1,fade=t=out:st=3.2:d=0.3:alpha=1[ol0];"
-            "[2:v]format=rgba,fade=t=in:st=7.2:d=0.3:alpha=1,fade=t=out:st=10.3:d=0.3:alpha=1[ol1];"
-            "[0:v][ol0]overlay=0:0:enable='between(t,0.3,3.5)'[v1];"
-            "[v1][ol1]overlay=0:0:enable='between(t,7.2,10.6)'[video_out]"
+            "[1:v]format=rgba,fade=t=in:st=0.4:d=0.3:alpha=1,fade=t=out:st=2.3:d=0.3:alpha=1[ol0];"
+            "[2:v]format=rgba,fade=t=in:st=0.2:d=0.5:alpha=1[ol1];"
+            "[0:v][ol0]overlay=0:0:enable='between(t,0.4,2.7)'[v1];"
+            "[v1][ol1]overlay=0:0[video_out]"
         )
 
         cmd = [
             self.ffmpeg_exe, "-y",
             "-i", str(base_video),
             "-loop", "1", "-t", str(duration), "-i", str(out_hook_png),
-            "-loop", "1", "-t", str(duration), "-i", str(out_res_png),
+            "-loop", "1", "-t", str(duration), "-i", str(out_bottom_png),
         ]
 
         has_audio = AUDIO_PATH.exists()
@@ -708,82 +739,52 @@ class DynamicKineticVideoEngine:
         )
         print(f"[DynamicKineticEngine] Multi-shot base prepared: {base_video.name}")
 
-        # Step 2: Define 4 synchronized narrative beats
-        phase1_lines = split_words_clean(hook_headline, max_chars_per_line=24)
-        clean_news = news_title[:50].rsplit(" ", 1)[0] if len(news_title) > 50 else news_title
-        phase2_lines = [
-            f"Mandate: {clean_news}...",
-            "Legacy gateways collapse under traffic surges."
+        # Step 2: Clean Intro Hook (0.4s to 2.6s) - ZERO changing words!
+        out_hook_png = self.output_dir / f"multi_hook_{output_video_path.stem}.png"
+        hook_html = self.build_cinematic_hook_overlay_html(hook_headline)
+        self.render_transparent_frame(hook_html, out_hook_png)
+
+        # Step 3: Stationary Minimal Bottom Anchor (NO changing words)
+        out_bottom_png = self.output_dir / f"multi_bottom_{output_video_path.stem}.png"
+        bottom_html = self.build_stationary_bottom_anchor_html(
+            brand_text="JAANUCORP SOLUTIONS",
+            tag_text="SUB-120MS RESILIENCE"
+        )
+        self.render_transparent_frame(bottom_html, out_bottom_png)
+
+        # Step 4: Composite onto base video with smooth fade transitions
+        # Hook fades in at 0.4s, fades out cleanly by 2.6s
+        # Bottom anchor stays constant throughout
+        # Entire remainder (2.6s to 10.0s): ZERO CHANGING WORDS! Pure uninterrupted continuous motion!
+        filter_complex = (
+            "[1:v]format=rgba,fade=t=in:st=0.4:d=0.3:alpha=1,fade=t=out:st=2.3:d=0.3:alpha=1[hook];"
+            "[2:v]format=rgba,fade=t=in:st=0.2:d=0.5:alpha=1[bottom];"
+            "[0:v][hook]overlay=0:0:enable='between(t,0.4,2.7)'[v1];"
+            "[v1][bottom]overlay=0:0[video_out]"
+        )
+
+        cmd = [
+            self.ffmpeg_exe, "-y",
+            "-i", str(base_video),
+            "-loop", "1", "-t", str(duration), "-i", str(out_hook_png),
+            "-loop", "1", "-t", str(duration), "-i", str(out_bottom_png),
         ]
-        phase3_lines = [
-            features_list[1] if len(features_list) > 1 else "Sub-120ms Edge Concurrency",
-            features_list[2] if len(features_list) > 2 else "Zero-Downtime Resilience Gate"
-        ]
-        phase4_lines = [
-            "Scale Without The Crash.",
-            "Hardened Architecture by Jaanucorp."
-        ]
-
-        phases = [
-            {"lines": phase1_lines, "start": 0.0, "end": 2.5, "highlight": "security", "tag": "SYSTEM ALERT // INCIDENT RADAR"},
-            {"lines": phase2_lines, "start": 2.6, "end": 4.5, "highlight": "collapse", "tag": "MANDATE // RBI DIRECTIVE"},
-            {"lines": phase3_lines, "start": 5.0, "end": 8.0, "highlight": "zero-downtime", "tag": "ARCHITECTURE VERIFIED // RESILIENCE SHIELD"},
-            {"lines": phase4_lines, "start": 8.1, "end": 11.0, "highlight": "jaanucorp", "tag": "ENTERPRISE SCALE // JAANUCORP"},
-        ]
-
-        # Step 3: Render transparent overlays
-        overlay_pngs = []
-        for idx, p in enumerate(phases):
-            html = self.build_kinetic_overlay_html(
-                headline_lines=p["lines"],
-                highlight_word=p["highlight"],
-                category_tag=p["tag"],
-                archetype=archetype,
-                phase_index=idx
-            )
-            out_png = self.output_dir / f"multi_overlay_p{idx}_{output_video_path.stem}.png"
-            self.render_transparent_frame(html, out_png)
-            overlay_pngs.append((out_png, p["start"], p["end"]))
-
-        # Step 4: Composite onto base video
-        filter_inputs = "[0:v]"
-        filter_chains = []
-
-        for i, (png_path, t_start, t_end) in enumerate(overlay_pngs):
-            input_idx = i + 1
-            out_label = f"v{i+1}" if i < len(overlay_pngs) - 1 else "video_out"
-            t_fade_in = t_start
-            t_fade_out = max(t_start + 0.3, t_end - 0.25)
-
-            chain = (
-                f"[{input_idx}:v]format=rgba,fade=t=in:st={t_fade_in}:d=0.25:alpha=1,"
-                f"fade=t=out:st={t_fade_out}:d=0.25:alpha=1[ol{i}];"
-                f"{filter_inputs}[ol{i}]overlay=0:0:enable='between(t,{t_start},{t_end})'[{out_label}]"
-            )
-            filter_chains.append(chain)
-            filter_inputs = f"[{out_label}]"
-
-        full_filter_complex = ";".join(filter_chains)
-
-        cmd = [self.ffmpeg_exe, "-y", "-i", str(base_video)]
-        for png_path, _, _ in overlay_pngs:
-            cmd.extend(["-loop", "1", "-t", str(duration), "-i", str(png_path)])
 
         has_audio = AUDIO_PATH.exists()
         if has_audio:
             cmd.extend(["-i", str(AUDIO_PATH)])
-
-        cmd.extend([
-            "-filter_complex", full_filter_complex,
-            "-map", "[video_out]",
-        ])
-
-        if has_audio:
             cmd.extend([
-                "-map", f"{len(overlay_pngs) + 1}:a",
-                "-af", f"afade=t=out:st={duration - 1.0}:d=1.0,volume=0.9",
+                "-filter_complex", filter_complex,
+                "-map", "[video_out]",
+                "-map", "3:a",
+                "-af", f"afade=t=out:st={duration - 1.0}:d=1.0,volume=0.85",
                 "-c:a", "aac",
                 "-b:a", "192k",
+            ])
+        else:
+            cmd.extend([
+                "-filter_complex", filter_complex,
+                "-map", "[video_out]",
             ])
 
         cmd.extend([
@@ -808,115 +809,74 @@ class DynamicKineticVideoEngine:
         news_title: str,
         features_list: List[str],
         archetype: str = "kinetic_subtitles",
-        duration: float = 11.0,
+        duration: float = 10.0,
     ) -> Path:
         """
-        Composites an authentic, full-bleed kinetic video reel:
-        1. Full-screen 9:16 continuous AI video playing continuously (NO SLIDES).
-        2. Renders 3-4 timed floating kinetic typography bursts (0.0-2.8s, 2.8-5.8s, 5.8-8.8s, 8.8-11.0s).
-        3. Fades kinetic text smoothly in and out without ANY cards or slide containers.
-        4. Overlays stereo audio with high-impact volume.
+        Synthesizes a continuous motion video reel with ZERO changing words:
+        1. Continuous forward camera motion throughout the entire duration (ZERO loops).
+        2. Clean Intro Hook (0.4s - 2.6s) that dissolves away cleanly.
+        3. From 2.6s to 10.0s: ZERO CHANGING WORDS! 100% pure cinematic visual flight.
+        4. Stationary minimal bottom watermark for Jaanucorp Solutions.
+        5. Full stereo audio with smooth fadeout.
         """
         output_video_path.parent.mkdir(parents=True, exist_ok=True)
-        print(f"\n[DynamicKineticEngine] Building Full-Bleed Kinetic Reel ({archetype})...")
-        print(f"[DynamicKineticEngine] ZERO SLIDES. 100% Continuous AI Cinema.")
+        print(f"\n[DynamicKineticEngine] Building Pure Continuous Motion Reel ({archetype})...")
+        print(f"[DynamicKineticEngine] ZERO LOOPS. ZERO CHANGING WORDS. 100% Continuous Cinema.")
 
-        # Step 1: Prepare the continuous full-bleed video base (720x1280)
+        # Step 1: Continuous forward camera motion base
         base_video = self.prepare_continuous_video_loop(
             input_clip=ai_clip_path,
             target_duration=duration,
             width=720,
             height=1280
         )
-        print(f"[DynamicKineticEngine] Continuous full-bleed video loop prepared: {base_video.name}")
 
-        # Step 2: Define 4 kinetic textual beats (Timed word bursts with clean wrapping)
-        # Phase 1 (0.0s - 2.8s): The Hook Punch
-        phase1_lines = split_words_clean(hook_headline, max_chars_per_line=24)
+        # Step 2: Clean Intro Hook (0.4s to 2.6s)
+        out_hook_png = self.output_dir / f"cinematic_hook_{output_video_path.stem}.png"
+        hook_html = self.build_cinematic_hook_overlay_html(hook_headline)
+        self.render_transparent_frame(hook_html, out_hook_png)
 
-        # Phase 2 (2.8s - 5.8s): The Tension / Problem Reality
-        clean_news = news_title[:55].rsplit(" ", 1)[0] if len(news_title) > 55 else news_title
-        phase2_lines = [
-            f"Mandate: {clean_news}...",
-            "Legacy gateways collapse under traffic surges."
+        # Step 3: Stationary Minimal Bottom Anchor (NO changing words)
+        out_bottom_png = self.output_dir / f"cinematic_bottom_{output_video_path.stem}.png"
+        bottom_html = self.build_stationary_bottom_anchor_html(
+            brand_text="JAANUCORP SOLUTIONS",
+            tag_text="SUB-120MS RESILIENCE"
+        )
+        self.render_transparent_frame(bottom_html, out_bottom_png)
+
+        # Step 4: Composite onto base video:
+        # Hook fades in at 0.4s, fades out cleanly by 2.6s
+        # Bottom anchor stays constant throughout
+        # Entire remainder (2.6s to 10.0s): ZERO CHANGING WORDS
+        filter_complex = (
+            "[1:v]format=rgba,fade=t=in:st=0.4:d=0.3:alpha=1,fade=t=out:st=2.3:d=0.3:alpha=1[hook];"
+            "[2:v]format=rgba,fade=t=in:st=0.2:d=0.5:alpha=1[bottom];"
+            "[0:v][hook]overlay=0:0:enable='between(t,0.4,2.7)'[v1];"
+            "[v1][bottom]overlay=0:0[video_out]"
+        )
+
+        cmd = [
+            self.ffmpeg_exe, "-y",
+            "-i", str(base_video),
+            "-loop", "1", "-t", str(duration), "-i", str(out_hook_png),
+            "-loop", "1", "-t", str(duration), "-i", str(out_bottom_png),
         ]
-
-        # Phase 3 (5.8s - 8.8s): The Technical Resolution
-        phase3_lines = [
-            features_list[1] if len(features_list) > 1 else "Sub-120ms Edge Concurrency",
-            features_list[2] if len(features_list) > 2 else "Zero-Downtime Resilience Gate"
-        ]
-
-        # Phase 4 (8.8s - 11.0s): The Brand Resolution Callout
-        phase4_lines = [
-            "Scale Without The Crash.",
-            "Hardened Architecture by Jaanucorp."
-        ]
-
-        phases = [
-            {"lines": phase1_lines, "start": 0.0, "end": 2.7, "highlight": "security"},
-            {"lines": phase2_lines, "start": 2.8, "end": 5.7, "highlight": "collapse"},
-            {"lines": phase3_lines, "start": 5.8, "end": 8.7, "highlight": "zero-downtime"},
-            {"lines": phase4_lines, "start": 8.8, "end": 11.0, "highlight": "jaanucorp"},
-        ]
-
-        # Step 3: Render transparent PNG overlays for each phase
-        overlay_pngs = []
-        for idx, p in enumerate(phases):
-            html = self.build_kinetic_overlay_html(
-                headline_lines=p["lines"],
-                highlight_word=p["highlight"],
-                archetype=archetype,
-                phase_index=idx
-            )
-            out_png = self.output_dir / f"kinetic_overlay_p{idx}_{output_video_path.stem}.png"
-            self.render_transparent_frame(html, out_png)
-            overlay_pngs.append((out_png, p["start"], p["end"]))
-
-        print(f"[DynamicKineticEngine] Rendered {len(overlay_pngs)} transparent kinetic typography overlays.")
-
-        # Step 4: Composite overlays onto the continuous video with FFmpeg
-        # Filter complex applies smooth cross-dissolve to floating text
-        filter_inputs = "[0:v]"
-        filter_chains = []
-
-        for i, (png_path, t_start, t_end) in enumerate(overlay_pngs):
-            input_idx = i + 1
-            out_label = f"v{i+1}" if i < len(overlay_pngs) - 1 else "video_out"
-            t_fade_in = t_start
-            t_fade_out = max(t_start + 0.3, t_end - 0.25)
-
-            # Overlay with alpha fade in / fade out
-            chain = (
-                f"[{input_idx}:v]format=rgba,fade=t=in:st={t_fade_in}:d=0.25:alpha=1,"
-                f"fade=t=out:st={t_fade_out}:d=0.25:alpha=1[ol{i}];"
-                f"{filter_inputs}[ol{i}]overlay=0:0:enable='between(t,{t_start},{t_end})'[{out_label}]"
-            )
-            filter_chains.append(chain)
-            filter_inputs = f"[{out_label}]"
-
-        full_filter_complex = ";".join(filter_chains)
-
-        # Build FFmpeg command with looped image streams
-        cmd = [self.ffmpeg_exe, "-y", "-i", str(base_video)]
-        for png_path, _, _ in overlay_pngs:
-            cmd.extend(["-loop", "1", "-t", str(duration), "-i", str(png_path)])
 
         has_audio = AUDIO_PATH.exists()
         if has_audio:
             cmd.extend(["-i", str(AUDIO_PATH)])
-
-        cmd.extend([
-            "-filter_complex", full_filter_complex,
-            "-map", "[video_out]",
-        ])
-
-        if has_audio:
             cmd.extend([
-                "-map", f"{len(overlay_pngs) + 1}:a",
-                "-af", f"afade=t=out:st={duration - 1.0}:d=1.0,volume=0.9",
+                "-filter_complex", filter_complex,
+                "-map", "[video_out]",
+                "-map", "3:a",
+                "-af", f"afade=t=out:st={duration - 1.0}:d=1.0,volume=0.85",
                 "-c:a", "aac",
                 "-b:a", "192k",
+            ])
+        else:
+            cmd.extend([
+                "-filter_complex", filter_complex,
+                "-map", "[video_out]",
             ])
 
         cmd.extend([
@@ -930,7 +890,7 @@ class DynamicKineticVideoEngine:
         ])
 
         subprocess.run(cmd, check=True)
-        print(f"[DynamicKineticEngine] Successfully generated Full-Bleed Kinetic Reel: {output_video_path} ({output_video_path.stat().st_size} bytes)")
+        print(f"[DynamicKineticEngine] Successfully generated Continuous Motion Reel: {output_video_path} ({output_video_path.stat().st_size} bytes)")
         return output_video_path
 
 
@@ -1211,6 +1171,166 @@ class DynamicKineticVideoEngine:
             "scorecard": watcher_scorecard,
             "cover_direction": cover_direction
         }
+
+    def generate_image_post_pack(
+        self,
+        output_dir: Path,
+        hero_image_path: Path,
+        story_package: Dict[str, Any],
+        timestamp_str: str,
+        watcher_agent: Optional[Any] = None,
+    ) -> Dict[str, Any]:
+        """
+        Renders Option A Editorial Image Posts across 4:5 Portrait (1080x1350),
+        1:1 Square (1080x1080), and 16:9 Landscape (1200x675) using the freshly
+        generated AI hero image (zero video play buttons).
+        """
+        import base64
+
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        b1 = story_package.get("beat1", {})
+        b3 = story_package.get("beat3", {})
+        cover_direction = story_package.get("cover_direction", {}) or {}
+        if not cover_direction.get("main_headline"):
+            cover_direction = {
+                "hook_badge": b1.get("category_tag", "JAANUCORP ARCHITECTURE RADAR"),
+                "main_headline": b1.get("headline", ["ENTERPRISE SCALE", "ARCHITECTURE"]),
+                "highlight_words": [b1.get("highlight_word", "SCALE"), "latency", "rbi", "upi", "sub-second", "40%", "99.99%"],
+                "interesting_description": b3.get("narration", "Resilient sub-120ms edge architecture by Jaanucorp Solutions."),
+            }
+
+        base_frame_b64 = base64.b64encode(Path(hero_image_path).read_bytes()).decode("utf-8")
+
+        formats = [
+            ("portrait", 1080, 1350, "4:5"),
+            ("square", 1080, 1080, "1:1"),
+            ("landscape", 1200, 675, "16:9"),
+        ]
+
+        generated_images = {}
+        for name, width, height, ar in formats:
+            img_path = output_dir / f"daily_image_post_{name}_{timestamp_str}.jpg"
+            print(f"[DynamicKineticEngine] Rendering {ar} ({width}x{height}) Option A image post: {img_path.name}...")
+            html = self.build_contextual_cover_html(
+                cover_direction=cover_direction,
+                base_frame_b64=base_frame_b64,
+                width=width,
+                height=height,
+                aspect_ratio=ar,
+            )
+            self.render_screenshot(html, img_path, width=width, height=height)
+            generated_images[name] = img_path
+
+        primary_image = generated_images["portrait"]
+
+        watcher_scorecard = None
+        if watcher_agent:
+            print("[DynamicKineticEngine] Running QA critique on Option A 4:5 portrait image...")
+            try:
+                headline_list = cover_direction.get("main_headline", [""])
+                watcher_scorecard = watcher_agent.critique_cover_image(
+                    cover_path=primary_image,
+                    news_title=headline_list[0] if isinstance(headline_list, list) and headline_list else str(headline_list),
+                    news_summary=cover_direction.get("hook_badge", ""),
+                    cover_direction=cover_direction,
+                )
+                print(f"[DynamicKineticEngine] Image QA Verdict: {watcher_scorecard.get('verdict')} ({watcher_scorecard.get('overall_score')}/100)")
+            except Exception as e:
+                print(f"[DynamicKineticEngine] Watcher critique note: {e}")
+
+        return {
+            "images": generated_images,
+            "primary_image": primary_image,
+            "scorecard": watcher_scorecard,
+            "cover_direction": cover_direction,
+        }
+
+    def render_complete_synergy_reel(
+        self,
+        base_video_path: Path,
+        story_package: Dict[str, Any],
+        mixed_audio_path: Path,
+        output_reel_path: Path
+    ) -> Path:
+        """
+        Composites the 3-beat kinetic typography onto the continuous narrative video:
+        - Beat 1: Incident / Crisis Hook typography (0 to 3.8s)
+        - Beat 2: Architectural Bottleneck typography (3.8 to 7.8s)
+        - Beat 3: Jaanucorp Engineered Solution typography (7.8 to 11.2s)
+        - Merges broadcast mixed audio (human voiceover + ambient BGM)
+        """
+        temp_dir = self.output_dir / "temp_overlays"
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+        b1 = story_package.get("beat1", {})
+        b2 = story_package.get("beat2", {})
+        b3 = story_package.get("beat3", {})
+
+        html_b1 = self.build_kinetic_overlay_html(
+            headline_lines=b1.get("headline", ["CRITICAL INCIDENT", "DETECTED"]),
+            highlight_word=b1.get("highlight_word", "CRITICAL"),
+            category_tag=b1.get("category_tag", "LIVE INCIDENT RADAR"),
+            phase_index=0
+        )
+        f1 = self.render_transparent_frame(html_b1, temp_dir / f"ov_b1_{timestamp}.png")
+
+        html_b2 = self.build_kinetic_overlay_html(
+            headline_lines=b2.get("headline", ["ARCHITECTURAL FAILURE", "UNDER SCALE"]),
+            highlight_word=b2.get("highlight_word", "FAILURE"),
+            category_tag=b2.get("category_tag", "SYSTEM BOTTLENECK"),
+            phase_index=1
+        )
+        f2 = self.render_transparent_frame(html_b2, temp_dir / f"ov_b2_{timestamp}.png")
+
+        html_b3 = self.build_kinetic_overlay_html(
+            headline_lines=b3.get("headline", ["JAANUCORP MULTI-GATEWAY", "ZERO DOWNTIME"]),
+            highlight_word=b3.get("highlight_word", "ZERO"),
+            category_tag=b3.get("category_tag", "JAANUCORP SOLUTIONS // RESILIENT SCALE"),
+            phase_index=2
+        )
+        f3 = self.render_transparent_frame(html_b3, temp_dir / f"ov_b3_{timestamp}.png")
+
+        t1_end = b1.get("duration", 3.8)
+        t2_end = t1_end + b2.get("duration", 4.0)
+        t3_end = t2_end + b3.get("duration", 3.7)
+
+        filter_complex = (
+            f"[0:v][1:v]overlay=0:0:enable='between(t,0,{t1_end})'[v1];"
+            f"[v1][2:v]overlay=0:0:enable='between(t,{t1_end},{t2_end})'[v2];"
+            f"[v2][3:v]overlay=0:0:enable='between(t,{t2_end},{t3_end})'[vout]"
+        )
+
+        cmd = [
+            self.ffmpeg_exe, "-y",
+            "-i", str(base_video_path),
+            "-i", str(f1),
+            "-i", str(f2),
+            "-i", str(f3),
+            "-i", str(mixed_audio_path),
+            "-filter_complex", filter_complex,
+            "-map", "[vout]",
+            "-map", "4:a",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "fast", "-crf", "19",
+            "-c:a", "aac", "-b:a", "192k",
+            "-t", str(t3_end),
+            str(output_reel_path)
+        ]
+
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0 or not output_reel_path.exists():
+            raise RuntimeError(f"FFmpeg composite failed: {res.stderr}")
+
+        # Clean up temp frames
+        for f in [f1, f2, f3]:
+            if f.exists():
+                try: f.unlink()
+                except Exception: pass
+
+        print(f"[DynamicKineticEngine] High-Synergy Narrative Reel Rendered: {output_reel_path.name} ({output_reel_path.stat().st_size:,} bytes)")
+        return output_reel_path
 
 
 dynamic_kinetic_video_engine = DynamicKineticVideoEngine()

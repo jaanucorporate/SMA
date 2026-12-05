@@ -1,4 +1,4 @@
-name: Daily Autonomous AI Video Pipeline
+name: Daily Autonomous AI Image Post Pipeline
 
 on:
   schedule:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch: # Allows manual 1-click trigger from GitHub Actions web interface
 
 jobs:
-  run-daily-ai-video:
+  run-daily-ai-image:
     runs-on: ubuntu-latest
     permissions:
       contents: write # Required for committing state back to repository
@@ -32,11 +32,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Execute Daily News AI Video Pipeline
+      - name: Execute Daily News AI Image Post Pipeline
         env:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_IMAGE_LORA_REPO: ${{ secrets.HF_IMAGE_LORA_REPO }}
           CHROME_PATH: /usr/bin/google-chrome
         run: |
           python daily_runner.py
@@ -53,14 +54,14 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore(daily-reel): archive AI video run state for $(date +'%Y-%m-%d') [skip ci]"
+          git commit -m "chore(daily-post): archive AI image post run state for $(date +'%Y-%m-%d') [skip ci]"
           git push
 
       - name: Retain 30-Day Campaign Media in Cloud Storage
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: daily-ai-video-${{ github.run_id }}
+          name: daily-ai-image-${{ github.run_id }}
           path: |
             media/
             output/
