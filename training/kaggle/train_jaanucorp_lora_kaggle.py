@@ -12,7 +12,10 @@ import subprocess
 from pathlib import Path
 
 print("=== Jaanucorp Cloud GPU LoRA Trainer (Kaggle) ===")
-subprocess.run(["nvidia-smi"], check=False)
+try:
+    subprocess.run(["nvidia-smi"], check=False)
+except FileNotFoundError:
+    print("nvidia-smi not found (CPU fallback check).")
 
 # 1. Install required packages
 subprocess.check_call([
@@ -80,19 +83,19 @@ train_cmd = [
     "--gradient_accumulation_steps=4",
     "--gradient_checkpointing",
     "--use_8bit_adam",
-    "--max_train_steps=3000",
+    "--max_train_steps=7500",
     "--learning_rate=1e-4",
     "--lr_scheduler=cosine",
-    "--lr_warmup_steps=150",
-    "--rank=16",
+    "--lr_warmup_steps=300",
+    "--rank=32",
     "--mixed_precision=fp16",
-    "--checkpointing_steps=500",
+    "--checkpointing_steps=1000",
     "--checkpoints_total_limit=2",
     "--seed=42",
     f"--output_dir={OUTPUT_DIR}",
 ]
 
-print("Starting 3000-step SDXL LoRA training on Kaggle Cloud GPU...")
+print("Starting 7500-step SDXL LoRA training (~3.5-4 hrs/day, ~25-28 hrs/week of 30h Kaggle GPU quota)...")
 subprocess.check_call(train_cmd)
 
 # 6. Push trained LoRA weights to HuggingFace Hub
@@ -106,7 +109,7 @@ if HF_TOKEN:
         repo_id=HF_OUTPUT_LORA_REPO,
         repo_type="model",
         ignore_patterns=["checkpoint-*"],
-        commit_message=f"Automated Kaggle GPU LoRA training ({len(imgs)} images, 3000 steps)",
+        commit_message=f"Automated Kaggle GPU LoRA training ({len(imgs)} images, 7500 steps, rank 32)",
     )
     print(f"Published trained LoRA weights to https://huggingface.co/{HF_OUTPUT_LORA_REPO}")
 else:

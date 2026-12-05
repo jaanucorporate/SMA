@@ -31,7 +31,7 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          python training/gather_opensource_data.py --sync-hf-first --target-new 40 --push-hf
+          python training/gather_opensource_data.py --sync-hf-first --target-new 120 --push-hf
 
       - name: Commit updated dataset manifest
         run: |
