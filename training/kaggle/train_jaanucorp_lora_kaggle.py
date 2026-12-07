@@ -46,10 +46,12 @@ DIFFUSERS_DIR = Path("/kaggle/working/diffusers_repo")
 if not DIFFUSERS_DIR.exists():
     subprocess.check_call(["git", "clone", "--depth", "1", "https://github.com/huggingface/diffusers.git", str(DIFFUSERS_DIR)])
 
-# 4. Locate Mounted Private Kaggle Dataset
-DATASET_DIR = Path("/kaggle/input/jaanucorp-ai-image-dataset")
+# 4. Locate Mounted Private Kaggle Dataset (handle nested dir if --dir-mode zip creates one)
+DATASET_ROOT = Path("/kaggle/input/jaanucorp-ai-image-dataset")
+meta_matches = list(DATASET_ROOT.rglob("metadata.jsonl")) if DATASET_ROOT.exists() else []
+DATASET_DIR = meta_matches[0].parent if meta_matches else DATASET_ROOT
 if not DATASET_DIR.exists() or not any(DATASET_DIR.glob("*.jpg")):
-    raise RuntimeError(f"Mounted Private Kaggle Dataset not found or empty at {DATASET_DIR}")
+    raise RuntimeError(f"Mounted Private Kaggle Dataset not found or empty at {DATASET_ROOT}")
 
 imgs = list(DATASET_DIR.glob("*.jpg")) + list(DATASET_DIR.glob("*.png"))
 print(f"Loaded {len(imgs)} training images from Private Kaggle Dataset: {DATASET_DIR}")

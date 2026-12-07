@@ -33,7 +33,7 @@ jobs:
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          python training/gather_opensource_data.py --sync-kaggle-first --target-new 120 --push-kaggle
+          python training/gather_opensource_data.py --sync-kaggle-first --target-new 120 --push-kaggle --push-hf
 
       - name: Commit updated dataset manifest
         run: |

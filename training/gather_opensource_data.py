@@ -224,6 +224,7 @@ def sync_existing_dataset_from_kaggle(kaggle_dataset: str):
     if existing_imgs:
         return
     import subprocess
+    import shutil
     try:
         print(f"[Gather] Syncing existing private Kaggle dataset: {kaggle_dataset}...")
         PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
@@ -232,6 +233,10 @@ def sync_existing_dataset_from_kaggle(kaggle_dataset: str):
             capture_output=True, text=True, timeout=180
         )
         if res.returncode == 0:
+            # Flatten any nested subdirectories created by --dir-mode zip
+            for nested_jpg in list(PROCESSED_DIR.rglob("*.jpg")):
+                if nested_jpg.parent != PROCESSED_DIR:
+                    shutil.move(str(nested_jpg), str(PROCESSED_DIR / nested_jpg.name))
             restored = len(list(PROCESSED_DIR.glob("*.jpg")))
             print(f"[Gather] Restored {restored} existing images from Kaggle dataset.")
         else:
@@ -243,6 +248,10 @@ def sync_existing_dataset_from_kaggle(kaggle_dataset: str):
 def push_dataset_to_kaggle(kaggle_dataset: str, total_count: int):
     """Creates or versions the Private Kaggle Dataset with all harvested images + metadata.jsonl."""
     import subprocess
+    jpg_count = len(list(PROCESSED_DIR.glob("*.jpg")))
+    if jpg_count == 0:
+        raise RuntimeError("Refusing to push empty dataset (0 .jpg files) to Kaggle!")
+
     meta = {
         "title": "Jaanucorp AI Image Training Dataset",
         "id": kaggle_dataset,
@@ -255,12 +264,12 @@ def push_dataset_to_kaggle(kaggle_dataset: str, total_count: int):
     ver_cmd = [
         "kaggle", "datasets", "version",
         "-p", str(PROCESSED_DIR),
-        "-m", f"Daily deduplicated harvest ({total_count} unique dark-tech images)",
+        "-m", f"Daily deduplicated harvest ({jpg_count} unique dark-tech images)",
         "--dir-mode", "zip",
     ]
     res = subprocess.run(ver_cmd, capture_output=True, text=True, timeout=300)
     if res.returncode == 0:
-        print(f"[Gather] Versioned Private Kaggle Dataset: https://www.kaggle.com/datasets/{kaggle_dataset}")
+        print(f"[Gather] Versioned Private Kaggle Dataset ({jpg_count} images): https://www.kaggle.com/datasets/{kaggle_dataset}")
         return
 
     print(f"[Gather] Dataset version failed ({res.stderr.strip()}); attempting initial private dataset creation...")
@@ -271,7 +280,7 @@ def push_dataset_to_kaggle(kaggle_dataset: str, total_count: int):
     ]
     res2 = subprocess.run(create_cmd, capture_output=True, text=True, timeout=300)
     if res2.returncode == 0:
-        print(f"[Gather] Created Private Kaggle Dataset: https://www.kaggle.com/datasets/{kaggle_dataset}")
+        print(f"[Gather] Created Private Kaggle Dataset ({jpg_count} images): https://www.kaggle.com/datasets/{kaggle_dataset}")
     else:
         raise RuntimeError(f"Failed to push Kaggle dataset: {res2.stdout} {res2.stderr}")
 
@@ -343,11 +352,18 @@ def prepare_dataset(
             MANIFEST_PATH.unlink()
     elif sync_kaggle_first:
         sync_existing_dataset_from_kaggle(target_kaggle_ds)
+        if not list(PROCESSED_DIR.glob("*.jpg")):
+            print("[Gather] Kaggle dataset had 0 images; restoring from HF backup bundle...")
+            sync_existing_bundle_from_hf(target_repo, hf_token)
     elif sync_hf_first:
         sync_existing_bundle_from_hf(target_repo, hf_token)
 
     manifest = load_manifest()
-    entries: List[Dict[str, str]] = manifest.get("entries", [])
+    # Keep only entries whose .jpg file actually exists on disk
+    entries: List[Dict[str, str]] = [
+        e for e in manifest.get("entries", [])
+        if (PROCESSED_DIR / e.get("file_name", "")).exists()
+    ]
     seen_urls: Set[str] = set(manifest.get("seen_urls", []))
     seen_sha256: Set[str] = {e["sha256"] for e in entries if "sha256" in e}
     seen_dhashes: List[str] = [e["dhash"] for e in entries if "dhash" in e]
@@ -446,7 +462,7 @@ def prepare_dataset(
     day_offset = datetime.now().timetuple().tm_yday % 5
     headers = {"User-Agent": "JaanucorpDatasetBot/1.0 (https://jaanucorp.com)"}
 
-    for page in range(1 + day_offset, 6 + day_offset):
+    for page in range(1 + day_offset, 18 + day_offset):
         if added_count >= target_new:
             break
         for query, base_caption in OPENVERSE_QUERIES:
