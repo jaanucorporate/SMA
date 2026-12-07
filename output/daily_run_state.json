@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-06",
-  "timestamp": "2026-12-06T12:27:25.754162",
+  "date": "2026-12-07",
+  "timestamp": "2026-12-07T03:20:06.482185",
   "format": "image_only",
   "news_title": "Rocket Crash: Reality Check For India\u2019s AI Dream",
   "news_source": "Inc42 (Startups & Tech)",
@@ -48,15 +48,15 @@
   "ai_clip_path": null,
   "final_video_file": null,
   "video_url": null,
-  "final_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261206_122702.jpg",
-  "image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261206_122702.jpg",
+  "final_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261207_031825.jpg",
+  "image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261207_031825.jpg",
   "media_pack": {
-    "portrait": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261206_122702.jpg",
-    "square": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_square_20261206_122702.jpg",
-    "landscape": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_landscape_20261206_122702.jpg"
+    "portrait": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261207_031825.jpg",
+    "square": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_square_20261207_031825.jpg",
+    "landscape": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_landscape_20261207_031825.jpg"
   },
-  "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261206_122702.jpg",
-  "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261206_122702.jpg",
+  "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261207_031825.jpg",
+  "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261207_031825.jpg",
   "cover_scorecard": {
     "overall_score": 72.0,
     "verdict": "REVISE",
@@ -76,7 +76,7 @@
       },
       "brand_lighting": {
         "score": 12.0,
-        "critique": "Muted contrast (73.4)."
+        "critique": "Muted contrast (26.9)."
       },
       "artifacts": {
         "score": 12.5,
@@ -93,8 +93,25 @@
   ],
   "dispatched_posts": [
     {
-      "status": "pending_channel_connection",
-      "message": "Buffer account authenticated, but no social channels (e.g. LinkedIn) are connected yet. Visit https://publish.buffer.com/channels to link one."
+      "channel": "instagram (selfishmws)",
+      "status": "success",
+      "mode": "scheduled",
+      "post_id": "6b1625e51a952c2c3845d92a",
+      "post_status": "scheduled"
+    },
+    {
+      "channel": "facebook (Jaanucorp Solutions)",
+      "status": "success",
+      "mode": "scheduled",
+      "post_id": "6b1625e533eb5c4cdc699bb1",
+      "post_status": "scheduled"
+    },
+    {
+      "channel": "linkedin (Jaanucorp Solutions)",
+      "status": "success",
+      "mode": "scheduled",
+      "post_id": "6b1625e6c54b0ff2c97d0c38",
+      "post_status": "scheduled"
     }
   ],
   "status": "scheduled_for_today"
