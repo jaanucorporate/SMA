@@ -168,6 +168,14 @@ class BufferPublisher:
             return [{"status": "simulated", "message": "Dry-run success. Set BUFFER_ACCESS_TOKEN to post live."}]
 
         channels_info = self.query_channels()
+        if channels_info.get("error"):
+            err_msg = channels_info["error"]
+            print(f"[BufferPublisher] ERROR: {err_msg}")
+            return [{
+                "status": "auth_error",
+                "error": err_msg,
+            }]
+
         channels = channels_info.get("channels", [])
 
         if not channels:

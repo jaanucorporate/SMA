@@ -471,6 +471,11 @@ class DailyPipelineService:
                 require_media=True,
             )
 
+        # Fail loudly if Buffer authentication or all channel dispatches failed
+        success_count = sum(1 for r in dispatch_results if r.get("status") == "success")
+        if success_count == 0:
+            raise RuntimeError(f"Buffer dispatch failed for all channels: {dispatch_results}")
+
         # Step 9: Save Daily State Record
         state_data = {
             "date": today_str,
