@@ -56,12 +56,14 @@ if not DATASET_DIR.exists() or not any(DATASET_DIR.glob("*.jpg")):
 imgs = list(DATASET_DIR.glob("*.jpg")) + list(DATASET_DIR.glob("*.png"))
 print(f"Loaded {len(imgs)} training images from Private Kaggle Dataset: {DATASET_DIR}")
 
-# 5. Run 7500-Step SDXL LoRA Training (~3.5-4 hrs/day on Kaggle GPU)
+# 5. Run 1300-Step SDXL LoRA Training (~3.7 hrs/day on Kaggle GPU T4 x2)
 OUTPUT_DIR = Path("/kaggle/working/sdxl_lora_output")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 train_cmd = [
     "accelerate", "launch",
+    "--num_processes=2",
+    "--mixed_precision=fp16",
     str(DIFFUSERS_DIR / "examples/text_to_image/train_text_to_image_lora_sdxl.py"),
     "--pretrained_model_name_or_path=stabilityai/stable-diffusion-xl-base-1.0",
     "--pretrained_vae_model_name_or_path=madebyollin/sdxl-vae-fp16-fix",
@@ -74,19 +76,19 @@ train_cmd = [
     "--gradient_accumulation_steps=4",
     "--gradient_checkpointing",
     "--use_8bit_adam",
-    "--max_train_steps=7500",
+    "--max_train_steps=1300",
     "--learning_rate=1e-4",
     "--lr_scheduler=cosine",
-    "--lr_warmup_steps=300",
+    "--lr_warmup_steps=100",
     "--rank=32",
     "--mixed_precision=fp16",
-    "--checkpointing_steps=1000",
+    "--checkpointing_steps=500",
     "--checkpoints_total_limit=2",
     "--seed=42",
     f"--output_dir={OUTPUT_DIR}",
 ]
 
-print("Starting 7500-step SDXL LoRA training (~3.5-4 hrs/day, ~25-28 hrs/week of 30h Kaggle GPU quota)...")
+print("Starting 1300-step SDXL LoRA training (~3.7 hrs/day on T4 x2, ~26 hrs/week of 30h Kaggle GPU quota)...")
 subprocess.check_call(train_cmd)
 
 # 6. Publish Trained LoRA Weights to Private Kaggle Model
@@ -105,7 +107,7 @@ if KAGGLE_USERNAME and KAGGLE_KEY:
         handle=MODEL_HANDLE,
         local_model_dir=str(OUTPUT_DIR),
         license_name="Apache 2.0",
-        version_notes=f"Automated 7500-step SDXL LoRA ({len(imgs)} images, rank 32)",
+        version_notes=f"Automated 1300-step SDXL LoRA ({len(imgs)} images, rank 32)",
     )
     print(f"Published Private Kaggle Model: https://www.kaggle.com/models/{KAGGLE_USERNAME}/jaanucorp-image-lora")
 else:
