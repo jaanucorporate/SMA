@@ -147,6 +147,7 @@ class BufferPublisher:
         as_draft: bool = False,
         target_service: Optional[str] = None,
         require_media: bool = True,
+        due_at: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         """
         Schedules or drafts the post to all connected channels (or a specific service like 'linkedin').
@@ -276,6 +277,10 @@ class BufferPublisher:
                 "saveToDraft": as_draft,
                 "mode": share_mode,
             }
+            if share_mode == "customScheduled":
+                from datetime import datetime, timedelta, timezone
+                resolved_due_at = due_at or (datetime.now(timezone.utc) + timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                input_payload["dueAt"] = resolved_due_at
 
             # Attach media assets
             assets = []

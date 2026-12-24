@@ -465,7 +465,7 @@ class DailyPipelineService:
                 media_pack=uploaded_media_pack or None,
                 image_url=uploaded_cover_url,
                 video_url=None,
-                share_mode="addToQueue",
+                share_mode="customScheduled",
                 as_draft=False,
                 require_media=True,
             )
@@ -476,7 +476,7 @@ class DailyPipelineService:
                 instagram_caption=campaign.instagram_caption,
                 video_url=uploaded_video_url,
                 thumbnail_url=uploaded_cover_url,
-                share_mode="addToQueue",
+                share_mode="customScheduled",
                 as_draft=False,
                 require_media=True,
             )
