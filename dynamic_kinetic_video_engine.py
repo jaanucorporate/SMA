@@ -929,6 +929,15 @@ class DynamicKineticVideoEngine:
 
         return output_file
 
+    def _get_logo_b64(self) -> str:
+        """Returns base64-encoded transparent Jaanucorp logo PNG if present."""
+        import base64
+
+        logo_path = Path("assets/jaanucorp_logo.png")
+        if logo_path.exists():
+            return base64.b64encode(logo_path.read_bytes()).decode("utf-8")
+        return ""
+
     def build_contextual_cover_html(
         self,
         cover_direction: Dict[str, Any],
@@ -1037,16 +1046,232 @@ class DynamicKineticVideoEngine:
     max-width: 600px;
     text-shadow: 0 2px 8px rgba(0,0,0,0.9);
   }}
+  .top-logo-wrap {{
+    position: absolute;
+    top: 36px;
+    left: 40px;
+    padding: 12px 20px;
+    border-radius: 14px;
+    background: rgba(2, 6, 23, 0.55);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    display: flex;
+    align-items: center;
+  }}
+  .top-logo {{
+    height: 54px;
+    width: auto;
+    display: block;
+  }}
 </style>
 </head>
 <body>
 <div class="container">
+  {f'<div class="top-logo-wrap"><img class="top-logo" src="data:image/png;base64,{self._get_logo_b64()}" alt="Jaanucorp Corporate Solutions" /></div>' if self._get_logo_b64() else ''}
   <div class="bottom-vignette">
     <div class="category-kicker">{kicker_clean}</div>
     <div class="headline">{headline_html}</div>
     <div class="subtitle">{subtitle}</div>
   </div>
 </div>
+</body>
+</html>"""
+
+    def build_detail_slide_html(
+        self,
+        slide_num: int,
+        total_slides: int,
+        kicker: str,
+        headline: str,
+        statement: str,
+        cards: List[Dict[str, str]],
+        footer_cta: str,
+        base_frame_b64: str,
+        width: int = 1080,
+        height: int = 1350,
+        accent: str = "#38bdf8",
+    ) -> str:
+        """
+        Renders a dark-glass editorial breakdown slide (Slide 2 / Slide 3)
+        with a lightly blurred hero-image backdrop and company logo footer.
+        """
+        logo_b64 = self._get_logo_b64()
+        brand_html = (
+            f'<img class="brand-logo" src="data:image/png;base64,{logo_b64}" alt="Jaanucorp Corporate Solutions" />'
+            if logo_b64
+            else '<div class="brand-text">JAANUCORP CORPORATE SOLUTIONS</div>'
+        )
+
+        cards_html = ""
+        for c in (cards or [])[:3]:
+            label = c.get("label", "KEY INSIGHT")
+            value = c.get("value", "")
+            cards_html += f"""
+            <div class="detail-card">
+              <div class="card-label" style="color:{accent};">{label}</div>
+              <div class="card-value">{value}</div>
+            </div>"""
+
+        return f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }}
+  body, html {{ width: {width}px; height: {height}px; overflow: hidden; background: #020617; }}
+  .container {{
+    position: relative;
+    width: {width}px;
+    height: {height}px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 72px 68px 60px;
+  }}
+  .blurred-bg {{
+    position: absolute;
+    inset: -20px;
+    background-image: url('data:image/jpeg;base64,{base_frame_b64}');
+    background-size: cover;
+    background-position: center;
+    filter: blur(8px) brightness(0.55) saturate(1.1);
+    transform: scale(1.04);
+    z-index: 0;
+  }}
+  .dark-scrim {{
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(2, 6, 23, 0.55) 0%, rgba(2, 6, 23, 0.42) 50%, rgba(2, 6, 23, 0.72) 100%);
+    z-index: 1;
+  }}
+  .content {{
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+  }}
+  .top-bar {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    padding-bottom: 24px;
+  }}
+  .kicker {{
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: {accent};
+    text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+  }}
+  .slide-counter {{
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #cbd5e1;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+  }}
+  .main-block {{
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    margin: 28px 0;
+  }}
+  .headline {{
+    font-size: 54px;
+    font-weight: 900;
+    line-height: 1.08;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    text-shadow: 0 4px 22px rgba(0,0,0,0.92);
+  }}
+  .statement {{
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.48;
+    color: #e2e8f0;
+    border-left: 4px solid {accent};
+    padding-left: 24px;
+    text-shadow: 0 2px 14px rgba(0,0,0,0.92);
+  }}
+  .cards-stack {{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 8px;
+  }}
+  .detail-card {{
+    background: rgba(2, 6, 23, 0.76);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 16px;
+    padding: 22px 26px;
+    backdrop-filter: blur(10px);
+  }}
+  .card-label {{
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }}
+  .card-value {{
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.38;
+    color: #f8fafc;
+  }}
+  .footer {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+    padding-top: 22px;
+  }}
+  .brand-logo {{
+    height: 62px;
+    width: auto;
+    display: block;
+  }}
+  .brand-text {{
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #f1f5f9;
+  }}
+  .cta {{
+    font-size: 16px;
+    font-weight: 700;
+    color: {accent};
+    text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+  }}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="blurred-bg"></div>
+    <div class="dark-scrim"></div>
+    <div class="content">
+      <div class="top-bar">
+        <div class="kicker">{kicker}</div>
+        <div class="slide-counter">0{slide_num} / 0{total_slides}</div>
+      </div>
+      <div class="main-block">
+        <div class="headline">{headline}</div>
+        <div class="statement">{statement}</div>
+        <div class="cards-stack">{cards_html}</div>
+      </div>
+      <div class="footer">
+        {brand_html}
+        <div class="cta">{footer_cta}</div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>"""
 
@@ -1191,6 +1416,7 @@ class DynamicKineticVideoEngine:
         output_dir.mkdir(parents=True, exist_ok=True)
 
         b1 = story_package.get("beat1", {})
+        b2 = story_package.get("beat2", {})
         b3 = story_package.get("beat3", {})
         cover_direction = story_package.get("cover_direction", {}) or {}
         if not cover_direction.get("main_headline"):
@@ -1225,6 +1451,76 @@ class DynamicKineticVideoEngine:
 
         primary_image = generated_images["portrait"]
 
+        # Render Slide 2 (Subject Details & Root Cause) and Slide 3 (Engineering Takeaway) at 1080x1350
+        def _format_cards(beat_dict: Dict[str, Any], default_cards: List[Dict[str, str]]) -> List[Dict[str, str]]:
+            raw_cards = beat_dict.get("cards") or []
+            parsed: List[Dict[str, str]] = []
+            for idx, item in enumerate(raw_cards[:3]):
+                if isinstance(item, dict):
+                    parsed.append({
+                        "label": str(item.get("label") or item.get("title") or f"INSIGHT 0{idx + 1}"),
+                        "value": str(item.get("value") or item.get("detail") or item.get("text") or ""),
+                    })
+                elif isinstance(item, str) and item.strip():
+                    parsed.append({"label": f"KEY POINT 0{idx + 1}", "value": item.strip()})
+            return [c for c in parsed if c.get("value")] or default_cards
+
+        b2_headline = b2.get("headline", ["SYSTEM BOTTLENECK", "UNDER SCALE"])
+        b2_headline_str = " ".join(b2_headline) if isinstance(b2_headline, list) else str(b2_headline)
+        b2_statement = b2.get("narration") or b2.get("kicker") or cover_direction.get("interesting_description", "")
+        b2_cards = _format_cards(
+            b2,
+            [
+                {"label": "WHAT HAPPENED", "value": b2_statement or "Core infrastructure hit saturation under peak load."},
+                {"label": "ARCHITECTURAL RISK", "value": "Synchronous bottlenecks cascade into elevated P99 tail latency."},
+            ],
+        )
+        slide2_path = output_dir / f"daily_carousel_slide2_{timestamp_str}.jpg"
+        print(f"[DynamicKineticEngine] Rendering Carousel Slide 2 (Details): {slide2_path.name}...")
+        html_s2 = self.build_detail_slide_html(
+            slide_num=2,
+            total_slides=3,
+            kicker=re.sub(r"^[🔴⚡🧠💳🔬🌐🏛️📱\s•]+", "", str(b2.get("category_tag", "WHAT THIS MEANS • ROOT CAUSE"))).strip(),
+            headline=b2_headline_str,
+            statement=b2_statement,
+            cards=b2_cards,
+            footer_cta="Swipe for the engineering takeaway →",
+            base_frame_b64=base_frame_b64,
+            width=1080,
+            height=1350,
+            accent="#38bdf8",
+        )
+        self.render_screenshot(html_s2, slide2_path, width=1080, height=1350)
+
+        b3_headline = b3.get("headline", ["RESILIENT EDGE", "ARCHITECTURE"])
+        b3_headline_str = " ".join(b3_headline) if isinstance(b3_headline, list) else str(b3_headline)
+        b3_statement = b3.get("narration") or b3.get("kicker") or "Decouple critical paths with event-driven edge queues."
+        b3_cards = _format_cards(
+            b3,
+            [
+                {"label": "ENGINEERING FIX", "value": b3_statement},
+                {"label": "OUTCOME", "value": "Sustained sub-120ms P99 latency under burst enterprise traffic."},
+            ],
+        )
+        slide3_path = output_dir / f"daily_carousel_slide3_{timestamp_str}.jpg"
+        print(f"[DynamicKineticEngine] Rendering Carousel Slide 3 (Takeaway): {slide3_path.name}...")
+        html_s3 = self.build_detail_slide_html(
+            slide_num=3,
+            total_slides=3,
+            kicker=re.sub(r"^[🔴⚡🧠💳🔬🌐🏛️📱\s•]+", "", str(b3.get("category_tag", "ENGINEERING TAKEAWAY • SOLUTION"))).strip(),
+            headline=b3_headline_str,
+            statement=b3_statement,
+            cards=b3_cards,
+            footer_cta="Save for your next architecture review",
+            base_frame_b64=base_frame_b64,
+            width=1080,
+            height=1350,
+            accent="#f59e0b",
+        )
+        self.render_screenshot(html_s3, slide3_path, width=1080, height=1350)
+
+        carousel_slides = [primary_image, slide2_path, slide3_path]
+
         watcher_scorecard = None
         if watcher_agent:
             print("[DynamicKineticEngine] Running QA critique on Option A 4:5 portrait image...")
@@ -1242,6 +1538,7 @@ class DynamicKineticVideoEngine:
 
         return {
             "images": generated_images,
+            "carousel_slides": carousel_slides,
             "primary_image": primary_image,
             "scorecard": watcher_scorecard,
             "cover_direction": cover_direction,

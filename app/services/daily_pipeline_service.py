@@ -300,6 +300,7 @@ class DailyPipelineService:
         uploaded_cover_url = None
         cover_scorecard = None
         uploaded_media_pack = {}
+        uploaded_carousel_urls: List[str] = []
         final_image_path = None
 
         if active_format == "image":
@@ -323,15 +324,23 @@ class DailyPipelineService:
             primary_cover_path = final_image_path
             cover_scorecard = img_pack_res.get("scorecard")
 
-            # Step 6 (Image-Only Mode): Upload Platform Images to Streaming CDN
-            print("[DailyPipeline] Step 6 (Image-Only): Uploading Option A Image Post Pack to CDN...")
+            # Step 6 (Image-Only Mode): Upload Platform Images & Carousel Slides to Streaming CDN
+            print("[DailyPipeline] Step 6 (Image-Only): Uploading Option A Image Post Pack & Carousel Slides to CDN...")
             for ratio_key, local_p in images_dict.items():
                 if local_p and Path(local_p).exists():
                     cdn_u = self.uploader.upload_file(str(local_p))
                     if cdn_u:
                         uploaded_media_pack[ratio_key] = cdn_u
             uploaded_cover_url = uploaded_media_pack.get("portrait") or next(iter(uploaded_media_pack.values()), None)
+            for slide_idx, slide_p in enumerate(img_pack_res.get("carousel_slides", [])):
+                if slide_idx == 0 and uploaded_cover_url:
+                    uploaded_carousel_urls.append(uploaded_cover_url)
+                elif slide_p and Path(slide_p).exists():
+                    cdn_u = self.uploader.upload_file(str(slide_p))
+                    if cdn_u:
+                        uploaded_carousel_urls.append(cdn_u)
             print(f"[DailyPipeline] Uploaded Image Pack CDN URLs: {uploaded_media_pack}")
+            print(f"[DailyPipeline] Uploaded Carousel CDN URLs ({len(uploaded_carousel_urls)} slides): {uploaded_carousel_urls}")
 
         else:
             # Step 4: Generate Broadcast Human Neural Voiceover & Precise Temporal Synchronization
@@ -446,12 +455,13 @@ class DailyPipelineService:
 
 
 
-        # Step 8: Schedule Exactly 1 Post (Image-Only or Video) into Buffer for Today
+        # Step 8: Schedule Exactly 1 Post (Image-Only Carousel or Video) into Buffer for Today
         if active_format == "image":
-            print("[DailyPipeline] Step 8 (Image-Only): Scheduling image post with descriptions to Buffer across IG, FB, and LI...")
+            print("[DailyPipeline] Step 8 (Image-Only): Scheduling 3-slide carousel post with descriptions to Buffer across IG, FB, and LI...")
             dispatch_results = self.publisher.publish_campaign(
                 post_text=campaign.linkedin_post,
                 instagram_caption=campaign.instagram_caption,
+                image_urls=uploaded_carousel_urls or None,
                 media_pack=uploaded_media_pack or None,
                 image_url=uploaded_cover_url,
                 video_url=None,
@@ -496,6 +506,7 @@ class DailyPipelineService:
             "video_url": uploaded_video_url,
             "final_image_file": str(final_image_path) if final_image_path else None,
             "image_url": uploaded_cover_url,
+            "carousel_urls": uploaded_carousel_urls,
             "media_pack": uploaded_media_pack,
             "cover_image_file": str(primary_cover_path) if primary_cover_path else None,
             "cover_image_url": uploaded_cover_url,

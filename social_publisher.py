@@ -304,7 +304,7 @@ class BufferPublisher:
                     assets.append({"image": {"url": u}})
                 if service == "instagram":
                     metadata["instagram"] = {
-                        "type": "carousel" if len(channel_urls) > 1 else "post",
+                        "type": "post",
                         "shouldShareToFeed": True,
                     }
                 elif service == "facebook":
