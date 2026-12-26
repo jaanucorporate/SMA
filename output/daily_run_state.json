@@ -1,43 +1,43 @@
 {
-  "date": "2026-12-25",
-  "timestamp": "2026-12-25T11:01:03.429379",
+  "date": "2026-12-26",
+  "timestamp": "2026-12-26T10:33:38.778739",
   "format": "image_only",
-  "news_title": "South Korea's customs agency reports AI-linked data breach, 860,000 travellers potentially affected",
-  "news_source": "Livemint Tech",
-  "news_url": "https://www.livemint.com/technology/tech-news/south-koreas-customs-agency-reports-ai-linked-data-breach-860-000-travellers-potentially-affected-11798184971655.html",
-  "beat1_prompt": "Cinematic operations terminal displaying red vulnerability alerts 'RBI MANDATED SECURITY AUDIT: ZERO-DAY EXPLOIT DETECTED', dark cybersecurity room ambiance, 8k render",
-  "beat2_prompt": "Macro technical terminal displaying compromised API access tokens and unauthorized query alerts, glowing crimson code lines on dark screen, cinematic depth of field, 8k",
-  "beat3_prompt": "Cinematic high-security cryptographic vault interface with glowing emerald encryption status and biometric authorization conduits, 8k, dark obsidian aesthetic",
-  "narrative_logline": "Security audits are catching enterprise platforms with critical zero-days. Unshielded API endpoints leak sensitive production database records. Jaanucorp conducts code audits and zero-trust defense. Secure your stack at jaanucorp dot com.",
+  "news_title": "PhonePe's financials: what the numbers show beyond UPI scale",
+  "news_source": "YourStory (Tech & Innovation)",
+  "news_url": "https://yourstory.com/2026/12/phonepe-first-profit-merchant-payments-lending",
+  "beat1_prompt": "Cinematic photorealistic macro shot of a sleek smartphone in dark modern office displaying a red alert 'INR Withdrawal Suspended: Bank Partner Timeout', high tension chiaroscuro lighting, 8k render, photorealistic, no blur, no text overlay",
+  "beat2_prompt": "Cinematic technical system telemetry terminal displaying '504 Gateway Timeout: Bank API Unreachable', transaction queue spiking to 99%, dark obsidian cyber theme, amber alert graphs, 8k",
+  "beat3_prompt": "Cinematic futuristic cloud architecture topology with multi-bank failover routing lines glowing in electric cyan and gold, sub-50ms latency metrics, pristine server infrastructure, 8k",
+  "narrative_logline": "When banking partners fail, customer transactions freeze instantly. Single payment gateways create a silent single point of failure. Jaanucorp engineers multi-bank failover with zero downtime. Visit jaanucorp dot com.",
   "film_scorecard": {
     "verdict": "APPROVED",
     "overall_score": 92.0,
     "engine": "Option A Image-Only Engine"
   },
-  "director_notes": "Domain: CYBERSECURITY_COMPLIANCE_AUDIT",
+  "director_notes": "Domain: FINTECH_TRANSACTION_FAILURE",
   "top_hook": {
-    "hook": "Hardening high-concurrency fintech APIs against credential stuffing without adding latency to the client session.",
-    "overall_score": 33.1,
+    "hook": "Why default single-gateway checkout architectures fail under Indian UPI traffic spikes, and how to build automated failover routing.",
+    "overall_score": 41.4,
     "verdict": "WEAK",
     "dealbreakers": [],
     "formula": "Custom Architectural Angle",
     "on_screen_suggestion": "",
     "breakdown": {
       "LENGTH": {
-        "score": 66,
-        "notes": "14 words, 113 chars, ~5.1s spoken (want 5-12 words)"
+        "score": 22,
+        "notes": "18 words, 132 chars, ~6.5s spoken (want 5-12 words)"
       },
       "SPECIFICITY": {
-        "score": 15.0,
-        "notes": "0 concrete marker(s) - no number, no name, nothing checkable"
+        "score": 75,
+        "notes": "1 concrete marker(s): Indian"
       },
       "STAKES": {
         "score": 70.0,
-        "notes": "1 tension marker(s): without"
+        "notes": "1 tension marker(s): fail"
       },
       "FRONTLOAD": {
-        "score": 40.0,
-        "notes": "payload at word 8, too late"
+        "score": 70.0,
+        "notes": "payload at word 6, could move forward"
       },
       "ADDRESS": {
         "score": 35.0,
@@ -48,20 +48,20 @@
   "ai_clip_path": null,
   "final_video_file": null,
   "video_url": null,
-  "final_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261225_105849.jpg",
-  "image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261225_105849.jpg",
+  "final_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261226_103037.jpg",
+  "image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261226_103037.jpg",
   "carousel_urls": [
-    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261225_105849.jpg",
-    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_carousel_slide2_20261225_105849.jpg",
-    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_carousel_slide3_20261225_105849.jpg"
+    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261226_103037.jpg",
+    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_carousel_slide2_20261226_103037.jpg",
+    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_carousel_slide3_20261226_103037.jpg"
   ],
   "media_pack": {
-    "portrait": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261225_105849.jpg",
-    "square": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_square_20261225_105849.jpg",
-    "landscape": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_landscape_20261225_105849.jpg"
+    "portrait": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261226_103037.jpg",
+    "square": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_square_20261226_103037.jpg",
+    "landscape": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_landscape_20261226_103037.jpg"
   },
-  "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261225_105849.jpg",
-  "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261225_105849.jpg",
+  "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261226_103037.jpg",
+  "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261226_103037.jpg",
   "cover_scorecard": {
     "overall_score": 72.0,
     "verdict": "REVISE",
@@ -81,7 +81,7 @@
       },
       "brand_lighting": {
         "score": 12.0,
-        "critique": "Muted contrast (50.7)."
+        "critique": "Muted contrast (33.9)."
       },
       "artifacts": {
         "score": 12.5,
@@ -101,21 +101,21 @@
       "channel": "instagram (selfishmws)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b2e4cebb153ef714d205a34",
+      "post_id": "6b2f98012b0a87107436339e",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b2e4ced6a8dfd2bf7bc96f9",
+      "post_id": "6b2f980120526577bbbd4e20",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b2e4cef6a8dfd2bf7bc977f",
+      "post_id": "6b2f980220526577bbbd4e3a",
       "post_status": "scheduled"
     }
   ],
