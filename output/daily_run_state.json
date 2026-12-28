@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-27",
-  "timestamp": "2026-12-27T10:41:12.378844",
+  "date": "2026-12-28",
+  "timestamp": "2026-12-28T12:11:49.265596",
   "format": "image_only",
-  "news_title": "Now, Jio Payments Bank Hit By Alleged \u20b93.6 Cr Cyber Fraud: Report",
-  "news_source": "Inc42 (Startups & Tech)",
-  "news_url": "https://inc42.com/buzz/now-jio-payments-bank-hit-by-alleged-%e2%82%b93-6-cr-cyber-fraud-report/",
+  "news_title": "Now, Jio Payments Bank loses Rs 3.6 cr in cyberattack",
+  "news_source": "Medianama (Digital Policy, FinTech & Telecom)",
+  "news_url": "https://www.medianama.com/2026/12/223-jio-payments-bank-cyberattack/",
   "beat1_prompt": "Cinematic photorealistic macro shot of a sleek smartphone in dark modern office displaying a red alert 'INR Withdrawal Suspended: Bank Partner Timeout', high tension chiaroscuro lighting, 8k render, photorealistic, no blur, no text overlay",
   "beat2_prompt": "Cinematic technical system telemetry terminal displaying '504 Gateway Timeout: Bank API Unreachable', transaction queue spiking to 99%, dark obsidian cyber theme, amber alert graphs, 8k",
   "beat3_prompt": "Cinematic futuristic cloud architecture topology with multi-bank failover routing lines glowing in electric cyan and gold, sub-50ms latency metrics, pristine server infrastructure, 8k",
@@ -16,52 +16,52 @@
   },
   "director_notes": "Domain: FINTECH_TRANSACTION_FAILURE",
   "top_hook": {
-    "hook": "Nobody tells you that default cloud templates fail when traffic crosses 50,000 active Indian users.",
-    "overall_score": 76.6,
-    "verdict": "STRONG",
+    "hook": "Hardening high-concurrency fintech APIs against credential stuffing without adding latency to the client session.",
+    "overall_score": 33.1,
+    "verdict": "WEAK",
     "dealbreakers": [],
-    "formula": "Nobody Tells You",
-    "on_screen_suggestion": "YOUR FIRST 30 WILL FLOP",
+    "formula": "Custom Architectural Angle",
+    "on_screen_suggestion": "",
     "breakdown": {
       "LENGTH": {
-        "score": 55,
-        "notes": "15 words, 99 chars, ~5.5s spoken (want 5-12 words)"
+        "score": 66,
+        "notes": "14 words, 113 chars, ~5.1s spoken (want 5-12 words)"
       },
       "SPECIFICITY": {
-        "score": 100.0,
-        "notes": "2 concrete marker(s): 50,000, Indian"
+        "score": 15.0,
+        "notes": "0 concrete marker(s) - no number, no name, nothing checkable"
       },
       "STAKES": {
-        "score": 100.0,
-        "notes": "2 tension marker(s): fail, nobody"
+        "score": 70.0,
+        "notes": "1 tension marker(s): without"
       },
       "FRONTLOAD": {
-        "score": 100.0,
-        "notes": "payload at word 1"
+        "score": 40.0,
+        "notes": "payload at word 8, too late"
       },
       "ADDRESS": {
-        "score": 100.0,
-        "notes": "speaks to the viewer"
+        "score": 35.0,
+        "notes": "third person, nobody in the room"
       }
     }
   },
   "ai_clip_path": null,
   "final_video_file": null,
   "video_url": null,
-  "final_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261227_103907.jpg",
-  "image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261227_103907.jpg",
+  "final_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261228_121126.jpg",
+  "image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261228_121126.jpg",
   "carousel_urls": [
-    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261227_103907.jpg",
-    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_carousel_slide2_20261227_103907.jpg",
-    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_carousel_slide3_20261227_103907.jpg"
+    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261228_121126.jpg",
+    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_carousel_slide2_20261228_121126.jpg",
+    "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_carousel_slide3_20261228_121126.jpg"
   ],
   "media_pack": {
-    "portrait": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261227_103907.jpg",
-    "square": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_square_20261227_103907.jpg",
-    "landscape": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_landscape_20261227_103907.jpg"
+    "portrait": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261228_121126.jpg",
+    "square": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_square_20261228_121126.jpg",
+    "landscape": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_landscape_20261228_121126.jpg"
   },
-  "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261227_103907.jpg",
-  "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261227_103907.jpg",
+  "cover_image_file": "/home/runner/work/SMA/SMA/media/2026-12/daily_image_post_portrait_20261228_121126.jpg",
+  "cover_image_url": "https://huggingface.co/datasets/Horacehoney45/marketing-media-cdn/resolve/main/2026-12/covers/daily_image_post_portrait_20261228_121126.jpg",
   "cover_scorecard": {
     "overall_score": 72.0,
     "verdict": "REVISE",
@@ -81,7 +81,7 @@
       },
       "brand_lighting": {
         "score": 12.0,
-        "critique": "Muted contrast (30.6)."
+        "critique": "Muted contrast (59.9)."
       },
       "artifacts": {
         "score": 12.5,
@@ -101,21 +101,21 @@
       "channel": "instagram (selfishmws)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b30eb47099bea9d03f78cff",
+      "post_id": "6b325204f6a868c2c931689a",
       "post_status": "scheduled"
     },
     {
       "channel": "facebook (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b30eb473e18cd5004a13296",
+      "post_id": "6b32520408f19e7bb3f653dc",
       "post_status": "scheduled"
     },
     {
       "channel": "linkedin (Jaanucorp Solutions)",
       "status": "success",
       "mode": "scheduled",
-      "post_id": "6b30eb48bdeb193644a75f88",
+      "post_id": "6b3252052947d604205bd63b",
       "post_status": "scheduled"
     }
   ],
